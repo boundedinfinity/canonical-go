@@ -20,12 +20,12 @@ Properties:
         validation:
             - if present, call the validation on the Year
 Operations:
-    - Between:
+    - Contains:
         inputs: 
             - [Year](year.md)
         outputs:
             - boolean
-        desc: Returns true if Year is between the start and end properties, inclusive of both, false otherwise.
+        desc: Returns true if the range contains Year, between the start and end properties inclusive of both, false otherwise.
     - Before:
         inputs: 
             - [Year](year.md)
@@ -54,6 +54,6 @@ Operations:
 
 ## Notes
 
-- For any Year, exactly one of `Before`, `Between`, and `After` is true.
+- For any Year, exactly one of `Before`, `Contains`, and `After` is true.
 - Unlike the other ranges, both ends are optional, because historical periods are often open-ended (e.g. one that is still ongoing). A range with neither end contains every year.
 - The data was based on the legacy implementation `z_idiomatic/measurement/time/year-range.go` (removed in commit `1cc382e`), whose `Start` and `End` were required.

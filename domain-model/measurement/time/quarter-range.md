@@ -18,12 +18,12 @@ Properties:
         validation:
             - call the validation on the Quarter
 Operations:
-    - Between:
+    - Contains:
         inputs: 
             - [Quarter](quarter.md)
         outputs:
             - boolean
-        desc: Returns true if Quarter is between the start and end properties, inclusive of both, false otherwise.
+        desc: Returns true if the range contains Quarter, between the start and end properties inclusive of both, false otherwise.
     - Before:
         inputs: 
             - [Quarter](quarter.md)
@@ -52,5 +52,5 @@ Operations:
 
 ## Notes
 
-- For any Quarter, exactly one of `Before`, `Between`, and `After` is true.
+- For any Quarter, exactly one of `Before`, `Contains`, and `After` is true.
 - A range does not wrap past Q4: "Q4 to Q1" is invalid. A period that crosses into the next year is a [Date Range](date-range.md).

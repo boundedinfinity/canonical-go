@@ -1,4 +1,4 @@
-# Day Of Week Range
+# Day Of Week Collection
 
 A set of days of the week, e.g. the working days of a business: Monday through Friday, and Saturday.
 
@@ -32,6 +32,22 @@ Operations:
             Adds every day from start to end, inclusive, as with `AddDay`. If start comes after end, the
             range wraps past Sunday: Friday to Monday adds Friday, Saturday, Sunday, and Monday.
             Returns an error, and adds nothing, if either day is invalid.
+    - Before:
+        inputs:
+            - [Day Of Week](day-of-week.md)
+        outputs:
+            - boolean
+        desc: >
+            Returns true if the day comes before every day in `Days`, in ISO 8601 order (Monday first), false otherwise.
+            Always false when `Days` is empty or the day is invalid.
+    - After:
+        inputs:
+            - [Day Of Week](day-of-week.md)
+        outputs:
+            - boolean
+        desc: >
+            Returns true if the day comes after every day in `Days`, in ISO 8601 order (Monday first), false otherwise.
+            Always false when `Days` is empty or the day is invalid.
 
 ## Validation
 
@@ -41,3 +57,4 @@ Operations:
 
 - Example: working days of Monday through Friday, and Saturday, are `AddRange(Monday, Friday)` then `AddDay(Saturday)`, giving all days but Sunday.
 - The days are a set: adding the same day twice, or adding overlapping ranges, stores each day once.
+- `Before` and `After` compare in ISO 8601 order (Monday first) and do not wrap: after `AddRange(Friday, Monday)` the days are Monday, Friday, Saturday, and Sunday, so no day is before or after them.

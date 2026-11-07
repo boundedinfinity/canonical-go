@@ -29,8 +29,8 @@ type TimeRange struct {
 	End   Time `json:"end"`
 }
 
-// Between reports whether t is within the range, inclusive of Start and End.
-func (this TimeRange) Between(t Time) bool {
+// Contains reports whether t is within the range, inclusive of Start and End.
+func (this TimeRange) Contains(t Time) bool {
 	return !this.Before(t) && !this.After(t)
 }
 

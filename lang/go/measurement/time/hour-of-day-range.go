@@ -26,8 +26,8 @@ type HourOfDayRange struct {
 	End   HourOfDay `json:"end"`
 }
 
-// Between reports whether h is within the range, inclusive of Start and End.
-func (this HourOfDayRange) Between(h HourOfDay) bool {
+// Contains reports whether h is within the range, inclusive of Start and End.
+func (this HourOfDayRange) Contains(h HourOfDay) bool {
 	return !this.Before(h) && !this.After(h)
 }
 

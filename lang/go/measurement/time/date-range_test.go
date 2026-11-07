@@ -69,23 +69,23 @@ func Test_DateRange_Operations(t *testing.T) {
 	r := time.MustNewDateRange(dateRangeStart, dateRangeEnd)
 
 	tcs := []struct {
-		name    string
-		input   time.Date
-		before  bool
-		between bool
-		after   bool
+		name     string
+		input    time.Date
+		before   bool
+		contains bool
+		after    bool
 	}{
 		{name: "before start", input: time.MustParseDate("2026-10-31"), before: true},
-		{name: "at start", input: dateRangeStart, between: true},
-		{name: "inside", input: time.MustParseDate("2026-11-15"), between: true},
-		{name: "at end", input: dateRangeEnd, between: true},
+		{name: "at start", input: dateRangeStart, contains: true},
+		{name: "inside", input: time.MustParseDate("2026-11-15"), contains: true},
+		{name: "at end", input: dateRangeEnd, contains: true},
 		{name: "after end", input: time.MustParseDate("2026-12-01"), after: true},
 	}
 
 	for _, tc := range tcs {
 		t.Run(tc.name, func(tt *testing.T) {
 			assert.Equal(tt, tc.before, r.Before(tc.input), "Before")
-			assert.Equal(tt, tc.between, r.Between(tc.input), "Between")
+			assert.Equal(tt, tc.contains, r.Contains(tc.input), "Contains")
 			assert.Equal(tt, tc.after, r.After(tc.input), "After")
 		})
 	}
@@ -123,7 +123,7 @@ func Test_DateRange_Overlaps(t *testing.T) {
 func Test_DateRange_SingleDay(t *testing.T) {
 	r := time.MustNewDateRange(dateRangeStart, dateRangeStart)
 
-	assert.True(t, r.Between(dateRangeStart))
+	assert.True(t, r.Contains(dateRangeStart))
 	assert.True(t, r.Before(time.MustParseDate("2026-10-31")))
 	assert.True(t, r.After(time.MustParseDate("2026-11-02")))
 }

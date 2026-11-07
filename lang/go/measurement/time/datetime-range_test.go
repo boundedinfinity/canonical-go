@@ -76,25 +76,25 @@ func Test_DateTimeRange_Operations(t *testing.T) {
 	r := time.MustNewRange(rangeStart, rangeEnd)
 
 	tcs := []struct {
-		name    string
-		input   time.DateTime
-		before  bool
-		between bool
-		after   bool
+		name     string
+		input    time.DateTime
+		before   bool
+		contains bool
+		after    bool
 	}{
 		{name: "before start", input: time.MustParse("2026-11-07T08:59:59Z"), before: true},
-		{name: "at start", input: rangeStart, between: true},
-		{name: "inside", input: time.MustParse("2026-11-07T12:00:00Z"), between: true},
-		{name: "at end", input: rangeEnd, between: true},
+		{name: "at start", input: rangeStart, contains: true},
+		{name: "inside", input: time.MustParse("2026-11-07T12:00:00Z"), contains: true},
+		{name: "at end", input: rangeEnd, contains: true},
 		{name: "after end", input: time.MustParse("2026-11-07T17:00:00.001Z"), after: true},
-		{name: "start in another offset", input: time.MustParse("2026-11-07T04:00:00-05:00"), between: true},
+		{name: "start in another offset", input: time.MustParse("2026-11-07T04:00:00-05:00"), contains: true},
 		{name: "before start in another offset", input: time.MustParse("2026-11-07T03:59:59-05:00"), before: true},
 	}
 
 	for _, tc := range tcs {
 		t.Run(tc.name, func(tt *testing.T) {
 			assert.Equal(tt, tc.before, r.Before(tc.input), "Before")
-			assert.Equal(tt, tc.between, r.Between(tc.input), "Between")
+			assert.Equal(tt, tc.contains, r.Contains(tc.input), "Contains")
 			assert.Equal(tt, tc.after, r.After(tc.input), "After")
 		})
 	}
@@ -133,7 +133,7 @@ func Test_DateTimeRange_Overlaps(t *testing.T) {
 func Test_DateTimeRange_SingleInstant(t *testing.T) {
 	r := time.MustNewRange(rangeStart, rangeStart)
 
-	assert.True(t, r.Between(rangeStart))
+	assert.True(t, r.Contains(rangeStart))
 	assert.True(t, r.After(rangeEnd))
 	assert.True(t, r.Before(time.MustParse("2026-11-07T08:00:00Z")))
 }

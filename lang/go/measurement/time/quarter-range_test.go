@@ -64,22 +64,22 @@ func Test_QuarterRange_Operations(t *testing.T) {
 	r := time.MustNewQuarterRange(time.Q2, time.Q3)
 
 	tcs := []struct {
-		name    string
-		input   time.Quarter
-		before  bool
-		between bool
-		after   bool
+		name     string
+		input    time.Quarter
+		before   bool
+		contains bool
+		after    bool
 	}{
 		{name: "before start", input: time.Q1, before: true},
-		{name: "at start", input: time.Q2, between: true},
-		{name: "at end", input: time.Q3, between: true},
+		{name: "at start", input: time.Q2, contains: true},
+		{name: "at end", input: time.Q3, contains: true},
 		{name: "after end", input: time.Q4, after: true},
 	}
 
 	for _, tc := range tcs {
 		t.Run(tc.name, func(tt *testing.T) {
 			assert.Equal(tt, tc.before, r.Before(tc.input), "Before")
-			assert.Equal(tt, tc.between, r.Between(tc.input), "Between")
+			assert.Equal(tt, tc.contains, r.Contains(tc.input), "Contains")
 			assert.Equal(tt, tc.after, r.After(tc.input), "After")
 		})
 	}
@@ -113,7 +113,7 @@ func Test_QuarterRange_Overlaps(t *testing.T) {
 func Test_QuarterRange_SingleQuarter(t *testing.T) {
 	r := time.MustNewQuarterRange(time.Q2, time.Q2)
 
-	assert.True(t, r.Between(time.Q2))
+	assert.True(t, r.Contains(time.Q2))
 	assert.True(t, r.Before(time.Q1))
 	assert.True(t, r.After(time.Q3))
 }

@@ -18,12 +18,12 @@ Properties:
         validation:
             - call the validation on the Time
 Operations:
-    - Between:
+    - Contains:
         inputs: 
             - [Time](time.md)
         outputs:
             - boolean
-        desc: Returns true if Time is between the start and end properties, inclusive of both, false otherwise.
+        desc: Returns true if the range contains Time, between the start and end properties inclusive of both, false otherwise.
     - Before:
         inputs: 
             - [Time](time.md)
@@ -53,7 +53,7 @@ Operations:
 
 ## Notes
 
-- For any Time, exactly one of `Before`, `Between`, and `After` is true.
+- For any Time, exactly one of `Before`, `Contains`, and `After` is true.
 - Comparisons place every Time on the same day and apply its offset, then compare by instant. So "18:00:00-05:00" is before "20:00:00-05:00" (even though in UTC they are 23:00 and 01:00), and Times in different offsets compare by their real instant on that day.
 - This differs from Time equality, which wraps at midnight, only for Times in different offsets near midnight: "23:00:00-05:00" equals "04:00:00Z" as a Time, but is after it in a range.
 - A Time is always valid (midnight is the zero value), so a missing `Start` or `End` cannot be detected by validation; it reads as "00:00:00Z".

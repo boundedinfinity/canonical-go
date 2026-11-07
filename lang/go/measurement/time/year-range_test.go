@@ -53,28 +53,28 @@ func Test_YearRange_Validate(t *testing.T) {
 
 func Test_YearRange_Operations(t *testing.T) {
 	tcs := []struct {
-		name    string
-		r       time.YearRange
-		input   time.Year
-		before  bool
-		between bool
-		after   bool
+		name     string
+		r        time.YearRange
+		input    time.Year
+		before   bool
+		contains bool
+		after    bool
 	}{
 		{name: "closed before", r: years(year(-3000), year(-1200)), input: -3001, before: true},
-		{name: "closed at start", r: years(year(-3000), year(-1200)), input: -3000, between: true},
-		{name: "closed at end", r: years(year(-3000), year(-1200)), input: -1200, between: true},
+		{name: "closed at start", r: years(year(-3000), year(-1200)), input: -3000, contains: true},
+		{name: "closed at end", r: years(year(-3000), year(-1200)), input: -1200, contains: true},
 		{name: "closed after", r: years(year(-3000), year(-1200)), input: -1199, after: true},
-		{name: "no start, far past", r: years(nil, year(-2500000)), input: -10000000, between: true},
+		{name: "no start, far past", r: years(nil, year(-2500000)), input: -10000000, contains: true},
 		{name: "no start, after", r: years(nil, year(-2500000)), input: -2499999, after: true},
 		{name: "no end, before", r: years(year(1900), nil), input: 1899, before: true},
-		{name: "no end, far future", r: years(year(1900), nil), input: 1000000, between: true},
-		{name: "neither end", r: time.YearRange{}, input: 2026, between: true},
+		{name: "no end, far future", r: years(year(1900), nil), input: 1000000, contains: true},
+		{name: "neither end", r: time.YearRange{}, input: 2026, contains: true},
 	}
 
 	for _, tc := range tcs {
 		t.Run(tc.name, func(tt *testing.T) {
 			assert.Equal(tt, tc.before, tc.r.Before(tc.input), "Before")
-			assert.Equal(tt, tc.between, tc.r.Between(tc.input), "Between")
+			assert.Equal(tt, tc.contains, tc.r.Contains(tc.input), "Contains")
 			assert.Equal(tt, tc.after, tc.r.After(tc.input), "After")
 		})
 	}

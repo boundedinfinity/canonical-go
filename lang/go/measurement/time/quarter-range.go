@@ -26,8 +26,8 @@ type QuarterRange struct {
 	End   Quarter `json:"end"`
 }
 
-// Between reports whether q is within the range, inclusive of Start and End.
-func (this QuarterRange) Between(q Quarter) bool {
+// Contains reports whether q is within the range, inclusive of Start and End.
+func (this QuarterRange) Contains(q Quarter) bool {
 	return !this.Before(q) && !this.After(q)
 }
 

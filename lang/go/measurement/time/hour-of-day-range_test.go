@@ -65,17 +65,17 @@ func Test_HourOfDayRange_Operations(t *testing.T) {
 	r := time.MustNewHourOfDayRange(9, 17)
 
 	tcs := []struct {
-		name    string
-		input   time.HourOfDay
-		before  bool
-		between bool
-		after   bool
+		name     string
+		input    time.HourOfDay
+		before   bool
+		contains bool
+		after    bool
 	}{
 		{name: "midnight", input: 0, before: true},
 		{name: "before start", input: 8, before: true},
-		{name: "at start", input: 9, between: true},
-		{name: "inside", input: 12, between: true},
-		{name: "at end", input: 17, between: true},
+		{name: "at start", input: 9, contains: true},
+		{name: "inside", input: 12, contains: true},
+		{name: "at end", input: 17, contains: true},
 		{name: "after end", input: 18, after: true},
 		{name: "last hour", input: 23, after: true},
 	}
@@ -83,7 +83,7 @@ func Test_HourOfDayRange_Operations(t *testing.T) {
 	for _, tc := range tcs {
 		t.Run(tc.name, func(tt *testing.T) {
 			assert.Equal(tt, tc.before, r.Before(tc.input), "Before")
-			assert.Equal(tt, tc.between, r.Between(tc.input), "Between")
+			assert.Equal(tt, tc.contains, r.Contains(tc.input), "Contains")
 			assert.Equal(tt, tc.after, r.After(tc.input), "After")
 		})
 	}
@@ -120,7 +120,7 @@ func Test_HourOfDayRange_Overlaps(t *testing.T) {
 func Test_HourOfDayRange_SingleHour(t *testing.T) {
 	r := time.MustNewHourOfDayRange(9, 9)
 
-	assert.True(t, r.Between(9))
+	assert.True(t, r.Contains(9))
 	assert.True(t, r.Before(8))
 	assert.True(t, r.After(10))
 }

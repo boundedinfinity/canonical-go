@@ -25,8 +25,8 @@ type DateRange struct {
 	End   Date `json:"end"`
 }
 
-// Between reports whether d is within the range, inclusive of Start and End.
-func (this DateRange) Between(d Date) bool {
+// Contains reports whether d is within the range, inclusive of Start and End.
+func (this DateRange) Contains(d Date) bool {
 	return !this.Before(d) && !this.After(d)
 }
 

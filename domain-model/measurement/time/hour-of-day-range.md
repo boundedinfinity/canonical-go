@@ -18,12 +18,12 @@ Properties:
         validation:
             - call the validation on the Hour Of Day
 Operations:
-    - Between:
+    - Contains:
         inputs: 
             - [Hour Of Day](hour-of-day.md)
         outputs:
             - boolean
-        desc: Returns true if Hour Of Day is between the start and end properties, inclusive of both, false otherwise.
+        desc: Returns true if the range contains Hour Of Day, between the start and end properties inclusive of both, false otherwise.
     - Before:
         inputs: 
             - [Hour Of Day](hour-of-day.md)
@@ -52,7 +52,7 @@ Operations:
 
 ## Notes
 
-- For any Hour Of Day, exactly one of `Before`, `Between`, and `After` is true.
+- For any Hour Of Day, exactly one of `Before`, `Contains`, and `After` is true.
 - Both ends are inclusive: Start 9 and End 17 covers the hours 9 through 17, i.e. 9:00 to 17:59.
 - A range does not wrap past midnight: Start 22 and End 2 is invalid. Use a [DateTime Range](datetime-range.md) for a period that crosses midnight.
 - An Hour Of Day is always valid when unset (midnight is the zero value), so a missing `Start` or `End` cannot be detected by validation; it reads as 0.

@@ -85,18 +85,18 @@ func Test_TimeRange_Operations(t *testing.T) {
 	r := time.MustNewTimeRange(timeRangeStart, timeRangeEnd)
 
 	tcs := []struct {
-		name    string
-		input   time.Time
-		before  bool
-		between bool
-		after   bool
+		name     string
+		input    time.Time
+		before   bool
+		contains bool
+		after    bool
 	}{
 		{name: "before start", input: time.MustParseTime("08:59:59Z"), before: true},
-		{name: "at start", input: timeRangeStart, between: true},
-		{name: "inside", input: time.MustParseTime("12:00:00Z"), between: true},
-		{name: "at end", input: timeRangeEnd, between: true},
+		{name: "at start", input: timeRangeStart, contains: true},
+		{name: "inside", input: time.MustParseTime("12:00:00Z"), contains: true},
+		{name: "at end", input: timeRangeEnd, contains: true},
 		{name: "after end", input: time.MustParseTime("17:00:00.001Z"), after: true},
-		{name: "start in another offset", input: time.MustParseTime("04:00:00-05:00"), between: true},
+		{name: "start in another offset", input: time.MustParseTime("04:00:00-05:00"), contains: true},
 		{name: "before start in another offset", input: time.MustParseTime("03:59:59-05:00"), before: true},
 		{name: "midnight", input: time.ZeroTime, before: true},
 	}
@@ -104,7 +104,7 @@ func Test_TimeRange_Operations(t *testing.T) {
 	for _, tc := range tcs {
 		t.Run(tc.name, func(tt *testing.T) {
 			assert.Equal(tt, tc.before, r.Before(tc.input), "Before")
-			assert.Equal(tt, tc.between, r.Between(tc.input), "Between")
+			assert.Equal(tt, tc.contains, r.Contains(tc.input), "Contains")
 			assert.Equal(tt, tc.after, r.After(tc.input), "After")
 		})
 	}
@@ -114,7 +114,7 @@ func Test_TimeRange_Operations_NegativeOffset(t *testing.T) {
 	r := time.MustNewTimeRange(time.MustParseTime("18:00:00-05:00"), time.MustParseTime("20:00:00-05:00"))
 
 	assert.True(t, r.Before(time.MustParseTime("17:59:59-05:00")))
-	assert.True(t, r.Between(time.MustParseTime("19:00:00-05:00")))
+	assert.True(t, r.Contains(time.MustParseTime("19:00:00-05:00")))
 	assert.True(t, r.After(time.MustParseTime("20:00:01-05:00")))
 }
 
@@ -151,7 +151,7 @@ func Test_TimeRange_Overlaps(t *testing.T) {
 func Test_TimeRange_SingleInstant(t *testing.T) {
 	r := time.MustNewTimeRange(timeRangeStart, timeRangeStart)
 
-	assert.True(t, r.Between(timeRangeStart))
+	assert.True(t, r.Contains(timeRangeStart))
 	assert.True(t, r.After(timeRangeEnd))
 	assert.True(t, r.Before(time.MustParseTime("08:00:00Z")))
 }

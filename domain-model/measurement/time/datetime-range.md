@@ -18,12 +18,12 @@ Properties:
         validation:
             - call the validation on the DateTime
 Operations:
-    - Between:
+    - Contains:
         inputs: 
             - [DateTime](datetime.md)
         outputs:
             - boolean
-        desc: Returns true if DateTime is between the start and end properties, inclusive of both, false otherwise.
+        desc: Returns true if the range contains DateTime, between the start and end properties inclusive of both, false otherwise.
     - Before:
         inputs: 
             - [DateTime](datetime.md)
@@ -52,5 +52,5 @@ Operations:
 
 ## Notes
 
-- For any DateTime, exactly one of `Before`, `Between`, and `After` is true.
+- For any DateTime, exactly one of `Before`, `Contains`, and `After` is true.
 - Comparisons are by instant, so DateTimes with different time offsets compare correctly.

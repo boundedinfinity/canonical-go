@@ -18,12 +18,12 @@ Properties:
         validation:
             - call the validation on the Date
 Operations:
-    - Between:
+    - Contains:
         inputs: 
             - [Date](date.md)
         outputs:
             - boolean
-        desc: Returns true if Date is between the start and end properties, inclusive of both, false otherwise.
+        desc: Returns true if the range contains Date, between the start and end properties inclusive of both, false otherwise.
     - Before:
         inputs: 
             - [Date](date.md)
@@ -52,4 +52,4 @@ Operations:
 
 ## Notes
 
-- For any Date, exactly one of `Before`, `Between`, and `After` is true.
+- For any Date, exactly one of `Before`, `Contains`, and `After` is true.

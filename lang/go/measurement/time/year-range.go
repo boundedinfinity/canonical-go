@@ -28,8 +28,8 @@ type YearRange struct {
 	End   optioner.Option[Year] `json:"end,omitzero"`
 }
 
-// Between reports whether y is within the range, inclusive of Start and End.
-func (this YearRange) Between(y Year) bool {
+// Contains reports whether y is within the range, inclusive of Start and End.
+func (this YearRange) Contains(y Year) bool {
 	return !this.Before(y) && !this.After(y)
 }
 

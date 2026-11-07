@@ -69,7 +69,7 @@ func (this AgeList) During(y Year) []Age {
 	var found []Age
 
 	for _, age := range this.all {
-		if age.Range.Between(y) {
+		if age.Range.Contains(y) {
 			found = append(found, age)
 		}
 	}
