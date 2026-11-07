@@ -21,4 +21,4 @@ We want to use the internal rowid for use in INSERTs, JOINs, etc.. and use the I
 
 Queries should be writting to select on the `id` and use the rowid for any require JOINs, or other non-specificed sorting queries. This file will be the string serialized view of the [ID](../id/id.md) filed from all **Entities**. 
 
-Any domain model with that is marked with an **Entity** annotation should have it's own SQL DDL to create a separate table for this model.  Any models that are not marked as **Entity** are used in join tables or other tables related to the entities.
+Any domain model with that is marked with an [**Entity**](entity.md) annotation should have it's own SQL DDL to create a separate table for this model.  Any models that are not marked as **Entity** are used in join tables or other tables related to the entities.

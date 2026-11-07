@@ -1,6 +1,6 @@
 # Data Transfer Objects (DTO)
 
-Every **Entity** has a matching Data Transfer Object (DTO). A DTO has the same
+Every [**Entity**](entity.md) has a matching Data Transfer Object (DTO). A DTO has the same
 fields as its model, except that any field holding another **Entity** holds
 that model's [Id](../id/id.md) instead of embedding it.
 
