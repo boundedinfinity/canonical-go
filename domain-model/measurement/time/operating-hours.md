@@ -4,30 +4,43 @@ The hours a business or service is open on a set of days of the week, e.g. Monda
 
 ## Programmatic Information
 
-- Days
-    type: [Day Of Week Range](day-of-week-range.md)
-    desc: The days these hours apply to.
-    validation:
-        - call the validation on the Day Of Week Range
-        - at least 1 day
-- Hours
-    type: [Hour Of Day Range](hour-of-day-range.md)
-    desc: >
-        The hours it is open, on the local clock of `TimeZone`. Both ends are open hours:
-        Start 9 and End 16 is open from 9:00 until 17:00.
-    validation:
-        - call the validation on the Hour Of Day Range
-- TimeZone
-    type: [Time Zone](time-zone.md)
-    desc: The time zone the hours are kept in.
-    validation:
-        - call the validation on the Time Zone
-- Clock
-    type: [Clock Format](clock-format.md)
-    optional: true
-    desc: How to display the hours. When not present, the display format is left to the caller.
-    validation:
-        - if present, call the validation on the Clock Format
+Properties:
+    - Days
+        type: [Day Of Week Collection](day-of-week-collection.md)
+        desc: The days these hours apply to.
+        validation:
+            - call the validation on the Day Of Week Collection
+            - at least 1 day
+    - Hours
+        type: [Hour Of Day Range](hour-of-day-range.md)
+        desc: >
+            The hours it is open, on the local clock of `TimeZone`. Both ends are open hours:
+            Start 9 and End 16 is open from 9:00 until 17:00.
+        validation:
+            - call the validation on the Hour Of Day Range
+    - TimeZone
+        type: [Time Zone](time-zone.md)
+        desc: The time zone the hours are kept in.
+        validation:
+            - call the validation on the Time Zone
+    - Clock
+        type: [Clock Format](clock-format.md)
+        optional: true
+        desc: How to display the hours. When not present, the display format is left to the caller.
+        validation:
+            - if present, call the validation on the Clock Format
+
+Operations:
+    - Contains:
+        inputs:
+            - [Day Of Week](day-of-week.md)
+            - [Hour Of Day](hour-of-day.md)
+        outputs:
+            - boolean
+        desc: >
+            Returns true if the day is in `Days` and the hour is in `Hours`, inclusive of both ends,
+            false otherwise. The day and hour are on the local clock of `TimeZone`.
+            An invalid day or hour is never contained.
 
 ## Validation
 

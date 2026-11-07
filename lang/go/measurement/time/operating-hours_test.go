@@ -9,8 +9,8 @@ import (
 	"github.com/stretchr/testify/assert"
 )
 
-func weekdays() time.DayOfWeekRange {
-	var days time.DayOfWeekRange
+func weekdays() time.DayOfWeekCollection {
+	var days time.DayOfWeekCollection
 	days.AddRange(time.Monday, time.Friday)
 	return days
 }
@@ -31,13 +31,13 @@ func Test_OperatingHours_Validate(t *testing.T) {
 	}{
 		{name: "valid", modify: func(*time.OperatingHours) {}},
 		{name: "with clock", modify: func(h *time.OperatingHours) { h.Clock = optioner.Some(time.ClockFormat12Hour) }},
-		{name: "single day", modify: func(h *time.OperatingHours) { h.Days = time.MustNewDayOfWeekRange(time.Saturday) }},
+		{name: "single day", modify: func(h *time.OperatingHours) { h.Days = time.MustNewDayOfWeekCollection(time.Saturday) }},
 		{name: "single hour", modify: func(h *time.OperatingHours) { h.Hours = time.MustNewHourOfDayRange(12, 12) }},
 		{name: "until midnight", modify: func(h *time.OperatingHours) { h.Hours = time.MustNewHourOfDayRange(9, 23) }},
 		{name: "24 hours", modify: func(h *time.OperatingHours) { h.Hours = time.MustNewHourOfDayRange(0, 23) }},
 		{
 			name:   "no days",
-			modify: func(h *time.OperatingHours) { h.Days = time.DayOfWeekRange{} },
+			modify: func(h *time.OperatingHours) { h.Days = time.DayOfWeekCollection{} },
 			errs:   []error{time.ErrInvalidOperatingHours, time.ErrDays},
 		},
 		{
@@ -92,6 +92,45 @@ func Test_OperatingHours_Validate(t *testing.T) {
 	}
 }
 
+func Test_OperatingHours_Contains(t *testing.T) {
+	hours := validOperatingHours()
+
+	tcs := []struct {
+		name     string
+		day      time.DayOfWeek
+		hour     time.HourOfDay
+		expected bool
+	}{
+		{name: "weekday opening hour", day: time.Monday, hour: 9, expected: true},
+		{name: "weekday midday", day: time.Wednesday, hour: 12, expected: true},
+		{name: "weekday last open hour", day: time.Friday, hour: 16, expected: true},
+		{name: "weekday before opening", day: time.Monday, hour: 8},
+		{name: "weekday closing hour", day: time.Friday, hour: 17},
+		{name: "weekday midnight", day: time.Tuesday, hour: 0},
+		{name: "weekend during open hours", day: time.Saturday, hour: 12},
+		{name: "invalid day", day: time.ZeroDayOfWeek, hour: 12},
+		{name: "out of range day", day: time.DayOfWeek(8), hour: 12},
+		{name: "out of range hour", day: time.Monday, hour: 24},
+		{name: "negative hour", day: time.Monday, hour: -1},
+	}
+
+	for _, tc := range tcs {
+		t.Run(tc.name, func(tt *testing.T) {
+			assert.Equal(tt, tc.expected, hours.Contains(tc.day, tc.hour))
+		})
+	}
+}
+
+func Test_OperatingHours_Contains_AllDay(t *testing.T) {
+	allDay := validOperatingHours()
+	allDay.Days = time.MustNewDayOfWeekCollection(time.Sunday)
+	allDay.Hours = time.MustNewHourOfDayRange(0, 23)
+
+	assert.True(t, allDay.Contains(time.Sunday, 0))
+	assert.True(t, allDay.Contains(time.Sunday, 23))
+	assert.False(t, allDay.Contains(time.Monday, 0))
+}
+
 func Test_NewOperatingHours(t *testing.T) {
 	tz, ok := time.TimeZones.Get("America/Chicago")
 	assert.True(t, ok)
@@ -107,7 +146,7 @@ func Test_NewOperatingHours(t *testing.T) {
 	assert.NoError(t, err)
 	assert.Equal(t, time.ClockFormat24Hour, actual.Clock.Get())
 
-	_, err = time.NewOperatingHours(time.DayOfWeekRange{}, nineToFive, tz, time.ZeroClockFormat)
+	_, err = time.NewOperatingHours(time.DayOfWeekCollection{}, nineToFive, tz, time.ZeroClockFormat)
 	assert.ErrorIs(t, err, time.ErrDays)
 
 	assert.Panics(t, func() {

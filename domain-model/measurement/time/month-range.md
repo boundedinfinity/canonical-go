@@ -41,6 +41,22 @@ Operations:
         desc: >
             Returns true if the month is in `Months`, false otherwise.
             Returns an error if the month is invalid.
+    - Before:
+        inputs:
+            - [Month](month.md)
+        outputs:
+            - boolean
+        desc: >
+            Returns true if the month comes before every month in `Months`, in ISO 8601 order (January first), false otherwise.
+            Always false when `Months` is empty or the month is invalid.
+    - After:
+        inputs:
+            - [Month](month.md)
+        outputs:
+            - boolean
+        desc: >
+            Returns true if the month comes after every month in `Months`, in ISO 8601 order (January first), false otherwise.
+            Always false when `Months` is empty or the month is invalid.
 
 ## Validation
 
@@ -50,3 +66,4 @@ Operations:
 
 - Example: a season of April through September, and December, is `AddRange(April, September)` then `AddMonth(December)`.
 - The months are a set: adding the same month twice, or adding overlapping ranges, stores each month once.
+- `Before` and `After` compare in ISO 8601 order (January first) and do not wrap: after `AddRange(November, February)` the months are January, February, November, and December, so no month is before or after them.

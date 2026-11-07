@@ -4,6 +4,7 @@ package time
 
 import (
 	"encoding/json"
+	"slices"
 
 	"github.com/boundedinfinity/canonical-go/lang/go/validation"
 	"github.com/boundedinfinity/go-commoner/errorer"
@@ -31,10 +32,17 @@ var (
 // Hours are local clock hours in TimeZone, and both ends are open hours:
 // 9 to 16 is open from 9:00 until 17:00. Hours do not wrap past midnight.
 type OperatingHours struct {
-	Days     DayOfWeekRange               `json:"days"`
+	Days     DayOfWeekCollection          `json:"days"`
 	Hours    HourOfDayRange               `json:"hours"`
 	TimeZone TimeZone                     `json:"time-zone"`
 	Clock    optioner.Option[ClockFormat] `json:"clock,omitzero"`
+}
+
+// Contains reports whether day is in Days and hour is in Hours, inclusive of
+// both ends. The day and hour are on the local clock of TimeZone. An invalid
+// day or hour is never contained.
+func (this OperatingHours) Contains(day DayOfWeek, hour HourOfDay) bool {
+	return slices.Contains(this.Days.Days, day) && this.Hours.Contains(hour)
 }
 
 // Validate checks every field and returns all failures joined together.
@@ -100,7 +108,7 @@ func (this *OperatingHours) UnmarshalJSON(data []byte) error {
 
 // NewOperatingHours returns a validated OperatingHours. A zero clock is
 // treated as not present.
-func NewOperatingHours(days DayOfWeekRange, hours HourOfDayRange, timeZone TimeZone, clock ClockFormat) (OperatingHours, error) {
+func NewOperatingHours(days DayOfWeekCollection, hours HourOfDayRange, timeZone TimeZone, clock ClockFormat) (OperatingHours, error) {
 	operatingHours := OperatingHours{
 		Days:     days,
 		Hours:    hours,
@@ -117,7 +125,7 @@ func NewOperatingHours(days DayOfWeekRange, hours HourOfDayRange, timeZone TimeZ
 
 // MustNewOperatingHours is like NewOperatingHours but panics if the
 // OperatingHours is invalid.
-func MustNewOperatingHours(days DayOfWeekRange, hours HourOfDayRange, timeZone TimeZone, clock ClockFormat) OperatingHours {
+func MustNewOperatingHours(days DayOfWeekCollection, hours HourOfDayRange, timeZone TimeZone, clock ClockFormat) OperatingHours {
 	operatingHours, err := NewOperatingHours(days, hours, timeZone, clock)
 
 	if err != nil {

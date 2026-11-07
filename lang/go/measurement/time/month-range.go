@@ -79,6 +79,18 @@ func (this MonthRange) Contains(m Month) (bool, error) {
 	return slices.Contains(this.Months, m), nil
 }
 
+// Before reports whether m comes before every month in Months, i.e. before the
+// earliest one. It is false when Months is empty or m is invalid.
+func (this MonthRange) Before(m Month) bool {
+	return m.Validate() == nil && len(this.Months) > 0 && m < slices.Min(this.Months)
+}
+
+// After reports whether m comes after every month in Months, i.e. after the
+// latest one. It is false when Months is empty or m is invalid.
+func (this MonthRange) After(m Month) bool {
+	return m.Validate() == nil && len(this.Months) > 0 && m > slices.Max(this.Months)
+}
+
 // Validate checks every field and returns all failures joined together.
 // Each failure wraps ErrInvalidMonthRange and ErrMonths. An invalid month
 // also wraps ErrInvalidMonth, and a repeated month ErrDuplicateMonth.

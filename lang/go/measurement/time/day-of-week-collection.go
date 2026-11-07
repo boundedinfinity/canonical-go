@@ -1,6 +1,6 @@
 package time
 
-// Source of truth: domain-model/measurement/time/day-of-week-range.md
+// Source of truth: domain-model/measurement/time/day-of-week-collection.md
 
 import (
 	"encoding/json"
@@ -10,25 +10,25 @@ import (
 )
 
 var (
-	// ErrInvalidDayOfWeekRange is wrapped by every DayOfWeekRange validation
-	// error. The field sentinel ErrDays is shared with Duration.
-	ErrInvalidDayOfWeekRange = errorer.New("invalid day of week range")
-	ErrDuplicateDay          = errorer.New("duplicate day")
+	// ErrInvalidDayOfWeekCollection is wrapped by every DayOfWeekCollection
+	// validation error. The field sentinel ErrDays is shared with Duration.
+	ErrInvalidDayOfWeekCollection = errorer.New("invalid day of week collection")
+	ErrDuplicateDay               = errorer.New("duplicate day")
 
-	errDayOfWeekRangeDaysFn      = errorer.Func(ErrInvalidDayOfWeekRange, ErrDays)
-	errDayOfWeekRangeDuplicateFn = errorer.Func(ErrInvalidDayOfWeekRange, ErrDays, ErrDuplicateDay)
+	errDayOfWeekCollectionDaysFn      = errorer.Func(ErrInvalidDayOfWeekCollection, ErrDays)
+	errDayOfWeekCollectionDuplicateFn = errorer.Func(ErrInvalidDayOfWeekCollection, ErrDays, ErrDuplicateDay)
 )
 
-// DayOfWeekRange is a set of days of the week, e.g. a business's working days.
-// Days are kept in ISO 8601 order (Monday first), each at most once.
-type DayOfWeekRange struct {
+// DayOfWeekCollection is a set of days of the week, e.g. a business's working
+// days. Days are kept in ISO 8601 order (Monday first), each at most once.
+type DayOfWeekCollection struct {
 	Days []DayOfWeek `json:"days"`
 }
 
 // AddDay adds d to Days, keeping ISO 8601 order. Adding a day that is
 // already present does nothing. It returns an error wrapping
 // ErrInvalidDayOfWeek if d is invalid.
-func (this *DayOfWeekRange) AddDay(d DayOfWeek) error {
+func (this *DayOfWeekCollection) AddDay(d DayOfWeek) error {
 	if err := d.Validate(); err != nil {
 		return err
 	}
@@ -51,7 +51,7 @@ func (this *DayOfWeekRange) AddDay(d DayOfWeek) error {
 // end, the range wraps past Sunday: Friday to Monday adds Friday, Saturday,
 // Sunday, and Monday. It returns an error wrapping ErrInvalidDayOfWeek, and
 // adds nothing, if either day is invalid.
-func (this *DayOfWeekRange) AddRange(start, end DayOfWeek) error {
+func (this *DayOfWeekCollection) AddRange(start, end DayOfWeek) error {
 	if err := start.Validate(); err != nil {
 		return err
 	}
@@ -69,21 +69,33 @@ func (this *DayOfWeekRange) AddRange(start, end DayOfWeek) error {
 	}
 }
 
+// Before reports whether d comes before every day in Days, i.e. before the
+// earliest one. It is false when Days is empty or d is invalid.
+func (this DayOfWeekCollection) Before(d DayOfWeek) bool {
+	return d.Validate() == nil && len(this.Days) > 0 && d < slices.Min(this.Days)
+}
+
+// After reports whether d comes after every day in Days, i.e. after the
+// latest one. It is false when Days is empty or d is invalid.
+func (this DayOfWeekCollection) After(d DayOfWeek) bool {
+	return d.Validate() == nil && len(this.Days) > 0 && d > slices.Max(this.Days)
+}
+
 // Validate checks every field and returns all failures joined together.
-// Each failure wraps ErrInvalidDayOfWeekRange and ErrDays. An invalid day
+// Each failure wraps ErrInvalidDayOfWeekCollection and ErrDays. An invalid day
 // also wraps ErrInvalidDayOfWeek, and a repeated day ErrDuplicateDay.
-func (this DayOfWeekRange) Validate() error {
+func (this DayOfWeekCollection) Validate() error {
 	var errs []error
 	var seen [8]bool
 
 	for _, d := range this.Days {
 		if err := d.Validate(); err != nil {
-			errs = append(errs, errDayOfWeekRangeDaysFn("%w", err))
+			errs = append(errs, errDayOfWeekCollectionDaysFn("%w", err))
 			continue
 		}
 
 		if seen[d] {
-			errs = append(errs, errDayOfWeekRangeDuplicateFn("%s", d))
+			errs = append(errs, errDayOfWeekCollectionDuplicateFn("%s", d))
 		}
 
 		seen[d] = true
@@ -92,10 +104,10 @@ func (this DayOfWeekRange) Validate() error {
 	return errorer.Join(errs...)
 }
 
-// MarshalJSON implements json.Marshaler. An empty DayOfWeekRange encodes its
-// Days as [] rather than null.
-func (this DayOfWeekRange) MarshalJSON() ([]byte, error) {
-	type alias DayOfWeekRange
+// MarshalJSON implements json.Marshaler. An empty DayOfWeekCollection encodes
+// its Days as [] rather than null.
+func (this DayOfWeekCollection) MarshalJSON() ([]byte, error) {
+	type alias DayOfWeekCollection
 
 	if this.Days == nil {
 		this.Days = []DayOfWeek{}
@@ -105,20 +117,20 @@ func (this DayOfWeekRange) MarshalJSON() ([]byte, error) {
 }
 
 // UnmarshalJSON implements json.Unmarshaler and validates the decoded
-// DayOfWeekRange. A JSON null leaves the DayOfWeekRange unchanged.
-func (this *DayOfWeekRange) UnmarshalJSON(data []byte) error {
+// DayOfWeekCollection. A JSON null leaves the DayOfWeekCollection unchanged.
+func (this *DayOfWeekCollection) UnmarshalJSON(data []byte) error {
 	if string(data) == "null" {
 		return nil
 	}
 
-	type alias DayOfWeekRange
+	type alias DayOfWeekCollection
 	var decoded alias
 
 	if err := json.Unmarshal(data, &decoded); err != nil {
 		return err
 	}
 
-	r := DayOfWeekRange(decoded)
+	r := DayOfWeekCollection(decoded)
 
 	if err := r.Validate(); err != nil {
 		return err
@@ -128,25 +140,25 @@ func (this *DayOfWeekRange) UnmarshalJSON(data []byte) error {
 	return nil
 }
 
-// NewDayOfWeekRange returns a DayOfWeekRange holding days, in ISO 8601 order
-// with repeats removed. It returns an error wrapping ErrInvalidDayOfWeek if
-// any day is invalid.
-func NewDayOfWeekRange(days ...DayOfWeek) (DayOfWeekRange, error) {
-	var r DayOfWeekRange
+// NewDayOfWeekCollection returns a DayOfWeekCollection holding days, in ISO
+// 8601 order with repeats removed. It returns an error wrapping
+// ErrInvalidDayOfWeek if any day is invalid.
+func NewDayOfWeekCollection(days ...DayOfWeek) (DayOfWeekCollection, error) {
+	var r DayOfWeekCollection
 
 	for _, d := range days {
 		if err := r.AddDay(d); err != nil {
-			return DayOfWeekRange{}, err
+			return DayOfWeekCollection{}, err
 		}
 	}
 
 	return r, nil
 }
 
-// MustNewDayOfWeekRange is like NewDayOfWeekRange but panics if any day is
-// invalid.
-func MustNewDayOfWeekRange(days ...DayOfWeek) DayOfWeekRange {
-	r, err := NewDayOfWeekRange(days...)
+// MustNewDayOfWeekCollection is like NewDayOfWeekCollection but panics if any
+// day is invalid.
+func MustNewDayOfWeekCollection(days ...DayOfWeek) DayOfWeekCollection {
+	r, err := NewDayOfWeekCollection(days...)
 
 	if err != nil {
 		panic(err)

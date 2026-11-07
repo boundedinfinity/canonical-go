@@ -233,3 +233,35 @@ func Test_MonthRange_UnmarshalJSON(t *testing.T) {
 		})
 	}
 }
+
+func Test_MonthRange_BeforeAfter(t *testing.T) {
+	c := time.MustNewMonthRange(time.April, time.September)
+
+	tcs := []struct {
+		name          string
+		input         time.Month
+		before, after bool
+	}{
+		{name: "before earliest", input: time.March, before: true},
+		{name: "earliest", input: time.April},
+		{name: "in a gap", input: time.June},
+		{name: "latest", input: time.September},
+		{name: "after latest", input: time.October, after: true},
+		{name: "invalid", input: time.Month(13)},
+	}
+
+	for _, tc := range tcs {
+		t.Run(tc.name, func(tt *testing.T) {
+			assert.Equal(tt, tc.before, c.Before(tc.input), "Before")
+			assert.Equal(tt, tc.after, c.After(tc.input), "After")
+		})
+	}
+
+	assert.False(t, time.MonthRange{}.Before(time.January), "empty")
+	assert.False(t, time.MonthRange{}.After(time.December), "empty")
+
+	var wrapped time.MonthRange
+	assert.NoError(t, wrapped.AddRange(time.November, time.February))
+	assert.False(t, wrapped.Before(time.January), "does not wrap")
+	assert.False(t, wrapped.After(time.December), "does not wrap")
+}
