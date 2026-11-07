@@ -14,32 +14,32 @@ func Test_QuarterRange_Validate(t *testing.T) {
 		input time.QuarterRange
 		errs  []error
 	}{
-		{name: "valid", input: time.QuarterRange{Start: time.Q2, End: time.Q3}},
-		{name: "start equals end", input: time.QuarterRange{Start: time.Q2, End: time.Q2}},
-		{name: "whole year", input: time.QuarterRange{Start: time.Q1, End: time.Q4}},
+		{name: "valid", input: time.QuarterRange{Id: testId, Start: time.Q2, End: time.Q3}},
+		{name: "start equals end", input: time.QuarterRange{Id: testId, Start: time.Q2, End: time.Q2}},
+		{name: "whole year", input: time.QuarterRange{Id: testId, Start: time.Q1, End: time.Q4}},
 		{
 			name:  "missing start",
-			input: time.QuarterRange{End: time.Q3},
+			input: time.QuarterRange{Id: testId, End: time.Q3},
 			errs:  []error{time.ErrInvalidQuarterRange, time.ErrStart, time.ErrInvalidQuarter},
 		},
 		{
 			name:  "missing end",
-			input: time.QuarterRange{Start: time.Q2},
+			input: time.QuarterRange{Id: testId, Start: time.Q2},
 			errs:  []error{time.ErrInvalidQuarterRange, time.ErrEnd, time.ErrInvalidQuarter, time.ErrOrder},
 		},
 		{
 			name:  "missing both",
-			input: time.QuarterRange{},
+			input: time.QuarterRange{Id: testId},
 			errs:  []error{time.ErrInvalidQuarterRange, time.ErrStart, time.ErrEnd},
 		},
 		{
 			name:  "start after end",
-			input: time.QuarterRange{Start: time.Q3, End: time.Q2},
+			input: time.QuarterRange{Id: testId, Start: time.Q3, End: time.Q2},
 			errs:  []error{time.ErrInvalidQuarterRange, time.ErrOrder},
 		},
 		{
 			name:  "does not wrap past Q4",
-			input: time.QuarterRange{Start: time.Q4, End: time.Q1},
+			input: time.QuarterRange{Id: testId, Start: time.Q4, End: time.Q1},
 			errs:  []error{time.ErrInvalidQuarterRange, time.ErrOrder},
 		},
 	}
@@ -132,18 +132,20 @@ func Test_NewQuarterRange(t *testing.T) {
 
 func Test_QuarterRange_JSON(t *testing.T) {
 	expected := time.MustNewQuarterRange(time.Q2, time.Q4)
+	expected.Id = testId
 
 	data, err := json.Marshal(expected)
 	assert.NoError(t, err)
-	assert.JSONEq(t, `{"start":"Q2","end":"Q4"}`, string(data))
+	assert.JSONEq(t, `{"id":"8c1f5a0e-3b6e-4d5f-9a7b-2c4e6f8a0b1d","start":"Q2","end":"Q4"}`, string(data))
 
-	var actual time.QuarterRange
+	actual := time.QuarterRange{Id: testId}
 	assert.NoError(t, json.Unmarshal(data, &actual))
 	assert.Equal(t, expected, actual)
 }
 
 func Test_QuarterRange_UnmarshalJSON(t *testing.T) {
 	valid := time.MustNewQuarterRange(time.Q2, time.Q3)
+	valid.Id = testId
 
 	tcs := []struct {
 		name     string
@@ -152,12 +154,12 @@ func Test_QuarterRange_UnmarshalJSON(t *testing.T) {
 		expected time.QuarterRange
 		err      error
 	}{
-		{name: "valid", input: `{"start":"Q2","end":"Q3"}`, expected: valid},
+		{name: "valid", input: `{"id":"8c1f5a0e-3b6e-4d5f-9a7b-2c4e6f8a0b1d","start":"Q2","end":"Q3"}`, expected: valid},
 		{name: "null leaves value unchanged", input: `null`, start: valid, expected: valid},
-		{name: "start after end leaves value unchanged", input: `{"start":"Q3","end":"Q2"}`, start: valid, expected: valid, err: time.ErrOrder},
-		{name: "missing start", input: `{"end":"Q3"}`, err: time.ErrStart},
-		{name: "missing end", input: `{"start":"Q2"}`, err: time.ErrEnd},
-		{name: "invalid quarter", input: `{"start":"Q5","end":"Q3"}`, err: time.ErrInvalidQuarter},
+		{name: "start after end leaves value unchanged", input: `{"id":"8c1f5a0e-3b6e-4d5f-9a7b-2c4e6f8a0b1d","start":"Q3","end":"Q2"}`, start: valid, expected: valid, err: time.ErrOrder},
+		{name: "missing start", input: `{"id":"8c1f5a0e-3b6e-4d5f-9a7b-2c4e6f8a0b1d","end":"Q3"}`, err: time.ErrStart},
+		{name: "missing end", input: `{"id":"8c1f5a0e-3b6e-4d5f-9a7b-2c4e6f8a0b1d","start":"Q2"}`, err: time.ErrEnd},
+		{name: "invalid quarter", input: `{"id":"8c1f5a0e-3b6e-4d5f-9a7b-2c4e6f8a0b1d","start":"Q5","end":"Q3"}`, err: time.ErrInvalidQuarter},
 	}
 
 	for _, tc := range tcs {

@@ -21,15 +21,16 @@ func Test_TimeRange_Validate(t *testing.T) {
 	}{
 		{
 			name:  "valid",
-			input: time.TimeRange{Start: timeRangeStart, End: timeRangeEnd},
+			input: time.TimeRange{Id: testId, Start: timeRangeStart, End: timeRangeEnd},
 		},
 		{
 			name:  "start equals end",
-			input: time.TimeRange{Start: timeRangeStart, End: timeRangeStart},
+			input: time.TimeRange{Id: testId, Start: timeRangeStart, End: timeRangeStart},
 		},
 		{
 			name: "evening in a negative offset crosses midnight utc",
 			input: time.TimeRange{
+				Id:    testId,
 				Start: time.MustParseTime("18:00:00-05:00"),
 				End:   time.MustParseTime("20:00:00-05:00"),
 			},
@@ -37,27 +38,29 @@ func Test_TimeRange_Validate(t *testing.T) {
 		{
 			name: "mixed offsets compare by instant",
 			input: time.TimeRange{
+				Id:    testId,
 				Start: time.MustParseTime("09:00:00-05:00"),
 				End:   time.MustParseTime("14:00:00Z"),
 			},
 		},
 		{
 			name:  "zero value is midnight to midnight",
-			input: time.TimeRange{},
+			input: time.TimeRange{Id: testId},
 		},
 		{
 			name:  "missing end reads as midnight",
-			input: time.TimeRange{Start: timeRangeStart},
+			input: time.TimeRange{Id: testId, Start: timeRangeStart},
 			errs:  []error{time.ErrInvalidTimeRange, time.ErrOrder},
 		},
 		{
 			name:  "start after end",
-			input: time.TimeRange{Start: timeRangeEnd, End: timeRangeStart},
+			input: time.TimeRange{Id: testId, Start: timeRangeEnd, End: timeRangeStart},
 			errs:  []error{time.ErrInvalidTimeRange, time.ErrOrder},
 		},
 		{
 			name: "overnight does not wrap",
 			input: time.TimeRange{
+				Id:    testId,
 				Start: time.MustParseTime("22:00:00Z"),
 				End:   time.MustParseTime("02:00:00Z"),
 			},
@@ -170,12 +173,13 @@ func Test_NewTimeRange(t *testing.T) {
 
 func Test_TimeRange_JSON(t *testing.T) {
 	expected := time.MustNewTimeRange(timeRangeStart, timeRangeEnd)
+	expected.Id = testId
 
 	data, err := json.Marshal(expected)
 	assert.NoError(t, err)
-	assert.JSONEq(t, `{"start":"09:00:00Z","end":"17:00:00Z"}`, string(data))
+	assert.JSONEq(t, `{"id":"8c1f5a0e-3b6e-4d5f-9a7b-2c4e6f8a0b1d","start":"09:00:00Z","end":"17:00:00Z"}`, string(data))
 
-	var actual time.TimeRange
+	actual := time.TimeRange{Id: testId}
 	assert.NoError(t, json.Unmarshal(data, &actual))
 	assert.True(t, expected.Start.Equal(actual.Start))
 	assert.True(t, expected.End.Equal(actual.End))
@@ -183,6 +187,7 @@ func Test_TimeRange_JSON(t *testing.T) {
 
 func Test_TimeRange_UnmarshalJSON(t *testing.T) {
 	valid := time.MustNewTimeRange(timeRangeStart, timeRangeEnd)
+	valid.Id = testId
 
 	tcs := []struct {
 		name     string
@@ -193,7 +198,7 @@ func Test_TimeRange_UnmarshalJSON(t *testing.T) {
 	}{
 		{
 			name:     "valid",
-			input:    `{"start":"09:00:00Z","end":"17:00:00Z"}`,
+			input:    `{"id":"8c1f5a0e-3b6e-4d5f-9a7b-2c4e6f8a0b1d","start":"09:00:00Z","end":"17:00:00Z"}`,
 			expected: valid,
 		},
 		{
@@ -204,19 +209,19 @@ func Test_TimeRange_UnmarshalJSON(t *testing.T) {
 		},
 		{
 			name:     "start after end leaves value unchanged",
-			input:    `{"start":"17:00:00Z","end":"09:00:00Z"}`,
+			input:    `{"id":"8c1f5a0e-3b6e-4d5f-9a7b-2c4e6f8a0b1d","start":"17:00:00Z","end":"09:00:00Z"}`,
 			start:    valid,
 			expected: valid,
 			err:      time.ErrOrder,
 		},
 		{
 			name:  "missing end reads as midnight",
-			input: `{"start":"09:00:00Z"}`,
+			input: `{"id":"8c1f5a0e-3b6e-4d5f-9a7b-2c4e6f8a0b1d","start":"09:00:00Z"}`,
 			err:   time.ErrOrder,
 		},
 		{
 			name:  "invalid time",
-			input: `{"start":"nope","end":"17:00:00Z"}`,
+			input: `{"id":"8c1f5a0e-3b6e-4d5f-9a7b-2c4e6f8a0b1d","start":"nope","end":"17:00:00Z"}`,
 			err:   time.ErrInvalidTime,
 		},
 	}

@@ -1,5 +1,7 @@
 # Year Quarter Collection
 
+**Entity**
+
 A set of quarters of specific years, e.g. the quarters a project was funded: 2025-Q4, and 2026-Q2 through 2027-Q1.
 
 ## Programmatic Information
@@ -7,6 +9,11 @@ A set of quarters of specific years, e.g. the quarters a project was funded: 202
 Stores a list of [Year Quarter](year-quarter.md) entities.
 
 Properties: 
+    - Id
+        type: [Id](../../id/id.md)
+        desc: The unique identifier of the year quarter collection.
+        validation:
+            - call the validation on the ID
     - YearQuarters
         type: list of [Year Quarter](year-quarter.md)
         desc: The year quarters in the set, in order (earliest first). May be empty.

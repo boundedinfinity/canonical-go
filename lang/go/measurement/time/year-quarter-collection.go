@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"slices"
 
+	"github.com/boundedinfinity/canonical-go/lang/go/id"
 	"github.com/boundedinfinity/go-commoner/errorer"
 )
 
@@ -19,12 +20,14 @@ var (
 	errYearQuarterCollectionYearQuartersFn = errorer.Func(ErrInvalidYearQuarterCollection, ErrYearQuarters)
 	errYearQuarterCollectionDuplicateFn    = errorer.Func(ErrInvalidYearQuarterCollection, ErrYearQuarters, ErrDuplicateYearQuarter)
 	errYearQuarterCollectionOrderFn        = errorer.Func(ErrInvalidYearQuarterCollection, ErrOrder)
+	errYearQuarterCollectionIdFn           = errorer.Func(ErrInvalidYearQuarterCollection, id.ErrInvalid)
 )
 
 // YearQuarterCollection is a set of quarters of specific years, e.g. the
 // quarters a project was funded. YearQuarters are kept in order (earliest
 // first), each at most once.
 type YearQuarterCollection struct {
+	Id           id.ID         `json:"id"`
 	YearQuarters []YearQuarter `json:"year-quarters"`
 }
 
@@ -96,11 +99,16 @@ func (this YearQuarterCollection) After(yq YearQuarter) bool {
 }
 
 // Validate checks every field and returns all failures joined together.
+// An invalid Id wraps ErrId.
 // Each failure wraps ErrInvalidYearQuarterCollection and ErrYearQuarters. An
 // invalid year quarter also wraps ErrInvalidYearQuarter, and a repeated year
 // quarter ErrDuplicateYearQuarter.
 func (this YearQuarterCollection) Validate() error {
 	var errs []error
+
+	if err := this.Id.Validate(); err != nil {
+		errs = append(errs, errYearQuarterCollectionIdFn("%w", err))
+	}
 	seen := map[YearQuarter]bool{}
 
 	for _, yq := range this.YearQuarters {
@@ -160,7 +168,7 @@ func (this *YearQuarterCollection) UnmarshalJSON(data []byte) error {
 // yearQuarters, in order with repeats removed. It returns an error wrapping
 // ErrInvalidYearQuarter if any year quarter is invalid.
 func NewYearQuarterCollection(yearQuarters ...YearQuarter) (YearQuarterCollection, error) {
-	var c YearQuarterCollection
+	c := YearQuarterCollection{Id: id.New()}
 
 	for _, yq := range yearQuarters {
 		if err := c.AddYearQuarter(yq); err != nil {

@@ -9,7 +9,7 @@ import (
 )
 
 func Test_QuarterCollection_AddQuarter(t *testing.T) {
-	var c time.QuarterCollection
+	c := time.QuarterCollection{Id: testId}
 
 	assert.NoError(t, c.AddQuarter(time.Q3))
 	assert.NoError(t, c.AddQuarter(time.Q1))
@@ -36,7 +36,7 @@ func Test_QuarterCollection_AddRange(t *testing.T) {
 
 	for _, tc := range tcs {
 		t.Run(tc.name, func(tt *testing.T) {
-			var c time.QuarterCollection
+			c := time.QuarterCollection{Id: testId}
 
 			assert.NoError(tt, c.AddRange(tc.start, tc.end))
 			assert.Equal(tt, tc.expected, c.Quarters)
@@ -59,21 +59,21 @@ func Test_QuarterCollection_Validate(t *testing.T) {
 		input time.QuarterCollection
 		errs  []error
 	}{
-		{name: "empty", input: time.QuarterCollection{}},
-		{name: "valid", input: time.QuarterCollection{Quarters: []time.Quarter{time.Q1, time.Q4}}},
+		{name: "empty", input: time.QuarterCollection{Id: testId}},
+		{name: "valid", input: time.QuarterCollection{Id: testId, Quarters: []time.Quarter{time.Q1, time.Q4}}},
 		{
 			name:  "invalid quarter",
-			input: time.QuarterCollection{Quarters: []time.Quarter{time.Q1, time.ZeroQuarter}},
+			input: time.QuarterCollection{Id: testId, Quarters: []time.Quarter{time.Q1, time.ZeroQuarter}},
 			errs:  []error{time.ErrInvalidQuarterCollection, time.ErrQuarters, time.ErrInvalidQuarter},
 		},
 		{
 			name:  "duplicate quarter",
-			input: time.QuarterCollection{Quarters: []time.Quarter{time.Q1, time.Q2, time.Q1}},
+			input: time.QuarterCollection{Id: testId, Quarters: []time.Quarter{time.Q1, time.Q2, time.Q1}},
 			errs:  []error{time.ErrInvalidQuarterCollection, time.ErrQuarters, time.ErrDuplicateQuarter},
 		},
 		{
 			name:  "every failure is reported",
-			input: time.QuarterCollection{Quarters: []time.Quarter{time.Q3, time.Q3, time.Quarter(9)}},
+			input: time.QuarterCollection{Id: testId, Quarters: []time.Quarter{time.Q3, time.Q3, time.Quarter(9)}},
 			errs:  []error{time.ErrDuplicateQuarter, time.ErrInvalidQuarter},
 		},
 	}
@@ -111,22 +111,24 @@ func Test_NewQuarterCollection(t *testing.T) {
 
 func Test_QuarterCollection_JSON(t *testing.T) {
 	expected := time.MustNewQuarterCollection(time.Q1, time.Q3)
+	expected.Id = testId
 
 	data, err := json.Marshal(expected)
 	assert.NoError(t, err)
-	assert.JSONEq(t, `{"quarters":["Q1","Q3"]}`, string(data))
+	assert.JSONEq(t, `{"id":"8c1f5a0e-3b6e-4d5f-9a7b-2c4e6f8a0b1d","quarters":["Q1","Q3"]}`, string(data))
 
-	var actual time.QuarterCollection
+	actual := time.QuarterCollection{Id: testId}
 	assert.NoError(t, json.Unmarshal(data, &actual))
 	assert.Equal(t, expected, actual)
 
-	data, err = json.Marshal(time.QuarterCollection{})
+	data, err = json.Marshal(time.QuarterCollection{Id: testId})
 	assert.NoError(t, err)
-	assert.JSONEq(t, `{"quarters":[]}`, string(data), "empty encodes as []")
+	assert.JSONEq(t, `{"id":"8c1f5a0e-3b6e-4d5f-9a7b-2c4e6f8a0b1d","quarters":[]}`, string(data), "empty encodes as []")
 }
 
 func Test_QuarterCollection_UnmarshalJSON(t *testing.T) {
 	valid := time.MustNewQuarterCollection(time.Q2)
+	valid.Id = testId
 
 	tcs := []struct {
 		name     string
@@ -135,11 +137,11 @@ func Test_QuarterCollection_UnmarshalJSON(t *testing.T) {
 		expected []time.Quarter
 		err      error
 	}{
-		{name: "quarters", input: `{"quarters":["q4","Q1"]}`, expected: []time.Quarter{time.Q4, time.Q1}},
-		{name: "empty", input: `{"quarters":[]}`, expected: []time.Quarter{}},
+		{name: "quarters", input: `{"id":"8c1f5a0e-3b6e-4d5f-9a7b-2c4e6f8a0b1d","quarters":["q4","Q1"]}`, expected: []time.Quarter{time.Q4, time.Q1}},
+		{name: "empty", input: `{"id":"8c1f5a0e-3b6e-4d5f-9a7b-2c4e6f8a0b1d","quarters":[]}`, expected: []time.Quarter{}},
 		{name: "null leaves value unchanged", input: `null`, start: valid, expected: valid.Quarters},
-		{name: "duplicate leaves value unchanged", input: `{"quarters":["Q1","q1"]}`, start: valid, expected: valid.Quarters, err: time.ErrDuplicateQuarter},
-		{name: "invalid quarter leaves value unchanged", input: `{"quarters":["Q5"]}`, start: valid, expected: valid.Quarters, err: time.ErrInvalidQuarter},
+		{name: "duplicate leaves value unchanged", input: `{"id":"8c1f5a0e-3b6e-4d5f-9a7b-2c4e6f8a0b1d","quarters":["Q1","q1"]}`, start: valid, expected: valid.Quarters, err: time.ErrDuplicateQuarter},
+		{name: "invalid quarter leaves value unchanged", input: `{"id":"8c1f5a0e-3b6e-4d5f-9a7b-2c4e6f8a0b1d","quarters":["Q5"]}`, start: valid, expected: valid.Quarters, err: time.ErrInvalidQuarter},
 	}
 
 	for _, tc := range tcs {
@@ -180,10 +182,10 @@ func Test_QuarterCollection_BeforeAfter(t *testing.T) {
 		})
 	}
 
-	assert.False(t, time.QuarterCollection{}.Before(time.Q1), "empty")
-	assert.False(t, time.QuarterCollection{}.After(time.Q4), "empty")
+	assert.False(t, time.QuarterCollection{Id: testId}.Before(time.Q1), "empty")
+	assert.False(t, time.QuarterCollection{Id: testId}.After(time.Q4), "empty")
 
-	var wrapped time.QuarterCollection
+	wrapped := time.QuarterCollection{Id: testId}
 	assert.NoError(t, wrapped.AddRange(time.Q4, time.Q1))
 	assert.False(t, wrapped.Before(time.Q1), "does not wrap")
 	assert.False(t, wrapped.After(time.Q4), "does not wrap")

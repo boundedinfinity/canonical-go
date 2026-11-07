@@ -1,5 +1,7 @@
 # Time Range
 
+**Entity**
+
 A time entity stores a range of Time entities
 
 ## Programmatic Information
@@ -7,6 +9,11 @@ A time entity stores a range of Time entities
 Stores a range of [Time](time.md) entities.
 
 Properties: 
+    - Id
+        type: [Id](../../id/id.md)
+        desc: The unique identifier of the time range.
+        validation:
+            - call the validation on the ID
     - Start
         type: [Time](time.md)
         desc: The start Time

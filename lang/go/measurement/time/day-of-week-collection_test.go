@@ -9,7 +9,7 @@ import (
 )
 
 func Test_DayOfWeekCollection_AddDay(t *testing.T) {
-	var r time.DayOfWeekCollection
+	r := time.DayOfWeekCollection{Id: testId}
 
 	assert.NoError(t, r.AddDay(time.Saturday))
 	assert.NoError(t, r.AddDay(time.Monday))
@@ -62,7 +62,7 @@ func Test_DayOfWeekCollection_AddRange(t *testing.T) {
 
 	for _, tc := range tcs {
 		t.Run(tc.name, func(tt *testing.T) {
-			var r time.DayOfWeekCollection
+			r := time.DayOfWeekCollection{Id: testId}
 
 			assert.NoError(tt, r.AddRange(tc.start, tc.end))
 			assert.Equal(tt, tc.expected, r.Days)
@@ -80,7 +80,7 @@ func Test_DayOfWeekCollection_AddRange_Invalid(t *testing.T) {
 }
 
 func Test_DayOfWeekCollection_WorkingDays(t *testing.T) {
-	var r time.DayOfWeekCollection
+	r := time.DayOfWeekCollection{Id: testId}
 
 	assert.NoError(t, r.AddRange(time.Monday, time.Friday))
 	assert.NoError(t, r.AddDay(time.Saturday))
@@ -96,21 +96,21 @@ func Test_DayOfWeekCollection_Validate(t *testing.T) {
 		input time.DayOfWeekCollection
 		errs  []error
 	}{
-		{name: "empty", input: time.DayOfWeekCollection{}},
-		{name: "valid", input: time.DayOfWeekCollection{Days: []time.DayOfWeek{time.Monday, time.Saturday}}},
+		{name: "empty", input: time.DayOfWeekCollection{Id: testId}},
+		{name: "valid", input: time.DayOfWeekCollection{Id: testId, Days: []time.DayOfWeek{time.Monday, time.Saturday}}},
 		{
 			name:  "invalid day",
-			input: time.DayOfWeekCollection{Days: []time.DayOfWeek{time.Monday, time.ZeroDayOfWeek}},
+			input: time.DayOfWeekCollection{Id: testId, Days: []time.DayOfWeek{time.Monday, time.ZeroDayOfWeek}},
 			errs:  []error{time.ErrInvalidDayOfWeekCollection, time.ErrDays, time.ErrInvalidDayOfWeek},
 		},
 		{
 			name:  "duplicate day",
-			input: time.DayOfWeekCollection{Days: []time.DayOfWeek{time.Monday, time.Tuesday, time.Monday}},
+			input: time.DayOfWeekCollection{Id: testId, Days: []time.DayOfWeek{time.Monday, time.Tuesday, time.Monday}},
 			errs:  []error{time.ErrInvalidDayOfWeekCollection, time.ErrDays, time.ErrDuplicateDay},
 		},
 		{
 			name:  "every failure is reported",
-			input: time.DayOfWeekCollection{Days: []time.DayOfWeek{time.Friday, time.Friday, time.DayOfWeek(9)}},
+			input: time.DayOfWeekCollection{Id: testId, Days: []time.DayOfWeek{time.Friday, time.Friday, time.DayOfWeek(9)}},
 			errs:  []error{time.ErrDuplicateDay, time.ErrInvalidDayOfWeek},
 		},
 	}
@@ -148,22 +148,24 @@ func Test_NewDayOfWeekCollection(t *testing.T) {
 
 func Test_DayOfWeekCollection_JSON(t *testing.T) {
 	expected := time.MustNewDayOfWeekCollection(time.Monday, time.Tuesday, time.Saturday)
+	expected.Id = testId
 
 	data, err := json.Marshal(expected)
 	assert.NoError(t, err)
-	assert.JSONEq(t, `{"days":["Monday","Tuesday","Saturday"]}`, string(data))
+	assert.JSONEq(t, `{"id":"8c1f5a0e-3b6e-4d5f-9a7b-2c4e6f8a0b1d","days":["Monday","Tuesday","Saturday"]}`, string(data))
 
-	var actual time.DayOfWeekCollection
+	actual := time.DayOfWeekCollection{Id: testId}
 	assert.NoError(t, json.Unmarshal(data, &actual))
 	assert.Equal(t, expected, actual)
 
-	data, err = json.Marshal(time.DayOfWeekCollection{})
+	data, err = json.Marshal(time.DayOfWeekCollection{Id: testId})
 	assert.NoError(t, err)
-	assert.JSONEq(t, `{"days":[]}`, string(data), "empty encodes as []")
+	assert.JSONEq(t, `{"id":"8c1f5a0e-3b6e-4d5f-9a7b-2c4e6f8a0b1d","days":[]}`, string(data), "empty encodes as []")
 }
 
 func Test_DayOfWeekCollection_UnmarshalJSON(t *testing.T) {
 	valid := time.MustNewDayOfWeekCollection(time.Sunday)
+	valid.Id = testId
 
 	tcs := []struct {
 		name     string
@@ -172,11 +174,11 @@ func Test_DayOfWeekCollection_UnmarshalJSON(t *testing.T) {
 		expected []time.DayOfWeek
 		err      error
 	}{
-		{name: "days", input: `{"days":["mon","Fri"]}`, expected: []time.DayOfWeek{time.Monday, time.Friday}},
-		{name: "empty", input: `{"days":[]}`, expected: []time.DayOfWeek{}},
+		{name: "days", input: `{"id":"8c1f5a0e-3b6e-4d5f-9a7b-2c4e6f8a0b1d","days":["mon","Fri"]}`, expected: []time.DayOfWeek{time.Monday, time.Friday}},
+		{name: "empty", input: `{"id":"8c1f5a0e-3b6e-4d5f-9a7b-2c4e6f8a0b1d","days":[]}`, expected: []time.DayOfWeek{}},
 		{name: "null leaves value unchanged", input: `null`, start: valid, expected: valid.Days},
-		{name: "duplicate leaves value unchanged", input: `{"days":["Mon","Monday"]}`, start: valid, expected: valid.Days, err: time.ErrDuplicateDay},
-		{name: "invalid day leaves value unchanged", input: `{"days":["Funday"]}`, start: valid, expected: valid.Days, err: time.ErrInvalidDayOfWeek},
+		{name: "duplicate leaves value unchanged", input: `{"id":"8c1f5a0e-3b6e-4d5f-9a7b-2c4e6f8a0b1d","days":["Mon","Monday"]}`, start: valid, expected: valid.Days, err: time.ErrDuplicateDay},
+		{name: "invalid day leaves value unchanged", input: `{"id":"8c1f5a0e-3b6e-4d5f-9a7b-2c4e6f8a0b1d","days":["Funday"]}`, start: valid, expected: valid.Days, err: time.ErrInvalidDayOfWeek},
 	}
 
 	for _, tc := range tcs {
@@ -218,10 +220,10 @@ func Test_DayOfWeekCollection_BeforeAfter(t *testing.T) {
 		})
 	}
 
-	assert.False(t, time.DayOfWeekCollection{}.Before(time.Monday), "empty")
-	assert.False(t, time.DayOfWeekCollection{}.After(time.Sunday), "empty")
+	assert.False(t, time.DayOfWeekCollection{Id: testId}.Before(time.Monday), "empty")
+	assert.False(t, time.DayOfWeekCollection{Id: testId}.After(time.Sunday), "empty")
 
-	var wrapped time.DayOfWeekCollection
+	wrapped := time.DayOfWeekCollection{Id: testId}
 	assert.NoError(t, wrapped.AddRange(time.Friday, time.Monday))
 	assert.False(t, wrapped.Before(time.Monday), "does not wrap")
 	assert.False(t, wrapped.After(time.Sunday), "does not wrap")

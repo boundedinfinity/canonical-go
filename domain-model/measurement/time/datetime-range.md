@@ -1,5 +1,7 @@
 # DateTime Range
 
+**Entity**
+
 A datetime entity stores a range of DateTime entities
 
 ## Programmatic Information
@@ -7,6 +9,11 @@ A datetime entity stores a range of DateTime entities
 Stores a range of [DateTime](datetime.md) entities.
 
 Properties: 
+    - Id
+        type: [Id](../../id/id.md)
+        desc: The unique identifier of the datetime range.
+        validation:
+            - call the validation on the ID
     - Start
         type: [DateTime](datetime.md)
         desc: The start DateTime

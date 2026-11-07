@@ -1,5 +1,7 @@
 # Hour Of Day Collection
 
+**Entity**
+
 A set of hours of the day, e.g. the hours a service is staffed: 9 through 11, and 13 through 16.
 
 ## Programmatic Information
@@ -7,6 +9,11 @@ A set of hours of the day, e.g. the hours a service is staffed: 9 through 11, an
 Stores a list of [Hour Of Day](hour-of-day.md) entities.
 
 Properties: 
+    - Id
+        type: [Id](../../id/id.md)
+        desc: The unique identifier of the hour of day collection.
+        validation:
+            - call the validation on the ID
     - Hours
         type: list of [Hour Of Day](hour-of-day.md)
         desc: The hours in the set, in order (0 first). May be empty.

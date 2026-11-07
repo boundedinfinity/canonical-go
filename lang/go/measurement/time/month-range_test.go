@@ -9,7 +9,7 @@ import (
 )
 
 func Test_MonthRange_AddMonth(t *testing.T) {
-	var r time.MonthRange
+	r := time.MonthRange{Id: testId}
 
 	assert.NoError(t, r.AddMonth(time.December))
 	assert.NoError(t, r.AddMonth(time.January))
@@ -62,7 +62,7 @@ func Test_MonthRange_AddRange(t *testing.T) {
 
 	for _, tc := range tcs {
 		t.Run(tc.name, func(tt *testing.T) {
-			var r time.MonthRange
+			r := time.MonthRange{Id: testId}
 
 			assert.NoError(tt, r.AddRange(tc.start, tc.end))
 			assert.Equal(tt, tc.expected, r.Months)
@@ -80,7 +80,7 @@ func Test_MonthRange_AddRange_Invalid(t *testing.T) {
 }
 
 func Test_MonthRange_Season(t *testing.T) {
-	var r time.MonthRange
+	r := time.MonthRange{Id: testId}
 
 	assert.NoError(t, r.AddRange(time.April, time.September))
 	assert.NoError(t, r.AddMonth(time.December))
@@ -91,7 +91,7 @@ func Test_MonthRange_Season(t *testing.T) {
 }
 
 func Test_MonthRange_Contains(t *testing.T) {
-	var season time.MonthRange
+	season := time.MonthRange{Id: testId}
 	assert.NoError(t, season.AddRange(time.November, time.February))
 
 	tcs := []struct {
@@ -124,7 +124,7 @@ func Test_MonthRange_Contains(t *testing.T) {
 		})
 	}
 
-	actual, err := time.MonthRange{}.Contains(time.January)
+	actual, err := time.MonthRange{Id: testId}.Contains(time.January)
 	assert.NoError(t, err)
 	assert.False(t, actual, "an empty range contains nothing")
 }
@@ -135,21 +135,21 @@ func Test_MonthRange_Validate(t *testing.T) {
 		input time.MonthRange
 		errs  []error
 	}{
-		{name: "empty", input: time.MonthRange{}},
-		{name: "valid", input: time.MonthRange{Months: []time.Month{time.January, time.December}}},
+		{name: "empty", input: time.MonthRange{Id: testId}},
+		{name: "valid", input: time.MonthRange{Id: testId, Months: []time.Month{time.January, time.December}}},
 		{
 			name:  "invalid month",
-			input: time.MonthRange{Months: []time.Month{time.January, time.ZeroMonth}},
+			input: time.MonthRange{Id: testId, Months: []time.Month{time.January, time.ZeroMonth}},
 			errs:  []error{time.ErrInvalidMonthRange, time.ErrMonths, time.ErrInvalidMonth},
 		},
 		{
 			name:  "duplicate month",
-			input: time.MonthRange{Months: []time.Month{time.January, time.February, time.January}},
+			input: time.MonthRange{Id: testId, Months: []time.Month{time.January, time.February, time.January}},
 			errs:  []error{time.ErrInvalidMonthRange, time.ErrMonths, time.ErrDuplicateMonth},
 		},
 		{
 			name:  "every failure is reported",
-			input: time.MonthRange{Months: []time.Month{time.May, time.May, time.Month(13)}},
+			input: time.MonthRange{Id: testId, Months: []time.Month{time.May, time.May, time.Month(13)}},
 			errs:  []error{time.ErrDuplicateMonth, time.ErrInvalidMonth},
 		},
 	}
@@ -187,22 +187,24 @@ func Test_NewMonthRange(t *testing.T) {
 
 func Test_MonthRange_JSON(t *testing.T) {
 	expected := time.MustNewMonthRange(time.January, time.February, time.December)
+	expected.Id = testId
 
 	data, err := json.Marshal(expected)
 	assert.NoError(t, err)
-	assert.JSONEq(t, `{"months":["January","February","December"]}`, string(data))
+	assert.JSONEq(t, `{"id":"8c1f5a0e-3b6e-4d5f-9a7b-2c4e6f8a0b1d","months":["January","February","December"]}`, string(data))
 
-	var actual time.MonthRange
+	actual := time.MonthRange{Id: testId}
 	assert.NoError(t, json.Unmarshal(data, &actual))
 	assert.Equal(t, expected, actual)
 
-	data, err = json.Marshal(time.MonthRange{})
+	data, err = json.Marshal(time.MonthRange{Id: testId})
 	assert.NoError(t, err)
-	assert.JSONEq(t, `{"months":[]}`, string(data), "empty encodes as []")
+	assert.JSONEq(t, `{"id":"8c1f5a0e-3b6e-4d5f-9a7b-2c4e6f8a0b1d","months":[]}`, string(data), "empty encodes as []")
 }
 
 func Test_MonthRange_UnmarshalJSON(t *testing.T) {
 	valid := time.MustNewMonthRange(time.July)
+	valid.Id = testId
 
 	tcs := []struct {
 		name     string
@@ -211,11 +213,11 @@ func Test_MonthRange_UnmarshalJSON(t *testing.T) {
 		expected []time.Month
 		err      error
 	}{
-		{name: "months", input: `{"months":["jan","Dec"]}`, expected: []time.Month{time.January, time.December}},
-		{name: "empty", input: `{"months":[]}`, expected: []time.Month{}},
+		{name: "months", input: `{"id":"8c1f5a0e-3b6e-4d5f-9a7b-2c4e6f8a0b1d","months":["jan","Dec"]}`, expected: []time.Month{time.January, time.December}},
+		{name: "empty", input: `{"id":"8c1f5a0e-3b6e-4d5f-9a7b-2c4e6f8a0b1d","months":[]}`, expected: []time.Month{}},
 		{name: "null leaves value unchanged", input: `null`, start: valid, expected: valid.Months},
-		{name: "duplicate leaves value unchanged", input: `{"months":["Jan","January"]}`, start: valid, expected: valid.Months, err: time.ErrDuplicateMonth},
-		{name: "invalid month leaves value unchanged", input: `{"months":["Smarch"]}`, start: valid, expected: valid.Months, err: time.ErrInvalidMonth},
+		{name: "duplicate leaves value unchanged", input: `{"id":"8c1f5a0e-3b6e-4d5f-9a7b-2c4e6f8a0b1d","months":["Jan","January"]}`, start: valid, expected: valid.Months, err: time.ErrDuplicateMonth},
+		{name: "invalid month leaves value unchanged", input: `{"id":"8c1f5a0e-3b6e-4d5f-9a7b-2c4e6f8a0b1d","months":["Smarch"]}`, start: valid, expected: valid.Months, err: time.ErrInvalidMonth},
 	}
 
 	for _, tc := range tcs {
@@ -257,10 +259,10 @@ func Test_MonthRange_BeforeAfter(t *testing.T) {
 		})
 	}
 
-	assert.False(t, time.MonthRange{}.Before(time.January), "empty")
-	assert.False(t, time.MonthRange{}.After(time.December), "empty")
+	assert.False(t, time.MonthRange{Id: testId}.Before(time.January), "empty")
+	assert.False(t, time.MonthRange{Id: testId}.After(time.December), "empty")
 
-	var wrapped time.MonthRange
+	wrapped := time.MonthRange{Id: testId}
 	assert.NoError(t, wrapped.AddRange(time.November, time.February))
 	assert.False(t, wrapped.Before(time.January), "does not wrap")
 	assert.False(t, wrapped.After(time.December), "does not wrap")

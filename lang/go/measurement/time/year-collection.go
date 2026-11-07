@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"slices"
 
+	"github.com/boundedinfinity/canonical-go/lang/go/id"
 	"github.com/boundedinfinity/go-commoner/errorer"
 )
 
@@ -18,11 +19,13 @@ var (
 	errYearCollectionYearsFn     = errorer.Func(ErrInvalidYearCollection, ErrYears)
 	errYearCollectionDuplicateFn = errorer.Func(ErrInvalidYearCollection, ErrYears, ErrDuplicateYear)
 	errYearCollectionOrderFn     = errorer.Func(ErrInvalidYearCollection, ErrOrder)
+	errYearCollectionIdFn        = errorer.Func(ErrInvalidYearCollection, id.ErrInvalid)
 )
 
 // YearCollection is a set of years, e.g. the years a festival was held.
 // Years are kept in order (earliest first), each at most once.
 type YearCollection struct {
+	Id    id.ID  `json:"id"`
 	Years []Year `json:"years"`
 }
 
@@ -85,10 +88,15 @@ func (this YearCollection) After(y Year) bool {
 }
 
 // Validate checks every field and returns all failures joined together.
+// An invalid Id wraps ErrId.
 // Each failure wraps ErrInvalidYearCollection and ErrYears. An invalid year
 // also wraps ErrInvalidYear, and a repeated year ErrDuplicateYear.
 func (this YearCollection) Validate() error {
 	var errs []error
+
+	if err := this.Id.Validate(); err != nil {
+		errs = append(errs, errYearCollectionIdFn("%w", err))
+	}
 	seen := map[Year]bool{}
 
 	for _, y := range this.Years {
@@ -147,7 +155,7 @@ func (this *YearCollection) UnmarshalJSON(data []byte) error {
 // repeats removed. It returns an error wrapping ErrInvalidYear if any year is
 // invalid.
 func NewYearCollection(years ...Year) (YearCollection, error) {
-	var c YearCollection
+	c := YearCollection{Id: id.New()}
 
 	for _, y := range years {
 		if err := c.AddYear(y); err != nil {

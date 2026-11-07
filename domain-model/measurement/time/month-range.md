@@ -1,5 +1,7 @@
 # Month Range
 
+**Entity**
+
 A set of months of the year, e.g. the season of a business: April through September, and December.
 
 ## Programmatic Information
@@ -7,6 +9,11 @@ A set of months of the year, e.g. the season of a business: April through Septem
 Stores a list of [Month](month.md) entities.
 
 Properties: 
+    - Id
+        type: [Id](../../id/id.md)
+        desc: The unique identifier of the month range.
+        validation:
+            - call the validation on the ID
     - Months
         type: list of [Month](month.md)
         desc: The months in the set, in ISO 8601 order (January first). May be empty.

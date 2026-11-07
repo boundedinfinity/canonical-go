@@ -1,5 +1,7 @@
 # Year Quarter Range
 
+**Entity**
+
 A year quarter entity stores a range of Year Quarter entities, e.g. 2026-Q2 through 2028-Q1
 
 ## Programmatic Information
@@ -7,6 +9,11 @@ A year quarter entity stores a range of Year Quarter entities, e.g. 2026-Q2 thro
 Stores a range of [Year Quarter](year-quarter.md) entities.
 
 Properties: 
+    - Id
+        type: [Id](../../id/id.md)
+        desc: The unique identifier of the year quarter range.
+        validation:
+            - call the validation on the ID
     - Start
         type: [Year Quarter](year-quarter.md)
         desc: The start Year Quarter

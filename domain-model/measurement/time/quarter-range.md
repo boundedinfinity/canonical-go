@@ -1,5 +1,7 @@
 # Quarter Range
 
+**Entity**
+
 A quarter entity stores a range of Quarter entities
 
 ## Programmatic Information
@@ -7,6 +9,11 @@ A quarter entity stores a range of Quarter entities
 Stores a range of [Quarter](quarter.md) entities.
 
 Properties: 
+    - Id
+        type: [Id](../../id/id.md)
+        desc: The unique identifier of the quarter range.
+        validation:
+            - call the validation on the ID
     - Start
         type: [Quarter](quarter.md)
         desc: The start Quarter

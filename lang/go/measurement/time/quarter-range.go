@@ -5,6 +5,7 @@ package time
 import (
 	"encoding/json"
 
+	"github.com/boundedinfinity/canonical-go/lang/go/id"
 	"github.com/boundedinfinity/go-commoner/errorer"
 )
 
@@ -17,11 +18,13 @@ var (
 	errQuarterRangeStartFn = errorer.Func(ErrInvalidQuarterRange, ErrStart)
 	errQuarterRangeEndFn   = errorer.Func(ErrInvalidQuarterRange, ErrEnd)
 	errQuarterRangeOrderFn = errorer.Func(ErrInvalidQuarterRange, ErrOrder)
+	errQuarterRangeIdFn    = errorer.Func(ErrInvalidQuarterRange, id.ErrInvalid)
 )
 
 // QuarterRange is the range of Quarters from Start to End, inclusive. It does
 // not wrap past Q4.
 type QuarterRange struct {
+	Id    id.ID   `json:"id"`
 	Start Quarter `json:"start"`
 	End   Quarter `json:"end"`
 }
@@ -48,11 +51,16 @@ func (this QuarterRange) Overlaps(other QuarterRange) bool {
 }
 
 // Validate checks every field and returns all failures joined together.
+// An invalid Id wraps ErrId.
 // Each failure wraps ErrInvalidQuarterRange and the field's sentinel
 // (ErrStart, ErrEnd, or ErrOrder). A Start or End failure also wraps
 // ErrInvalidQuarter.
 func (this QuarterRange) Validate() error {
 	var errs []error
+
+	if err := this.Id.Validate(); err != nil {
+		errs = append(errs, errQuarterRangeIdFn("%w", err))
+	}
 
 	if err := this.Start.Validate(); err != nil {
 		errs = append(errs, errQuarterRangeStartFn("%w", err))
@@ -102,6 +110,7 @@ func (this *QuarterRange) UnmarshalJSON(data []byte) error {
 // NewQuarterRange returns a validated QuarterRange from start to end.
 func NewQuarterRange(start, end Quarter) (QuarterRange, error) {
 	r := QuarterRange{
+		Id:    id.New(),
 		Start: start,
 		End:   end,
 	}

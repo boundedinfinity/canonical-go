@@ -1,10 +1,17 @@
 # Operating Hours
 
+**Entity**
+
 The hours a business or service is open on a set of days of the week, e.g. Monday through Friday, 9 AM to 5 PM Eastern Time.
 
 ## Programmatic Information
 
 Properties:
+    - Id
+        type: [Id](../../id/id.md)
+        desc: The unique identifier of the operating hours.
+        validation:
+            - call the validation on the ID
     - Days
         type: [Day Of Week Collection](day-of-week-collection.md)
         desc: The days these hours apply to.

@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"slices"
 
+	"github.com/boundedinfinity/canonical-go/lang/go/id"
 	"github.com/boundedinfinity/go-commoner/errorer"
 )
 
@@ -17,11 +18,13 @@ var (
 
 	errMonthRangeMonthsFn    = errorer.Func(ErrInvalidMonthRange, ErrMonths)
 	errMonthRangeDuplicateFn = errorer.Func(ErrInvalidMonthRange, ErrMonths, ErrDuplicateMonth)
+	errMonthRangeIdFn        = errorer.Func(ErrInvalidMonthRange, id.ErrInvalid)
 )
 
 // MonthRange is a set of months of the year, e.g. a business's season.
 // Months are kept in ISO 8601 order (January first), each at most once.
 type MonthRange struct {
+	Id     id.ID   `json:"id"`
 	Months []Month `json:"months"`
 }
 
@@ -92,10 +95,15 @@ func (this MonthRange) After(m Month) bool {
 }
 
 // Validate checks every field and returns all failures joined together.
+// An invalid Id wraps ErrId.
 // Each failure wraps ErrInvalidMonthRange and ErrMonths. An invalid month
 // also wraps ErrInvalidMonth, and a repeated month ErrDuplicateMonth.
 func (this MonthRange) Validate() error {
 	var errs []error
+
+	if err := this.Id.Validate(); err != nil {
+		errs = append(errs, errMonthRangeIdFn("%w", err))
+	}
 	var seen [13]bool
 
 	for _, m := range this.Months {
@@ -154,7 +162,7 @@ func (this *MonthRange) UnmarshalJSON(data []byte) error {
 // repeats removed. It returns an error wrapping ErrInvalidMonth if any month
 // is invalid.
 func NewMonthRange(months ...Month) (MonthRange, error) {
-	var r MonthRange
+	r := MonthRange{Id: id.New()}
 
 	for _, m := range months {
 		if err := r.AddMonth(m); err != nil {

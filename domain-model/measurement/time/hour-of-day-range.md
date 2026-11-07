@@ -1,5 +1,7 @@
 # Hour Of Day Range
 
+**Entity**
+
 An hour of day entity stores a range of Hour Of Day entities
 
 ## Programmatic Information
@@ -7,6 +9,11 @@ An hour of day entity stores a range of Hour Of Day entities
 Stores a range of [Hour Of Day](hour-of-day.md) entities.
 
 Properties: 
+    - Id
+        type: [Id](../../id/id.md)
+        desc: The unique identifier of the hour of day range.
+        validation:
+            - call the validation on the ID
     - Start
         type: [Hour Of Day](hour-of-day.md)
         desc: The start Hour Of Day

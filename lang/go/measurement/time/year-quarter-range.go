@@ -5,6 +5,7 @@ package time
 import (
 	"encoding/json"
 
+	"github.com/boundedinfinity/canonical-go/lang/go/id"
 	"github.com/boundedinfinity/go-commoner/errorer"
 )
 
@@ -17,11 +18,13 @@ var (
 	errYearQuarterRangeStartFn = errorer.Func(ErrInvalidYearQuarterRange, ErrStart)
 	errYearQuarterRangeEndFn   = errorer.Func(ErrInvalidYearQuarterRange, ErrEnd)
 	errYearQuarterRangeOrderFn = errorer.Func(ErrInvalidYearQuarterRange, ErrOrder)
+	errYearQuarterRangeIdFn    = errorer.Func(ErrInvalidYearQuarterRange, id.ErrInvalid)
 )
 
 // YearQuarterRange is the range of YearQuarters from Start to End, inclusive,
 // e.g. 2026-Q2 through 2028-Q1.
 type YearQuarterRange struct {
+	Id    id.ID       `json:"id"`
 	Start YearQuarter `json:"start"`
 	End   YearQuarter `json:"end"`
 }
@@ -50,11 +53,16 @@ func (this YearQuarterRange) Overlaps(other YearQuarterRange) bool {
 }
 
 // Validate checks every field and returns all failures joined together.
+// An invalid Id wraps ErrId.
 // Each failure wraps ErrInvalidYearQuarterRange and the field's sentinel
 // (ErrStart, ErrEnd, or ErrOrder). A Start or End failure also wraps
 // ErrInvalidYearQuarter.
 func (this YearQuarterRange) Validate() error {
 	var errs []error
+
+	if err := this.Id.Validate(); err != nil {
+		errs = append(errs, errYearQuarterRangeIdFn("%w", err))
+	}
 
 	if err := this.Start.Validate(); err != nil {
 		errs = append(errs, errYearQuarterRangeStartFn("%w", err))
@@ -104,6 +112,7 @@ func (this *YearQuarterRange) UnmarshalJSON(data []byte) error {
 // NewYearQuarterRange returns a validated YearQuarterRange from start to end.
 func NewYearQuarterRange(start, end YearQuarter) (YearQuarterRange, error) {
 	r := YearQuarterRange{
+		Id:    id.New(),
 		Start: start,
 		End:   end,
 	}

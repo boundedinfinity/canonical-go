@@ -5,6 +5,7 @@ package time
 import (
 	"encoding/json"
 
+	"github.com/boundedinfinity/canonical-go/lang/go/id"
 	"github.com/boundedinfinity/go-commoner/errorer"
 )
 
@@ -15,13 +16,15 @@ var (
 	ErrEnd                  = errorer.New("end")
 	ErrOrder                = errorer.New("start must not be after end")
 
-	errStartFn = errorer.Func(ErrInvalidDateTimeRange, ErrStart)
-	errEndFn   = errorer.Func(ErrInvalidDateTimeRange, ErrEnd)
-	errOrderFn = errorer.Func(ErrInvalidDateTimeRange, ErrOrder)
+	errStartFn           = errorer.Func(ErrInvalidDateTimeRange, ErrStart)
+	errEndFn             = errorer.Func(ErrInvalidDateTimeRange, ErrEnd)
+	errOrderFn           = errorer.Func(ErrInvalidDateTimeRange, ErrOrder)
+	errDateTimeRangeIdFn = errorer.Func(ErrInvalidDateTimeRange, id.ErrInvalid)
 )
 
 // DateTimeRange is the range of DateTimes from Start to End, inclusive.
 type DateTimeRange struct {
+	Id    id.ID    `json:"id"`
 	Start DateTime `json:"start"`
 	End   DateTime `json:"end"`
 }
@@ -48,11 +51,16 @@ func (this DateTimeRange) Overlaps(other DateTimeRange) bool {
 }
 
 // Validate checks every field and returns all failures joined together.
+// An invalid Id wraps ErrId.
 // Each failure wraps ErrInvalidDateTimeRange and the field's sentinel
 // (ErrStart, ErrEnd, or ErrOrder). A Start or End failure also wraps
 // ErrInvalid from the DateTime.
 func (this DateTimeRange) Validate() error {
 	var errs []error
+
+	if err := this.Id.Validate(); err != nil {
+		errs = append(errs, errDateTimeRangeIdFn("%w", err))
+	}
 
 	if err := this.Start.Validate(); err != nil {
 		errs = append(errs, errStartFn("%w", err))
@@ -102,6 +110,7 @@ func (this *DateTimeRange) UnmarshalJSON(data []byte) error {
 // NewRange returns a validated DateTimeRange from start to end.
 func NewRange(start, end DateTime) (DateTimeRange, error) {
 	r := DateTimeRange{
+		Id:    id.New(),
 		Start: start,
 		End:   end,
 	}

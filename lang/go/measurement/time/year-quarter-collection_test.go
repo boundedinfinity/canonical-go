@@ -19,7 +19,7 @@ func yqs(ss ...string) []time.YearQuarter {
 }
 
 func Test_YearQuarterCollection_AddYearQuarter(t *testing.T) {
-	var c time.YearQuarterCollection
+	c := time.YearQuarterCollection{Id: testId}
 
 	assert.NoError(t, c.AddYearQuarter(yq("2026-Q2")))
 	assert.NoError(t, c.AddYearQuarter(yq("2025-Q4")))
@@ -46,7 +46,7 @@ func Test_YearQuarterCollection_AddRange(t *testing.T) {
 
 	for _, tc := range tcs {
 		t.Run(tc.name, func(tt *testing.T) {
-			var c time.YearQuarterCollection
+			c := time.YearQuarterCollection{Id: testId}
 
 			assert.NoError(tt, c.AddRange(yq(tc.start), yq(tc.end)))
 			assert.Equal(tt, tc.expected, c.YearQuarters)
@@ -56,7 +56,7 @@ func Test_YearQuarterCollection_AddRange(t *testing.T) {
 }
 
 func Test_YearQuarterCollection_AddRange_MultipleYears(t *testing.T) {
-	var c time.YearQuarterCollection
+	c := time.YearQuarterCollection{Id: testId}
 
 	assert.NoError(t, c.AddRange(yq("2026-Q2"), yq("2028-Q1")))
 	assert.Len(t, c.YearQuarters, 8)
@@ -77,7 +77,7 @@ func Test_YearQuarterCollection_AddRange_Invalid(t *testing.T) {
 }
 
 func Test_YearQuarterCollection_Funding(t *testing.T) {
-	var c time.YearQuarterCollection
+	c := time.YearQuarterCollection{Id: testId}
 
 	assert.NoError(t, c.AddYearQuarter(yq("2025-Q4")))
 	assert.NoError(t, c.AddRange(yq("2026-Q2"), yq("2027-Q1")))
@@ -93,21 +93,21 @@ func Test_YearQuarterCollection_Validate(t *testing.T) {
 		input time.YearQuarterCollection
 		errs  []error
 	}{
-		{name: "empty", input: time.YearQuarterCollection{}},
-		{name: "valid", input: time.YearQuarterCollection{YearQuarters: yqs("2025-Q4", "2026-Q1")}},
+		{name: "empty", input: time.YearQuarterCollection{Id: testId}},
+		{name: "valid", input: time.YearQuarterCollection{Id: testId, YearQuarters: yqs("2025-Q4", "2026-Q1")}},
 		{
 			name:  "invalid year quarter",
-			input: time.YearQuarterCollection{YearQuarters: []time.YearQuarter{yq("2026-Q1"), time.ZeroYearQuarter}},
+			input: time.YearQuarterCollection{Id: testId, YearQuarters: []time.YearQuarter{yq("2026-Q1"), time.ZeroYearQuarter}},
 			errs:  []error{time.ErrInvalidYearQuarterCollection, time.ErrYearQuarters, time.ErrInvalidYearQuarter},
 		},
 		{
 			name:  "duplicate year quarter",
-			input: time.YearQuarterCollection{YearQuarters: yqs("2026-Q1", "2026-Q2", "2026-Q1")},
+			input: time.YearQuarterCollection{Id: testId, YearQuarters: yqs("2026-Q1", "2026-Q2", "2026-Q1")},
 			errs:  []error{time.ErrInvalidYearQuarterCollection, time.ErrYearQuarters, time.ErrDuplicateYearQuarter},
 		},
 		{
 			name:  "same quarter in different years is not a duplicate",
-			input: time.YearQuarterCollection{YearQuarters: yqs("2026-Q1", "2027-Q1")},
+			input: time.YearQuarterCollection{Id: testId, YearQuarters: yqs("2026-Q1", "2027-Q1")},
 		},
 	}
 
@@ -144,22 +144,24 @@ func Test_NewYearQuarterCollection(t *testing.T) {
 
 func Test_YearQuarterCollection_JSON(t *testing.T) {
 	expected := time.MustNewYearQuarterCollection(yqs("2025-Q4", "2026-Q2")...)
+	expected.Id = testId
 
 	data, err := json.Marshal(expected)
 	assert.NoError(t, err)
-	assert.JSONEq(t, `{"year-quarters":["2025-Q4","2026-Q2"]}`, string(data))
+	assert.JSONEq(t, `{"id":"8c1f5a0e-3b6e-4d5f-9a7b-2c4e6f8a0b1d","year-quarters":["2025-Q4","2026-Q2"]}`, string(data))
 
-	var actual time.YearQuarterCollection
+	actual := time.YearQuarterCollection{Id: testId}
 	assert.NoError(t, json.Unmarshal(data, &actual))
 	assert.Equal(t, expected, actual)
 
-	data, err = json.Marshal(time.YearQuarterCollection{})
+	data, err = json.Marshal(time.YearQuarterCollection{Id: testId})
 	assert.NoError(t, err)
-	assert.JSONEq(t, `{"year-quarters":[]}`, string(data), "empty encodes as []")
+	assert.JSONEq(t, `{"id":"8c1f5a0e-3b6e-4d5f-9a7b-2c4e6f8a0b1d","year-quarters":[]}`, string(data), "empty encodes as []")
 }
 
 func Test_YearQuarterCollection_UnmarshalJSON(t *testing.T) {
 	valid := time.MustNewYearQuarterCollection(yq("2020-Q1"))
+	valid.Id = testId
 
 	tcs := []struct {
 		name     string
@@ -168,11 +170,11 @@ func Test_YearQuarterCollection_UnmarshalJSON(t *testing.T) {
 		expected []time.YearQuarter
 		err      error
 	}{
-		{name: "year quarters", input: `{"year-quarters":["2026-q2","2025-Q4"]}`, expected: yqs("2026-Q2", "2025-Q4")},
-		{name: "empty", input: `{"year-quarters":[]}`, expected: []time.YearQuarter{}},
+		{name: "year quarters", input: `{"id":"8c1f5a0e-3b6e-4d5f-9a7b-2c4e6f8a0b1d","year-quarters":["2026-q2","2025-Q4"]}`, expected: yqs("2026-Q2", "2025-Q4")},
+		{name: "empty", input: `{"id":"8c1f5a0e-3b6e-4d5f-9a7b-2c4e6f8a0b1d","year-quarters":[]}`, expected: []time.YearQuarter{}},
 		{name: "null leaves value unchanged", input: `null`, start: valid, expected: valid.YearQuarters},
-		{name: "duplicate leaves value unchanged", input: `{"year-quarters":["2026-Q1","2026-q1"]}`, start: valid, expected: valid.YearQuarters, err: time.ErrDuplicateYearQuarter},
-		{name: "invalid year quarter leaves value unchanged", input: `{"year-quarters":["2026Q1"]}`, start: valid, expected: valid.YearQuarters, err: time.ErrInvalidYearQuarter},
+		{name: "duplicate leaves value unchanged", input: `{"id":"8c1f5a0e-3b6e-4d5f-9a7b-2c4e6f8a0b1d","year-quarters":["2026-Q1","2026-q1"]}`, start: valid, expected: valid.YearQuarters, err: time.ErrDuplicateYearQuarter},
+		{name: "invalid year quarter leaves value unchanged", input: `{"id":"8c1f5a0e-3b6e-4d5f-9a7b-2c4e6f8a0b1d","year-quarters":["2026Q1"]}`, start: valid, expected: valid.YearQuarters, err: time.ErrInvalidYearQuarter},
 	}
 
 	for _, tc := range tcs {
@@ -216,10 +218,10 @@ func Test_YearQuarterCollection_BeforeAfter(t *testing.T) {
 		})
 	}
 
-	assert.False(t, time.YearQuarterCollection{}.Before(yq("2026-Q1")), "empty")
-	assert.False(t, time.YearQuarterCollection{}.After(yq("2026-Q1")), "empty")
+	assert.False(t, time.YearQuarterCollection{Id: testId}.Before(yq("2026-Q1")), "empty")
+	assert.False(t, time.YearQuarterCollection{Id: testId}.After(yq("2026-Q1")), "empty")
 
-	unsorted := time.YearQuarterCollection{YearQuarters: yqs("2027-Q1", "2026-Q2")}
+	unsorted := time.YearQuarterCollection{Id: testId, YearQuarters: yqs("2027-Q1", "2026-Q2")}
 	assert.True(t, unsorted.Before(yq("2026-Q1")), "uses the earliest even when decoded out of order")
 	assert.True(t, unsorted.After(yq("2027-Q2")), "uses the latest even when decoded out of order")
 }

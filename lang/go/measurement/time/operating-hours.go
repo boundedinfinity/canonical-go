@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"slices"
 
+	"github.com/boundedinfinity/canonical-go/lang/go/id"
 	"github.com/boundedinfinity/canonical-go/lang/go/validation"
 	"github.com/boundedinfinity/go-commoner/errorer"
 	"github.com/boundedinfinity/go-commoner/functional/optioner"
@@ -24,6 +25,7 @@ var (
 	errOperatingHoursHoursFn    = errorer.Func(ErrInvalidOperatingHours, ErrHours)
 	errOperatingHoursTimeZoneFn = errorer.Func(ErrInvalidOperatingHours, ErrTimeZone)
 	errOperatingHoursClockFn    = errorer.Func(ErrInvalidOperatingHours, ErrClock)
+	errOperatingHoursIdFn       = errorer.Func(ErrInvalidOperatingHours, id.ErrInvalid)
 )
 
 // OperatingHours is the hours a business or service is open on a set of days
@@ -32,6 +34,7 @@ var (
 // Hours are local clock hours in TimeZone, and both ends are open hours:
 // 9 to 16 is open from 9:00 until 17:00. Hours do not wrap past midnight.
 type OperatingHours struct {
+	Id       id.ID                        `json:"id"`
 	Days     DayOfWeekCollection          `json:"days"`
 	Hours    HourOfDayRange               `json:"hours"`
 	TimeZone TimeZone                     `json:"time-zone"`
@@ -46,10 +49,15 @@ func (this OperatingHours) Contains(day DayOfWeek, hour HourOfDay) bool {
 }
 
 // Validate checks every field and returns all failures joined together.
+// An invalid Id wraps ErrId.
 // Each failure wraps ErrInvalidOperatingHours and the field's sentinel
 // (ErrDays, ErrHours, etc.), plus the nested model's own errors.
 func (this OperatingHours) Validate() error {
 	var errs []error
+
+	if err := this.Id.Validate(); err != nil {
+		errs = append(errs, errOperatingHoursIdFn("%w", err))
+	}
 
 	if err := this.Days.Validate(); err != nil {
 		errs = append(errs, errOperatingHoursDaysFn("%w", err))
@@ -110,6 +118,7 @@ func (this *OperatingHours) UnmarshalJSON(data []byte) error {
 // treated as not present.
 func NewOperatingHours(days DayOfWeekCollection, hours HourOfDayRange, timeZone TimeZone, clock ClockFormat) (OperatingHours, error) {
 	operatingHours := OperatingHours{
+		Id:       id.New(),
 		Days:     days,
 		Hours:    hours,
 		TimeZone: timeZone,

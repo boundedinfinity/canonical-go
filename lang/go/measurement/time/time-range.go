@@ -5,6 +5,7 @@ package time
 import (
 	"encoding/json"
 
+	"github.com/boundedinfinity/canonical-go/lang/go/id"
 	"github.com/boundedinfinity/go-commoner/errorer"
 )
 
@@ -17,6 +18,7 @@ var (
 	errTimeRangeStartFn = errorer.Func(ErrInvalidTimeRange, ErrStart)
 	errTimeRangeEndFn   = errorer.Func(ErrInvalidTimeRange, ErrEnd)
 	errTimeRangeOrderFn = errorer.Func(ErrInvalidTimeRange, ErrOrder)
+	errTimeRangeIdFn    = errorer.Func(ErrInvalidTimeRange, id.ErrInvalid)
 )
 
 // TimeRange is the range of Times from Start to End, inclusive. It does not
@@ -25,8 +27,9 @@ var (
 // Comparisons use each Time's instant on 0001-01-01 with its offset applied,
 // so "18:00:00-05:00" is before "20:00:00-05:00".
 type TimeRange struct {
-	Start Time `json:"start"`
-	End   Time `json:"end"`
+	Id    id.ID `json:"id"`
+	Start Time  `json:"start"`
+	End   Time  `json:"end"`
 }
 
 // Contains reports whether t is within the range, inclusive of Start and End.
@@ -51,11 +54,16 @@ func (this TimeRange) Overlaps(other TimeRange) bool {
 }
 
 // Validate checks every field and returns all failures joined together.
+// An invalid Id wraps ErrId.
 // Each failure wraps ErrInvalidTimeRange and the field's sentinel (ErrStart,
 // ErrEnd, or ErrOrder). A Time is always valid, so in practice only ErrOrder
 // can occur.
 func (this TimeRange) Validate() error {
 	var errs []error
+
+	if err := this.Id.Validate(); err != nil {
+		errs = append(errs, errTimeRangeIdFn("%w", err))
+	}
 
 	if err := this.Start.Validate(); err != nil {
 		errs = append(errs, errTimeRangeStartFn("%w", err))
@@ -105,6 +113,7 @@ func (this *TimeRange) UnmarshalJSON(data []byte) error {
 // NewTimeRange returns a validated TimeRange from start to end.
 func NewTimeRange(start, end Time) (TimeRange, error) {
 	r := TimeRange{
+		Id:    id.New(),
 		Start: start,
 		End:   end,
 	}

@@ -4,21 +4,28 @@ import (
 	"encoding/json"
 	"testing"
 
+	"github.com/boundedinfinity/canonical-go/lang/go/id"
 	"github.com/boundedinfinity/canonical-go/lang/go/measurement/time"
 	"github.com/boundedinfinity/go-commoner/functional/optioner"
 	"github.com/stretchr/testify/assert"
 )
 
+var (
+	weekdaysId   = id.MustParse("3f9d2c1e-7a4b-4c8d-9e2f-1b3a5c7d9e0f")
+	nineToFiveId = id.MustParse("6e8a0c2e-4b6d-4f8a-8c0e-2a4c6e8a0b2d")
+)
+
 func weekdays() time.DayOfWeekCollection {
-	var days time.DayOfWeekCollection
+	days := time.DayOfWeekCollection{Id: weekdaysId}
 	days.AddRange(time.Monday, time.Friday)
 	return days
 }
 
 func validOperatingHours() time.OperatingHours {
 	return time.OperatingHours{
+		Id:       testId,
 		Days:     weekdays(),
-		Hours:    time.MustNewHourOfDayRange(9, 16),
+		Hours:    time.HourOfDayRange{Id: nineToFiveId, Start: 9, End: 16},
 		TimeZone: validTimeZone(),
 	}
 }
@@ -36,8 +43,13 @@ func Test_OperatingHours_Validate(t *testing.T) {
 		{name: "until midnight", modify: func(h *time.OperatingHours) { h.Hours = time.MustNewHourOfDayRange(9, 23) }},
 		{name: "24 hours", modify: func(h *time.OperatingHours) { h.Hours = time.MustNewHourOfDayRange(0, 23) }},
 		{
+			name:   "zero id",
+			modify: func(h *time.OperatingHours) { h.Id = id.Zero },
+			errs:   []error{time.ErrInvalidOperatingHours, time.ErrId},
+		},
+		{
 			name:   "no days",
-			modify: func(h *time.OperatingHours) { h.Days = time.DayOfWeekCollection{} },
+			modify: func(h *time.OperatingHours) { h.Days = time.DayOfWeekCollection{Id: weekdaysId} },
 			errs:   []error{time.ErrInvalidOperatingHours, time.ErrDays},
 		},
 		{
@@ -47,13 +59,18 @@ func Test_OperatingHours_Validate(t *testing.T) {
 		},
 		{
 			name:   "overnight does not wrap",
-			modify: func(h *time.OperatingHours) { h.Hours = time.HourOfDayRange{Start: 18, End: 2} },
+			modify: func(h *time.OperatingHours) { h.Hours = time.HourOfDayRange{Id: nineToFiveId, Start: 18, End: 2} },
 			errs:   []error{time.ErrInvalidOperatingHours, time.ErrHours, time.ErrInvalidHourOfDayRange, time.ErrOrder},
 		},
 		{
 			name:   "invalid hour",
-			modify: func(h *time.OperatingHours) { h.Hours = time.HourOfDayRange{Start: 9, End: 24} },
+			modify: func(h *time.OperatingHours) { h.Hours = time.HourOfDayRange{Id: nineToFiveId, Start: 9, End: 24} },
 			errs:   []error{time.ErrInvalidOperatingHours, time.ErrHours, time.ErrInvalidHourOfDay},
+		},
+		{
+			name:   "nested entity without an id",
+			modify: func(h *time.OperatingHours) { h.Hours.Id = id.Zero },
+			errs:   []error{time.ErrInvalidOperatingHours, time.ErrHours, time.ErrId},
 		},
 		{
 			name:   "missing time zone",
@@ -68,9 +85,9 @@ func Test_OperatingHours_Validate(t *testing.T) {
 		{
 			name: "every failure is reported",
 			modify: func(h *time.OperatingHours) {
-				*h = time.OperatingHours{Hours: time.HourOfDayRange{Start: 9, End: 24}}
+				*h = time.OperatingHours{Hours: time.HourOfDayRange{Id: nineToFiveId, Start: 9, End: 24}}
 			},
-			errs: []error{time.ErrDays, time.ErrHours, time.ErrTimeZone},
+			errs: []error{time.ErrId, time.ErrDays, time.ErrHours, time.ErrTimeZone},
 		},
 	}
 
@@ -146,11 +163,13 @@ func Test_NewOperatingHours(t *testing.T) {
 	assert.NoError(t, err)
 	assert.Equal(t, time.ClockFormat24Hour, actual.Clock.Get())
 
-	_, err = time.NewOperatingHours(time.DayOfWeekCollection{}, nineToFive, tz, time.ZeroClockFormat)
+	assert.False(t, actual.Id.IsZero(), "gets a new ID")
+
+	_, err = time.NewOperatingHours(time.DayOfWeekCollection{Id: weekdaysId}, nineToFive, tz, time.ZeroClockFormat)
 	assert.ErrorIs(t, err, time.ErrDays)
 
 	assert.Panics(t, func() {
-		time.MustNewOperatingHours(weekdays(), time.HourOfDayRange{Start: 18, End: 2}, tz, time.ZeroClockFormat)
+		time.MustNewOperatingHours(weekdays(), time.HourOfDayRange{Id: nineToFiveId, Start: 18, End: 2}, tz, time.ZeroClockFormat)
 	})
 }
 
@@ -161,8 +180,9 @@ func Test_OperatingHours_JSON(t *testing.T) {
 	data, err := json.Marshal(expected)
 	assert.NoError(t, err)
 	assert.JSONEq(t, `{
-		"days": {"days": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"]},
-		"hours": {"start": 9, "end": 16},
+		"id": "8c1f5a0e-3b6e-4d5f-9a7b-2c4e6f8a0b1d",
+		"days": {"id": "3f9d2c1e-7a4b-4c8d-9e2f-1b3a5c7d9e0f", "days": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"]},
+		"hours": {"id": "6e8a0c2e-4b6d-4f8a-8c0e-2a4c6e8a0b2d", "start": 9, "end": 16},
 		"time-zone": {
 			"identifier": "America/New_York",
 			"name": "Eastern Standard Time",
@@ -194,35 +214,35 @@ func Test_OperatingHours_UnmarshalJSON(t *testing.T) {
 	}{
 		{
 			name:     "valid",
-			input:    `{"days":{"days":["mon","tue","wed","thu","fri"]},"hours":{"start":9,"end":16},"time-zone":` + tz + `}`,
+			input:    `{"id":"8c1f5a0e-3b6e-4d5f-9a7b-2c4e6f8a0b1d","days":{"id":"3f9d2c1e-7a4b-4c8d-9e2f-1b3a5c7d9e0f","days":["mon","tue","wed","thu","fri"]},"hours":{"id":"6e8a0c2e-4b6d-4f8a-8c0e-2a4c6e8a0b2d","start":9,"end":16},"time-zone":` + tz + `}`,
 			expected: valid,
 		},
 		{name: "null leaves value unchanged", input: `null`, start: valid, expected: valid},
 		{
 			name:     "no days leaves value unchanged",
-			input:    `{"days":{"days":[]},"hours":{"start":9,"end":16},"time-zone":` + tz + `}`,
+			input:    `{"id":"8c1f5a0e-3b6e-4d5f-9a7b-2c4e6f8a0b1d","days":{"id":"3f9d2c1e-7a4b-4c8d-9e2f-1b3a5c7d9e0f","days":[]},"hours":{"id":"6e8a0c2e-4b6d-4f8a-8c0e-2a4c6e8a0b2d","start":9,"end":16},"time-zone":` + tz + `}`,
 			start:    valid,
 			expected: valid,
 			err:      time.ErrDays,
 		},
 		{
 			name:  "missing time zone",
-			input: `{"days":{"days":["Mon"]},"hours":{"start":9,"end":16}}`,
+			input: `{"id":"8c1f5a0e-3b6e-4d5f-9a7b-2c4e6f8a0b1d","days":{"id":"3f9d2c1e-7a4b-4c8d-9e2f-1b3a5c7d9e0f","days":["Mon"]},"hours":{"id":"6e8a0c2e-4b6d-4f8a-8c0e-2a4c6e8a0b2d","start":9,"end":16}}`,
 			err:   time.ErrTimeZone,
 		},
 		{
 			name:  "overnight hours",
-			input: `{"days":{"days":["Fri"]},"hours":{"start":18,"end":2},"time-zone":` + tz + `}`,
+			input: `{"id":"8c1f5a0e-3b6e-4d5f-9a7b-2c4e6f8a0b1d","days":{"id":"3f9d2c1e-7a4b-4c8d-9e2f-1b3a5c7d9e0f","days":["Fri"]},"hours":{"id":"6e8a0c2e-4b6d-4f8a-8c0e-2a4c6e8a0b2d","start":18,"end":2},"time-zone":` + tz + `}`,
 			err:   time.ErrOrder,
 		},
 		{
 			name:  "invalid hour",
-			input: `{"days":{"days":["Mon"]},"hours":{"start":9,"end":24},"time-zone":` + tz + `}`,
+			input: `{"id":"8c1f5a0e-3b6e-4d5f-9a7b-2c4e6f8a0b1d","days":{"id":"3f9d2c1e-7a4b-4c8d-9e2f-1b3a5c7d9e0f","days":["Mon"]},"hours":{"id":"6e8a0c2e-4b6d-4f8a-8c0e-2a4c6e8a0b2d","start":9,"end":24},"time-zone":` + tz + `}`,
 			err:   time.ErrInvalidHourOfDay,
 		},
 		{
 			name:  "invalid clock",
-			input: `{"days":{"days":["Mon"]},"hours":{"start":9,"end":16},"time-zone":` + tz + `,"clock":"24h"}`,
+			input: `{"id":"8c1f5a0e-3b6e-4d5f-9a7b-2c4e6f8a0b1d","days":{"id":"3f9d2c1e-7a4b-4c8d-9e2f-1b3a5c7d9e0f","days":["Mon"]},"hours":{"id":"6e8a0c2e-4b6d-4f8a-8c0e-2a4c6e8a0b2d","start":9,"end":16},"time-zone":` + tz + `,"clock":"24h"}`,
 			err:   time.ErrInvalidClockFormat,
 		},
 	}

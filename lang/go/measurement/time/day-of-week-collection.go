@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"slices"
 
+	"github.com/boundedinfinity/canonical-go/lang/go/id"
 	"github.com/boundedinfinity/go-commoner/errorer"
 )
 
@@ -17,11 +18,13 @@ var (
 
 	errDayOfWeekCollectionDaysFn      = errorer.Func(ErrInvalidDayOfWeekCollection, ErrDays)
 	errDayOfWeekCollectionDuplicateFn = errorer.Func(ErrInvalidDayOfWeekCollection, ErrDays, ErrDuplicateDay)
+	errDayOfWeekCollectionIdFn        = errorer.Func(ErrInvalidDayOfWeekCollection, id.ErrInvalid)
 )
 
 // DayOfWeekCollection is a set of days of the week, e.g. a business's working
 // days. Days are kept in ISO 8601 order (Monday first), each at most once.
 type DayOfWeekCollection struct {
+	Id   id.ID       `json:"id"`
 	Days []DayOfWeek `json:"days"`
 }
 
@@ -82,10 +85,15 @@ func (this DayOfWeekCollection) After(d DayOfWeek) bool {
 }
 
 // Validate checks every field and returns all failures joined together.
+// An invalid Id wraps ErrId.
 // Each failure wraps ErrInvalidDayOfWeekCollection and ErrDays. An invalid day
 // also wraps ErrInvalidDayOfWeek, and a repeated day ErrDuplicateDay.
 func (this DayOfWeekCollection) Validate() error {
 	var errs []error
+
+	if err := this.Id.Validate(); err != nil {
+		errs = append(errs, errDayOfWeekCollectionIdFn("%w", err))
+	}
 	var seen [8]bool
 
 	for _, d := range this.Days {
@@ -144,7 +152,7 @@ func (this *DayOfWeekCollection) UnmarshalJSON(data []byte) error {
 // 8601 order with repeats removed. It returns an error wrapping
 // ErrInvalidDayOfWeek if any day is invalid.
 func NewDayOfWeekCollection(days ...DayOfWeek) (DayOfWeekCollection, error) {
-	var r DayOfWeekCollection
+	r := DayOfWeekCollection{Id: id.New()}
 
 	for _, d := range days {
 		if err := r.AddDay(d); err != nil {

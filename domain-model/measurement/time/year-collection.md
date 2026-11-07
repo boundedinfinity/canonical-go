@@ -1,5 +1,7 @@
 # Year Collection
 
+**Entity**
+
 A set of years, e.g. the years a festival was held: 2019, and 2022 through 2025.
 
 ## Programmatic Information
@@ -7,6 +9,11 @@ A set of years, e.g. the years a festival was held: 2019, and 2022 through 2025.
 Stores a list of [Year](year.md) entities.
 
 Properties: 
+    - Id
+        type: [Id](../../id/id.md)
+        desc: The unique identifier of the year collection.
+        validation:
+            - call the validation on the ID
     - Years
         type: list of [Year](year.md)
         desc: The years in the set, in order (earliest first). May be empty.

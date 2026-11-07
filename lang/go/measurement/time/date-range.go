@@ -5,6 +5,7 @@ package time
 import (
 	"encoding/json"
 
+	"github.com/boundedinfinity/canonical-go/lang/go/id"
 	"github.com/boundedinfinity/go-commoner/errorer"
 )
 
@@ -17,12 +18,14 @@ var (
 	errDateRangeStartFn = errorer.Func(ErrInvalidDateRange, ErrStart)
 	errDateRangeEndFn   = errorer.Func(ErrInvalidDateRange, ErrEnd)
 	errDateRangeOrderFn = errorer.Func(ErrInvalidDateRange, ErrOrder)
+	errDateRangeIdFn    = errorer.Func(ErrInvalidDateRange, id.ErrInvalid)
 )
 
 // DateRange is the range of Dates from Start to End, inclusive.
 type DateRange struct {
-	Start Date `json:"start"`
-	End   Date `json:"end"`
+	Id    id.ID `json:"id"`
+	Start Date  `json:"start"`
+	End   Date  `json:"end"`
 }
 
 // Contains reports whether d is within the range, inclusive of Start and End.
@@ -47,10 +50,15 @@ func (this DateRange) Overlaps(other DateRange) bool {
 }
 
 // Validate checks every field and returns all failures joined together.
+// An invalid Id wraps ErrId.
 // Each failure wraps ErrInvalidDateRange and the field's sentinel (ErrStart,
 // ErrEnd, or ErrOrder). A Start or End failure also wraps ErrInvalidDate.
 func (this DateRange) Validate() error {
 	var errs []error
+
+	if err := this.Id.Validate(); err != nil {
+		errs = append(errs, errDateRangeIdFn("%w", err))
+	}
 
 	if err := this.Start.Validate(); err != nil {
 		errs = append(errs, errDateRangeStartFn("%w", err))
@@ -100,6 +108,7 @@ func (this *DateRange) UnmarshalJSON(data []byte) error {
 // NewDateRange returns a validated DateRange from start to end.
 func NewDateRange(start, end Date) (DateRange, error) {
 	r := DateRange{
+		Id:    id.New(),
 		Start: start,
 		End:   end,
 	}

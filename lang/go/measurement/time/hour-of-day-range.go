@@ -5,6 +5,7 @@ package time
 import (
 	"encoding/json"
 
+	"github.com/boundedinfinity/canonical-go/lang/go/id"
 	"github.com/boundedinfinity/go-commoner/errorer"
 )
 
@@ -17,11 +18,13 @@ var (
 	errHourOfDayRangeStartFn = errorer.Func(ErrInvalidHourOfDayRange, ErrStart)
 	errHourOfDayRangeEndFn   = errorer.Func(ErrInvalidHourOfDayRange, ErrEnd)
 	errHourOfDayRangeOrderFn = errorer.Func(ErrInvalidHourOfDayRange, ErrOrder)
+	errHourOfDayRangeIdFn    = errorer.Func(ErrInvalidHourOfDayRange, id.ErrInvalid)
 )
 
 // HourOfDayRange is the range of HourOfDays from Start to End, inclusive. It
 // does not wrap past midnight.
 type HourOfDayRange struct {
+	Id    id.ID     `json:"id"`
 	Start HourOfDay `json:"start"`
 	End   HourOfDay `json:"end"`
 }
@@ -49,11 +52,16 @@ func (this HourOfDayRange) Overlaps(other HourOfDayRange) bool {
 }
 
 // Validate checks every field and returns all failures joined together.
+// An invalid Id wraps ErrId.
 // Each failure wraps ErrInvalidHourOfDayRange and the field's sentinel
 // (ErrStart, ErrEnd, or ErrOrder). A Start or End failure also wraps
 // ErrInvalidHourOfDay.
 func (this HourOfDayRange) Validate() error {
 	var errs []error
+
+	if err := this.Id.Validate(); err != nil {
+		errs = append(errs, errHourOfDayRangeIdFn("%w", err))
+	}
 
 	if err := this.Start.Validate(); err != nil {
 		errs = append(errs, errHourOfDayRangeStartFn("%w", err))
@@ -103,6 +111,7 @@ func (this *HourOfDayRange) UnmarshalJSON(data []byte) error {
 // NewHourOfDayRange returns a validated HourOfDayRange from start to end.
 func NewHourOfDayRange(start, end HourOfDay) (HourOfDayRange, error) {
 	r := HourOfDayRange{
+		Id:    id.New(),
 		Start: start,
 		End:   end,
 	}

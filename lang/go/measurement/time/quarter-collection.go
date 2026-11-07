@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"slices"
 
+	"github.com/boundedinfinity/canonical-go/lang/go/id"
 	"github.com/boundedinfinity/go-commoner/errorer"
 )
 
@@ -18,12 +19,14 @@ var (
 
 	errQuarterCollectionQuartersFn  = errorer.Func(ErrInvalidQuarterCollection, ErrQuarters)
 	errQuarterCollectionDuplicateFn = errorer.Func(ErrInvalidQuarterCollection, ErrQuarters, ErrDuplicateQuarter)
+	errQuarterCollectionIdFn        = errorer.Func(ErrInvalidQuarterCollection, id.ErrInvalid)
 )
 
 // QuarterCollection is a set of quarters of the year, e.g. the quarters a
 // report is published in. Quarters are kept in order (Q1 first), each at most
 // once.
 type QuarterCollection struct {
+	Id       id.ID     `json:"id"`
 	Quarters []Quarter `json:"quarters"`
 }
 
@@ -85,11 +88,16 @@ func (this QuarterCollection) After(q Quarter) bool {
 }
 
 // Validate checks every field and returns all failures joined together.
+// An invalid Id wraps ErrId.
 // Each failure wraps ErrInvalidQuarterCollection and ErrQuarters. An invalid
 // quarter also wraps ErrInvalidQuarter, and a repeated quarter
 // ErrDuplicateQuarter.
 func (this QuarterCollection) Validate() error {
 	var errs []error
+
+	if err := this.Id.Validate(); err != nil {
+		errs = append(errs, errQuarterCollectionIdFn("%w", err))
+	}
 	var seen [5]bool
 
 	for _, q := range this.Quarters {
@@ -148,7 +156,7 @@ func (this *QuarterCollection) UnmarshalJSON(data []byte) error {
 // with repeats removed. It returns an error wrapping ErrInvalidQuarter if any
 // quarter is invalid.
 func NewQuarterCollection(quarters ...Quarter) (QuarterCollection, error) {
-	var c QuarterCollection
+	c := QuarterCollection{Id: id.New()}
 
 	for _, q := range quarters {
 		if err := c.AddQuarter(q); err != nil {

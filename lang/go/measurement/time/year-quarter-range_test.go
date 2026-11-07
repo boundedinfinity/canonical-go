@@ -18,28 +18,28 @@ func Test_YearQuarterRange_Validate(t *testing.T) {
 		input time.YearQuarterRange
 		errs  []error
 	}{
-		{name: "across years", input: time.YearQuarterRange{Start: yq("2026-Q2"), End: yq("2028-Q1")}},
-		{name: "within a year", input: time.YearQuarterRange{Start: yq("2026-Q1"), End: yq("2026-Q4")}},
-		{name: "single quarter", input: time.YearQuarterRange{Start: yq("2026-Q2"), End: yq("2026-Q2")}},
-		{name: "Q4 into next Q1", input: time.YearQuarterRange{Start: yq("2026-Q4"), End: yq("2027-Q1")}},
+		{name: "across years", input: time.YearQuarterRange{Id: testId, Start: yq("2026-Q2"), End: yq("2028-Q1")}},
+		{name: "within a year", input: time.YearQuarterRange{Id: testId, Start: yq("2026-Q1"), End: yq("2026-Q4")}},
+		{name: "single quarter", input: time.YearQuarterRange{Id: testId, Start: yq("2026-Q2"), End: yq("2026-Q2")}},
+		{name: "Q4 into next Q1", input: time.YearQuarterRange{Id: testId, Start: yq("2026-Q4"), End: yq("2027-Q1")}},
 		{
 			name:  "missing start",
-			input: time.YearQuarterRange{End: yq("2028-Q1")},
+			input: time.YearQuarterRange{Id: testId, End: yq("2028-Q1")},
 			errs:  []error{time.ErrInvalidYearQuarterRange, time.ErrStart, time.ErrInvalidYearQuarter},
 		},
 		{
 			name:  "missing end",
-			input: time.YearQuarterRange{Start: yq("2026-Q2")},
+			input: time.YearQuarterRange{Id: testId, Start: yq("2026-Q2")},
 			errs:  []error{time.ErrInvalidYearQuarterRange, time.ErrEnd, time.ErrInvalidYearQuarter, time.ErrOrder},
 		},
 		{
 			name:  "start after end in the same year",
-			input: time.YearQuarterRange{Start: yq("2026-Q3"), End: yq("2026-Q2")},
+			input: time.YearQuarterRange{Id: testId, Start: yq("2026-Q3"), End: yq("2026-Q2")},
 			errs:  []error{time.ErrInvalidYearQuarterRange, time.ErrOrder},
 		},
 		{
 			name:  "start year after end year",
-			input: time.YearQuarterRange{Start: yq("2028-Q1"), End: yq("2026-Q2")},
+			input: time.YearQuarterRange{Id: testId, Start: yq("2028-Q1"), End: yq("2026-Q2")},
 			errs:  []error{time.ErrInvalidYearQuarterRange, time.ErrOrder},
 		},
 	}
@@ -131,18 +131,20 @@ func Test_NewYearQuarterRange(t *testing.T) {
 
 func Test_YearQuarterRange_JSON(t *testing.T) {
 	expected := time.MustNewYearQuarterRange(yq("2026-Q2"), yq("2028-Q1"))
+	expected.Id = testId
 
 	data, err := json.Marshal(expected)
 	assert.NoError(t, err)
-	assert.JSONEq(t, `{"start":"2026-Q2","end":"2028-Q1"}`, string(data))
+	assert.JSONEq(t, `{"id":"8c1f5a0e-3b6e-4d5f-9a7b-2c4e6f8a0b1d","start":"2026-Q2","end":"2028-Q1"}`, string(data))
 
-	var actual time.YearQuarterRange
+	actual := time.YearQuarterRange{Id: testId}
 	assert.NoError(t, json.Unmarshal(data, &actual))
 	assert.Equal(t, expected, actual)
 }
 
 func Test_YearQuarterRange_UnmarshalJSON(t *testing.T) {
 	valid := time.MustNewYearQuarterRange(yq("2026-Q2"), yq("2028-Q1"))
+	valid.Id = testId
 
 	tcs := []struct {
 		name     string
@@ -151,12 +153,12 @@ func Test_YearQuarterRange_UnmarshalJSON(t *testing.T) {
 		expected time.YearQuarterRange
 		err      error
 	}{
-		{name: "valid", input: `{"start":"2026-Q2","end":"2028-Q1"}`, expected: valid},
+		{name: "valid", input: `{"id":"8c1f5a0e-3b6e-4d5f-9a7b-2c4e6f8a0b1d","start":"2026-Q2","end":"2028-Q1"}`, expected: valid},
 		{name: "null leaves value unchanged", input: `null`, start: valid, expected: valid},
-		{name: "start after end leaves value unchanged", input: `{"start":"2028-Q1","end":"2026-Q2"}`, start: valid, expected: valid, err: time.ErrOrder},
-		{name: "missing start", input: `{"end":"2028-Q1"}`, err: time.ErrStart},
-		{name: "missing end", input: `{"start":"2026-Q2"}`, err: time.ErrEnd},
-		{name: "invalid year quarter", input: `{"start":"2026-Q5","end":"2028-Q1"}`, err: time.ErrInvalidYearQuarter},
+		{name: "start after end leaves value unchanged", input: `{"id":"8c1f5a0e-3b6e-4d5f-9a7b-2c4e6f8a0b1d","start":"2028-Q1","end":"2026-Q2"}`, start: valid, expected: valid, err: time.ErrOrder},
+		{name: "missing start", input: `{"id":"8c1f5a0e-3b6e-4d5f-9a7b-2c4e6f8a0b1d","end":"2028-Q1"}`, err: time.ErrStart},
+		{name: "missing end", input: `{"id":"8c1f5a0e-3b6e-4d5f-9a7b-2c4e6f8a0b1d","start":"2026-Q2"}`, err: time.ErrEnd},
+		{name: "invalid year quarter", input: `{"id":"8c1f5a0e-3b6e-4d5f-9a7b-2c4e6f8a0b1d","start":"2026-Q5","end":"2028-Q1"}`, err: time.ErrInvalidYearQuarter},
 	}
 
 	for _, tc := range tcs {

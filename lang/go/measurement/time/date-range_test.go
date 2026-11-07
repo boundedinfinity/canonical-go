@@ -21,30 +21,30 @@ func Test_DateRange_Validate(t *testing.T) {
 	}{
 		{
 			name:  "valid",
-			input: time.DateRange{Start: dateRangeStart, End: dateRangeEnd},
+			input: time.DateRange{Id: testId, Start: dateRangeStart, End: dateRangeEnd},
 		},
 		{
 			name:  "start equals end",
-			input: time.DateRange{Start: dateRangeStart, End: dateRangeStart},
+			input: time.DateRange{Id: testId, Start: dateRangeStart, End: dateRangeStart},
 		},
 		{
 			name:  "missing start",
-			input: time.DateRange{End: dateRangeEnd},
+			input: time.DateRange{Id: testId, End: dateRangeEnd},
 			errs:  []error{time.ErrInvalidDateRange, time.ErrStart, time.ErrInvalidDate},
 		},
 		{
 			name:  "missing end",
-			input: time.DateRange{Start: dateRangeStart},
+			input: time.DateRange{Id: testId, Start: dateRangeStart},
 			errs:  []error{time.ErrInvalidDateRange, time.ErrEnd, time.ErrInvalidDate, time.ErrOrder},
 		},
 		{
 			name:  "missing both",
-			input: time.DateRange{},
+			input: time.DateRange{Id: testId},
 			errs:  []error{time.ErrInvalidDateRange, time.ErrStart, time.ErrEnd},
 		},
 		{
 			name:  "start after end",
-			input: time.DateRange{Start: dateRangeEnd, End: dateRangeStart},
+			input: time.DateRange{Id: testId, Start: dateRangeEnd, End: dateRangeStart},
 			errs:  []error{time.ErrInvalidDateRange, time.ErrOrder},
 		},
 	}
@@ -142,18 +142,20 @@ func Test_NewDateRange(t *testing.T) {
 
 func Test_DateRange_JSON(t *testing.T) {
 	expected := time.MustNewDateRange(dateRangeStart, dateRangeEnd)
+	expected.Id = testId
 
 	data, err := json.Marshal(expected)
 	assert.NoError(t, err)
-	assert.JSONEq(t, `{"start":"2026-11-01","end":"2026-11-30"}`, string(data))
+	assert.JSONEq(t, `{"id":"8c1f5a0e-3b6e-4d5f-9a7b-2c4e6f8a0b1d","start":"2026-11-01","end":"2026-11-30"}`, string(data))
 
-	var actual time.DateRange
+	actual := time.DateRange{Id: testId}
 	assert.NoError(t, json.Unmarshal(data, &actual))
 	assert.Equal(t, expected, actual)
 }
 
 func Test_DateRange_UnmarshalJSON(t *testing.T) {
 	valid := time.MustNewDateRange(dateRangeStart, dateRangeEnd)
+	valid.Id = testId
 
 	tcs := []struct {
 		name     string
@@ -164,7 +166,7 @@ func Test_DateRange_UnmarshalJSON(t *testing.T) {
 	}{
 		{
 			name:     "valid",
-			input:    `{"start":"2026-11-01","end":"2026-11-30"}`,
+			input:    `{"id":"8c1f5a0e-3b6e-4d5f-9a7b-2c4e6f8a0b1d","start":"2026-11-01","end":"2026-11-30"}`,
 			expected: valid,
 		},
 		{
@@ -175,24 +177,24 @@ func Test_DateRange_UnmarshalJSON(t *testing.T) {
 		},
 		{
 			name:     "start after end leaves value unchanged",
-			input:    `{"start":"2026-11-30","end":"2026-11-01"}`,
+			input:    `{"id":"8c1f5a0e-3b6e-4d5f-9a7b-2c4e6f8a0b1d","start":"2026-11-30","end":"2026-11-01"}`,
 			start:    valid,
 			expected: valid,
 			err:      time.ErrOrder,
 		},
 		{
 			name:  "missing start",
-			input: `{"end":"2026-11-30"}`,
+			input: `{"id":"8c1f5a0e-3b6e-4d5f-9a7b-2c4e6f8a0b1d","end":"2026-11-30"}`,
 			err:   time.ErrStart,
 		},
 		{
 			name:  "missing end",
-			input: `{"start":"2026-11-01"}`,
+			input: `{"id":"8c1f5a0e-3b6e-4d5f-9a7b-2c4e6f8a0b1d","start":"2026-11-01"}`,
 			err:   time.ErrEnd,
 		},
 		{
 			name:  "invalid date",
-			input: `{"start":"nope","end":"2026-11-30"}`,
+			input: `{"id":"8c1f5a0e-3b6e-4d5f-9a7b-2c4e6f8a0b1d","start":"nope","end":"2026-11-30"}`,
 			err:   time.ErrInvalidDate,
 		},
 	}

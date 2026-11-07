@@ -1,5 +1,7 @@
 # Date Range
 
+**Entity**
+
 A date entity stores a range of Date entities
 
 ## Programmatic Information
@@ -7,6 +9,11 @@ A date entity stores a range of Date entities
 Stores a range of [Date](date.md) entities.
 
 Properties: 
+    - Id
+        type: [Id](../../id/id.md)
+        desc: The unique identifier of the date range.
+        validation:
+            - call the validation on the ID
     - Start
         type: [Date](date.md)
         desc: The start Date

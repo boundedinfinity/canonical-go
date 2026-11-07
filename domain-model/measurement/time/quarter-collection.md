@@ -1,5 +1,7 @@
 # Quarter Collection
 
+**Entity**
+
 A set of quarters of the year, e.g. the quarters a report is published in: Q1 and Q3.
 
 ## Programmatic Information
@@ -7,6 +9,11 @@ A set of quarters of the year, e.g. the quarters a report is published in: Q1 an
 Stores a list of [Quarter](quarter.md) entities.
 
 Properties: 
+    - Id
+        type: [Id](../../id/id.md)
+        desc: The unique identifier of the quarter collection.
+        validation:
+            - call the validation on the ID
     - Quarters
         type: list of [Quarter](quarter.md)
         desc: The quarters in the set, in order (Q1 first). May be empty.

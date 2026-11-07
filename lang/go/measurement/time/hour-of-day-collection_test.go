@@ -9,7 +9,7 @@ import (
 )
 
 func Test_HourOfDayCollection_AddHour(t *testing.T) {
-	var c time.HourOfDayCollection
+	c := time.HourOfDayCollection{Id: testId}
 
 	assert.NoError(t, c.AddHour(17))
 	assert.NoError(t, c.AddHour(9))
@@ -36,7 +36,7 @@ func Test_HourOfDayCollection_AddRange(t *testing.T) {
 
 	for _, tc := range tcs {
 		t.Run(tc.name, func(tt *testing.T) {
-			var c time.HourOfDayCollection
+			c := time.HourOfDayCollection{Id: testId}
 
 			assert.NoError(tt, c.AddRange(tc.start, tc.end))
 			assert.Equal(tt, tc.expected, c.Hours)
@@ -46,11 +46,11 @@ func Test_HourOfDayCollection_AddRange(t *testing.T) {
 }
 
 func Test_HourOfDayCollection_AddRange_WholeDay(t *testing.T) {
-	var c time.HourOfDayCollection
+	c := time.HourOfDayCollection{Id: testId}
 	assert.NoError(t, c.AddRange(0, 23))
 	assert.Len(t, c.Hours, 24)
 
-	var wrapped time.HourOfDayCollection
+	wrapped := time.HourOfDayCollection{Id: testId}
 	assert.NoError(t, wrapped.AddRange(1, 0), "wraps to the whole day")
 	assert.Equal(t, c.Hours, wrapped.Hours)
 }
@@ -64,7 +64,7 @@ func Test_HourOfDayCollection_AddRange_Invalid(t *testing.T) {
 }
 
 func Test_HourOfDayCollection_StaffedHours(t *testing.T) {
-	var c time.HourOfDayCollection
+	c := time.HourOfDayCollection{Id: testId}
 
 	assert.NoError(t, c.AddRange(9, 11))
 	assert.NoError(t, c.AddRange(13, 16))
@@ -80,26 +80,26 @@ func Test_HourOfDayCollection_Validate(t *testing.T) {
 		input time.HourOfDayCollection
 		errs  []error
 	}{
-		{name: "empty", input: time.HourOfDayCollection{}},
-		{name: "valid", input: time.HourOfDayCollection{Hours: []time.HourOfDay{0, 23}}},
+		{name: "empty", input: time.HourOfDayCollection{Id: testId}},
+		{name: "valid", input: time.HourOfDayCollection{Id: testId, Hours: []time.HourOfDay{0, 23}}},
 		{
 			name:  "invalid hour",
-			input: time.HourOfDayCollection{Hours: []time.HourOfDay{9, 24}},
+			input: time.HourOfDayCollection{Id: testId, Hours: []time.HourOfDay{9, 24}},
 			errs:  []error{time.ErrInvalidHourOfDayCollection, time.ErrHours, time.ErrInvalidHourOfDay},
 		},
 		{
 			name:  "duplicate hour",
-			input: time.HourOfDayCollection{Hours: []time.HourOfDay{9, 10, 9}},
+			input: time.HourOfDayCollection{Id: testId, Hours: []time.HourOfDay{9, 10, 9}},
 			errs:  []error{time.ErrInvalidHourOfDayCollection, time.ErrHours, time.ErrDuplicateHour},
 		},
 		{
 			name:  "duplicate midnight",
-			input: time.HourOfDayCollection{Hours: []time.HourOfDay{0, 0}},
+			input: time.HourOfDayCollection{Id: testId, Hours: []time.HourOfDay{0, 0}},
 			errs:  []error{time.ErrDuplicateHour},
 		},
 		{
 			name:  "every failure is reported",
-			input: time.HourOfDayCollection{Hours: []time.HourOfDay{5, 5, -1}},
+			input: time.HourOfDayCollection{Id: testId, Hours: []time.HourOfDay{5, 5, -1}},
 			errs:  []error{time.ErrDuplicateHour, time.ErrInvalidHourOfDay},
 		},
 	}
@@ -137,22 +137,24 @@ func Test_NewHourOfDayCollection(t *testing.T) {
 
 func Test_HourOfDayCollection_JSON(t *testing.T) {
 	expected := time.MustNewHourOfDayCollection(0, 9, 23)
+	expected.Id = testId
 
 	data, err := json.Marshal(expected)
 	assert.NoError(t, err)
-	assert.JSONEq(t, `{"hours":[0,9,23]}`, string(data))
+	assert.JSONEq(t, `{"id":"8c1f5a0e-3b6e-4d5f-9a7b-2c4e6f8a0b1d","hours":[0,9,23]}`, string(data))
 
-	var actual time.HourOfDayCollection
+	actual := time.HourOfDayCollection{Id: testId}
 	assert.NoError(t, json.Unmarshal(data, &actual))
 	assert.Equal(t, expected, actual)
 
-	data, err = json.Marshal(time.HourOfDayCollection{})
+	data, err = json.Marshal(time.HourOfDayCollection{Id: testId})
 	assert.NoError(t, err)
-	assert.JSONEq(t, `{"hours":[]}`, string(data), "empty encodes as []")
+	assert.JSONEq(t, `{"id":"8c1f5a0e-3b6e-4d5f-9a7b-2c4e6f8a0b1d","hours":[]}`, string(data), "empty encodes as []")
 }
 
 func Test_HourOfDayCollection_UnmarshalJSON(t *testing.T) {
 	valid := time.MustNewHourOfDayCollection(12)
+	valid.Id = testId
 
 	tcs := []struct {
 		name     string
@@ -161,12 +163,12 @@ func Test_HourOfDayCollection_UnmarshalJSON(t *testing.T) {
 		expected []time.HourOfDay
 		err      error
 	}{
-		{name: "hours", input: `{"hours":[17,9]}`, expected: []time.HourOfDay{17, 9}},
-		{name: "empty", input: `{"hours":[]}`, expected: []time.HourOfDay{}},
+		{name: "hours", input: `{"id":"8c1f5a0e-3b6e-4d5f-9a7b-2c4e6f8a0b1d","hours":[17,9]}`, expected: []time.HourOfDay{17, 9}},
+		{name: "empty", input: `{"id":"8c1f5a0e-3b6e-4d5f-9a7b-2c4e6f8a0b1d","hours":[]}`, expected: []time.HourOfDay{}},
 		{name: "null leaves value unchanged", input: `null`, start: valid, expected: valid.Hours},
-		{name: "duplicate leaves value unchanged", input: `{"hours":[9,9]}`, start: valid, expected: valid.Hours, err: time.ErrDuplicateHour},
-		{name: "invalid hour leaves value unchanged", input: `{"hours":[24]}`, start: valid, expected: valid.Hours, err: time.ErrInvalidHourOfDay},
-		{name: "string hour", input: `{"hours":["9"]}`, err: time.ErrInvalidHourOfDay},
+		{name: "duplicate leaves value unchanged", input: `{"id":"8c1f5a0e-3b6e-4d5f-9a7b-2c4e6f8a0b1d","hours":[9,9]}`, start: valid, expected: valid.Hours, err: time.ErrDuplicateHour},
+		{name: "invalid hour leaves value unchanged", input: `{"id":"8c1f5a0e-3b6e-4d5f-9a7b-2c4e6f8a0b1d","hours":[24]}`, start: valid, expected: valid.Hours, err: time.ErrInvalidHourOfDay},
+		{name: "string hour", input: `{"id":"8c1f5a0e-3b6e-4d5f-9a7b-2c4e6f8a0b1d","hours":["9"]}`, err: time.ErrInvalidHourOfDay},
 	}
 
 	for _, tc := range tcs {
@@ -209,10 +211,10 @@ func Test_HourOfDayCollection_BeforeAfter(t *testing.T) {
 		})
 	}
 
-	assert.False(t, time.HourOfDayCollection{}.Before(0), "empty")
-	assert.False(t, time.HourOfDayCollection{}.After(23), "empty")
+	assert.False(t, time.HourOfDayCollection{Id: testId}.Before(0), "empty")
+	assert.False(t, time.HourOfDayCollection{Id: testId}.After(23), "empty")
 
-	var wrapped time.HourOfDayCollection
+	wrapped := time.HourOfDayCollection{Id: testId}
 	assert.NoError(t, wrapped.AddRange(22, 1))
 	assert.False(t, wrapped.Before(0), "does not wrap")
 	assert.False(t, wrapped.After(23), "does not wrap")

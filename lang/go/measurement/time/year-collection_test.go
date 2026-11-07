@@ -9,7 +9,7 @@ import (
 )
 
 func Test_YearCollection_AddYear(t *testing.T) {
-	var c time.YearCollection
+	c := time.YearCollection{Id: testId}
 
 	assert.NoError(t, c.AddYear(2025))
 	assert.NoError(t, c.AddYear(-500))
@@ -31,7 +31,7 @@ func Test_YearCollection_AddRange(t *testing.T) {
 
 	for _, tc := range tcs {
 		t.Run(tc.name, func(tt *testing.T) {
-			var c time.YearCollection
+			c := time.YearCollection{Id: testId}
 
 			assert.NoError(tt, c.AddRange(tc.start, tc.end))
 			assert.Equal(tt, tc.expected, c.Years)
@@ -50,7 +50,7 @@ func Test_YearCollection_AddRange_StartAfterEnd(t *testing.T) {
 }
 
 func Test_YearCollection_Festival(t *testing.T) {
-	var c time.YearCollection
+	c := time.YearCollection{Id: testId}
 
 	assert.NoError(t, c.AddYear(2019))
 	assert.NoError(t, c.AddRange(2022, 2025))
@@ -66,16 +66,16 @@ func Test_YearCollection_Validate(t *testing.T) {
 		input time.YearCollection
 		errs  []error
 	}{
-		{name: "empty", input: time.YearCollection{}},
-		{name: "valid", input: time.YearCollection{Years: []time.Year{-2500000, 0, 2026}}},
+		{name: "empty", input: time.YearCollection{Id: testId}},
+		{name: "valid", input: time.YearCollection{Id: testId, Years: []time.Year{-2500000, 0, 2026}}},
 		{
 			name:  "duplicate year",
-			input: time.YearCollection{Years: []time.Year{2019, 2020, 2019}},
+			input: time.YearCollection{Id: testId, Years: []time.Year{2019, 2020, 2019}},
 			errs:  []error{time.ErrInvalidYearCollection, time.ErrYears, time.ErrDuplicateYear},
 		},
 		{
 			name:  "duplicate year 0",
-			input: time.YearCollection{Years: []time.Year{0, 0}},
+			input: time.YearCollection{Id: testId, Years: []time.Year{0, 0}},
 			errs:  []error{time.ErrDuplicateYear},
 		},
 	}
@@ -110,22 +110,24 @@ func Test_NewYearCollection(t *testing.T) {
 
 func Test_YearCollection_JSON(t *testing.T) {
 	expected := time.MustNewYearCollection(-1200, 0, 2026)
+	expected.Id = testId
 
 	data, err := json.Marshal(expected)
 	assert.NoError(t, err)
-	assert.JSONEq(t, `{"years":[-1200,0,2026]}`, string(data))
+	assert.JSONEq(t, `{"id":"8c1f5a0e-3b6e-4d5f-9a7b-2c4e6f8a0b1d","years":[-1200,0,2026]}`, string(data))
 
-	var actual time.YearCollection
+	actual := time.YearCollection{Id: testId}
 	assert.NoError(t, json.Unmarshal(data, &actual))
 	assert.Equal(t, expected, actual)
 
-	data, err = json.Marshal(time.YearCollection{})
+	data, err = json.Marshal(time.YearCollection{Id: testId})
 	assert.NoError(t, err)
-	assert.JSONEq(t, `{"years":[]}`, string(data), "empty encodes as []")
+	assert.JSONEq(t, `{"id":"8c1f5a0e-3b6e-4d5f-9a7b-2c4e6f8a0b1d","years":[]}`, string(data), "empty encodes as []")
 }
 
 func Test_YearCollection_UnmarshalJSON(t *testing.T) {
 	valid := time.MustNewYearCollection(2000)
+	valid.Id = testId
 
 	tcs := []struct {
 		name     string
@@ -134,11 +136,11 @@ func Test_YearCollection_UnmarshalJSON(t *testing.T) {
 		expected []time.Year
 		err      error
 	}{
-		{name: "years", input: `{"years":[2025,2019]}`, expected: []time.Year{2025, 2019}},
-		{name: "empty", input: `{"years":[]}`, expected: []time.Year{}},
+		{name: "years", input: `{"id":"8c1f5a0e-3b6e-4d5f-9a7b-2c4e6f8a0b1d","years":[2025,2019]}`, expected: []time.Year{2025, 2019}},
+		{name: "empty", input: `{"id":"8c1f5a0e-3b6e-4d5f-9a7b-2c4e6f8a0b1d","years":[]}`, expected: []time.Year{}},
 		{name: "null leaves value unchanged", input: `null`, start: valid, expected: valid.Years},
-		{name: "duplicate leaves value unchanged", input: `{"years":[2019,2019]}`, start: valid, expected: valid.Years, err: time.ErrDuplicateYear},
-		{name: "string year leaves value unchanged", input: `{"years":["2019"]}`, start: valid, expected: valid.Years, err: time.ErrInvalidYear},
+		{name: "duplicate leaves value unchanged", input: `{"id":"8c1f5a0e-3b6e-4d5f-9a7b-2c4e6f8a0b1d","years":[2019,2019]}`, start: valid, expected: valid.Years, err: time.ErrDuplicateYear},
+		{name: "string year leaves value unchanged", input: `{"id":"8c1f5a0e-3b6e-4d5f-9a7b-2c4e6f8a0b1d","years":["2019"]}`, start: valid, expected: valid.Years, err: time.ErrInvalidYear},
 	}
 
 	for _, tc := range tcs {
@@ -180,10 +182,10 @@ func Test_YearCollection_BeforeAfter(t *testing.T) {
 		})
 	}
 
-	assert.False(t, time.YearCollection{}.Before(0), "empty")
-	assert.False(t, time.YearCollection{}.After(0), "empty")
+	assert.False(t, time.YearCollection{Id: testId}.Before(0), "empty")
+	assert.False(t, time.YearCollection{Id: testId}.After(0), "empty")
 
-	unsorted := time.YearCollection{Years: []time.Year{2025, 2019}}
+	unsorted := time.YearCollection{Id: testId, Years: []time.Year{2025, 2019}}
 	assert.True(t, unsorted.Before(2018), "uses the earliest year even when decoded out of order")
 	assert.True(t, unsorted.After(2026), "uses the latest year even when decoded out of order")
 }

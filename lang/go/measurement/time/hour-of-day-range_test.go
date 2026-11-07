@@ -14,33 +14,33 @@ func Test_HourOfDayRange_Validate(t *testing.T) {
 		input time.HourOfDayRange
 		errs  []error
 	}{
-		{name: "valid", input: time.HourOfDayRange{Start: 9, End: 17}},
-		{name: "start equals end", input: time.HourOfDayRange{Start: 9, End: 9}},
-		{name: "whole day", input: time.HourOfDayRange{Start: 0, End: 23}},
-		{name: "zero value is midnight to midnight", input: time.HourOfDayRange{}},
+		{name: "valid", input: time.HourOfDayRange{Id: testId, Start: 9, End: 17}},
+		{name: "start equals end", input: time.HourOfDayRange{Id: testId, Start: 9, End: 9}},
+		{name: "whole day", input: time.HourOfDayRange{Id: testId, Start: 0, End: 23}},
+		{name: "zero value is midnight to midnight", input: time.HourOfDayRange{Id: testId}},
 		{
 			name:  "invalid start",
-			input: time.HourOfDayRange{Start: -1, End: 17},
+			input: time.HourOfDayRange{Id: testId, Start: -1, End: 17},
 			errs:  []error{time.ErrInvalidHourOfDayRange, time.ErrStart, time.ErrInvalidHourOfDay},
 		},
 		{
 			name:  "invalid end",
-			input: time.HourOfDayRange{Start: 9, End: 24},
+			input: time.HourOfDayRange{Id: testId, Start: 9, End: 24},
 			errs:  []error{time.ErrInvalidHourOfDayRange, time.ErrEnd, time.ErrInvalidHourOfDay},
 		},
 		{
 			name:  "missing end reads as midnight",
-			input: time.HourOfDayRange{Start: 9},
+			input: time.HourOfDayRange{Id: testId, Start: 9},
 			errs:  []error{time.ErrInvalidHourOfDayRange, time.ErrOrder},
 		},
 		{
 			name:  "start after end",
-			input: time.HourOfDayRange{Start: 17, End: 9},
+			input: time.HourOfDayRange{Id: testId, Start: 17, End: 9},
 			errs:  []error{time.ErrInvalidHourOfDayRange, time.ErrOrder},
 		},
 		{
 			name:  "does not wrap past midnight",
-			input: time.HourOfDayRange{Start: 22, End: 2},
+			input: time.HourOfDayRange{Id: testId, Start: 22, End: 2},
 			errs:  []error{time.ErrInvalidHourOfDayRange, time.ErrOrder},
 		},
 	}
@@ -139,18 +139,20 @@ func Test_NewHourOfDayRange(t *testing.T) {
 
 func Test_HourOfDayRange_JSON(t *testing.T) {
 	expected := time.MustNewHourOfDayRange(9, 17)
+	expected.Id = testId
 
 	data, err := json.Marshal(expected)
 	assert.NoError(t, err)
-	assert.JSONEq(t, `{"start":9,"end":17}`, string(data))
+	assert.JSONEq(t, `{"id":"8c1f5a0e-3b6e-4d5f-9a7b-2c4e6f8a0b1d","start":9,"end":17}`, string(data))
 
-	var actual time.HourOfDayRange
+	actual := time.HourOfDayRange{Id: testId}
 	assert.NoError(t, json.Unmarshal(data, &actual))
 	assert.Equal(t, expected, actual)
 }
 
 func Test_HourOfDayRange_UnmarshalJSON(t *testing.T) {
 	valid := time.MustNewHourOfDayRange(9, 17)
+	valid.Id = testId
 
 	tcs := []struct {
 		name     string
@@ -159,12 +161,12 @@ func Test_HourOfDayRange_UnmarshalJSON(t *testing.T) {
 		expected time.HourOfDayRange
 		err      error
 	}{
-		{name: "valid", input: `{"start":9,"end":17}`, expected: valid},
+		{name: "valid", input: `{"id":"8c1f5a0e-3b6e-4d5f-9a7b-2c4e6f8a0b1d","start":9,"end":17}`, expected: valid},
 		{name: "null leaves value unchanged", input: `null`, start: valid, expected: valid},
-		{name: "start after end leaves value unchanged", input: `{"start":17,"end":9}`, start: valid, expected: valid, err: time.ErrOrder},
-		{name: "missing end reads as midnight", input: `{"start":9}`, err: time.ErrOrder},
-		{name: "invalid hour", input: `{"start":9,"end":24}`, err: time.ErrInvalidHourOfDay},
-		{name: "string hour", input: `{"start":"9","end":17}`, err: time.ErrInvalidHourOfDay},
+		{name: "start after end leaves value unchanged", input: `{"id":"8c1f5a0e-3b6e-4d5f-9a7b-2c4e6f8a0b1d","start":17,"end":9}`, start: valid, expected: valid, err: time.ErrOrder},
+		{name: "missing end reads as midnight", input: `{"id":"8c1f5a0e-3b6e-4d5f-9a7b-2c4e6f8a0b1d","start":9}`, err: time.ErrOrder},
+		{name: "invalid hour", input: `{"id":"8c1f5a0e-3b6e-4d5f-9a7b-2c4e6f8a0b1d","start":9,"end":24}`, err: time.ErrInvalidHourOfDay},
+		{name: "string hour", input: `{"id":"8c1f5a0e-3b6e-4d5f-9a7b-2c4e6f8a0b1d","start":"9","end":17}`, err: time.ErrInvalidHourOfDay},
 	}
 
 	for _, tc := range tcs {

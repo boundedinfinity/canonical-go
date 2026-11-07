@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"slices"
 
+	"github.com/boundedinfinity/canonical-go/lang/go/id"
 	"github.com/boundedinfinity/go-commoner/errorer"
 )
 
@@ -17,11 +18,13 @@ var (
 
 	errHourOfDayCollectionHoursFn     = errorer.Func(ErrInvalidHourOfDayCollection, ErrHours)
 	errHourOfDayCollectionDuplicateFn = errorer.Func(ErrInvalidHourOfDayCollection, ErrHours, ErrDuplicateHour)
+	errHourOfDayCollectionIdFn        = errorer.Func(ErrInvalidHourOfDayCollection, id.ErrInvalid)
 )
 
 // HourOfDayCollection is a set of hours of the day, e.g. the hours a service is
 // staffed. Hours are kept in order (0 first), each at most once.
 type HourOfDayCollection struct {
+	Id    id.ID       `json:"id"`
 	Hours []HourOfDay `json:"hours"`
 }
 
@@ -82,10 +85,15 @@ func (this HourOfDayCollection) After(h HourOfDay) bool {
 }
 
 // Validate checks every field and returns all failures joined together.
+// An invalid Id wraps ErrId.
 // Each failure wraps ErrInvalidHourOfDayCollection and ErrHours. An invalid
 // hour also wraps ErrInvalidHourOfDay, and a repeated hour ErrDuplicateHour.
 func (this HourOfDayCollection) Validate() error {
 	var errs []error
+
+	if err := this.Id.Validate(); err != nil {
+		errs = append(errs, errHourOfDayCollectionIdFn("%w", err))
+	}
 	var seen [24]bool
 
 	for _, h := range this.Hours {
@@ -144,7 +152,7 @@ func (this *HourOfDayCollection) UnmarshalJSON(data []byte) error {
 // order with repeats removed. It returns an error wrapping
 // ErrInvalidHourOfDay if any hour is invalid.
 func NewHourOfDayCollection(hours ...HourOfDay) (HourOfDayCollection, error) {
-	var c HourOfDayCollection
+	c := HourOfDayCollection{Id: id.New()}
 
 	for _, h := range hours {
 		if err := c.AddHour(h); err != nil {
