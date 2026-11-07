@@ -1,6 +1,6 @@
 # Date
 
-A date entity that stores the date
+A date wrapper that uses the RFC 3339 `full-date` format.
 
 ## Programmatic Information
 
