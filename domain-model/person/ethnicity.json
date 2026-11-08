@@ -1,0 +1,34 @@
+[
+    {
+        "id": "51c764da-0c1f-410e-bb3e-0707e695049e",
+        "name": "Africa"
+    },
+    {
+        "id": "f516f9c4-8583-4353-8d68-729f9a560fc1",
+        "name": "Europe"
+    },
+    {
+        "id": "f9ad9da5-d96a-46f3-86cb-725ea5d9204b",
+        "name": "Middle East"
+    },
+    {
+        "id": "cadab7f9-bf5c-499e-852f-8f286ea57cfc",
+        "name": "South Asia"
+    },
+    {
+        "id": "b90a54e3-6361-4bfd-a536-54b55c745d24",
+        "name": "East Asia"
+    },
+    {
+        "id": "1f806bc4-bbb6-4803-90f2-39d2fcf7fd7c",
+        "name": "Southeast Asia"
+    },
+    {
+        "id": "1b0d29e7-dc87-4dd1-a664-83015b925ab0",
+        "name": "Indigenous peoples of the Americas"
+    },
+    {
+        "id": "d844f146-c4ee-4f6b-acd7-e946ee93132f",
+        "name": "Oceania"
+    }
+]
