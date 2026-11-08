@@ -1,0 +1,34 @@
+[
+    {
+        "id": "bf959a01-6442-4d5d-b295-f92192c1a2cd",
+        "name": "White"
+    },
+    {
+        "id": "08eda226-8ac6-46b4-94c1-281111bfe593",
+        "name": "Black or African American"
+    },
+    {
+        "id": "7abf2b2c-acbe-4889-9333-0d159cd2825a",
+        "name": "Asian"
+    },
+    {
+        "id": "29913381-4649-4ef2-9ee9-cee6ce5c1baa",
+        "name": "American Indian or Alaska Native"
+    },
+    {
+        "id": "dc67835b-6a62-4487-ac6f-1adf47429038",
+        "name": "Native Hawaiian or Other Pacific Islander"
+    },
+    {
+        "id": "320ece3e-8e15-4295-8129-517c1dfce3ed",
+        "name": "Middle Eastern or North African"
+    },
+    {
+        "id": "de17f24c-03a3-41ce-8383-6dcc1d477b91",
+        "name": "Multiracial"
+    },
+    {
+        "id": "15dc99d5-7ddd-499e-a229-afbf36a585c9",
+        "name": "Other"
+    }
+]
