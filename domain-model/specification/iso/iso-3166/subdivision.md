@@ -114,10 +114,12 @@ do and are missing, including `GB`, `IN`, `SE`, `EE`, `LT`, `MZ`, and `HT`.
 
 - https://www.iso.org/iso-3166-country-codes.html
 - https://en.wikipedia.org/wiki/ISO_3166-2
-- The data was extracted from the legacy implementation in
-  `idiomatic/specification/iso/iso3166`. The legacy code nested each country's
-  subdivisions inside the country. Here a subdivision refers to its country
-  instead, which avoids a circular reference between the two models.
-- The legacy name lookup kept only one subdivision per name, so it could not
-  find most of the subdivisions that share a name. **Find by name** returns all
-  of them.
+- The data was taken from each country's
+  `https://en.wikipedia.org/wiki/ISO_3166-2:<Alpha2>` page, which the
+  [Country Code](country-code.md) table links to: the `Code` and `Name` (and
+  its link as `Reference`) columns. Some of those pages also have category
+  (about 50), parent (16), alternate code, and previous code columns. Those
+  pages are the place to fill in `Category`, `Parent`, `AlternateCode`, and
+  `PreviousCode` from.
+- A subdivision refers to its country, rather than a country holding its
+  subdivisions, which avoids a circular reference between the two models.

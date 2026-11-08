@@ -71,6 +71,9 @@ A country can be looked up from its codes or name. Every comparison ignores case
   every country whose `Name`, `Alpha2`, `Alpha3`, or `Numeric` contains the
   search term. It may return several countries, or none.
 
+For every country in the data, **Get** and **Find** with its `Name`, `Alpha2`,
+`Alpha3`, or `Numeric` return exactly that one country.
+
 ## Data
 
 The full list of countries is in [country-code.json](country-code.json), as an
@@ -93,7 +96,10 @@ Across the data set, `Alpha2`, `Alpha3`, `Numeric`, and `Name` are each unique.
 
 - https://www.iso.org/iso-3166-country-codes.html
 - https://en.wikipedia.org/wiki/ISO_3166-1
-- The data was extracted from the legacy implementation in
-  `idiomatic/specification/iso/iso3166`, which was generated from the Wikipedia
-  ISO 3166-1 tables. The legacy `Independent` field held the strings `Yes` and
-  `No`.
+- The data was taken from the "Current codes" table of
+  https://en.wikipedia.org/wiki/ISO_3166-1: the columns English short name
+  (`Name`, and its link as `Reference`), alpha-2, alpha-3, numeric, the link to
+  the country's ISO 3166-2 page (used to find its subdivisions, see
+  [Subdivision](subdivision.md)), and independent (`Yes` / `No`).
+- `XK` (Kosovo) is a user-assigned code, not part of ISO 3166-1, so it is not
+  in the data.
