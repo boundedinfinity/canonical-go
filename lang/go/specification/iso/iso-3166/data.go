@@ -1,10 +1,10 @@
 package iso3166
 
 // Source of truth: the ## Lookup and ## Data sections of
-// domain-model/specification/iso-3166/country-code.md and
-// domain-model/specification/iso-3166/subdivision.md
+// domain-model/specification/iso/iso-3166/country-code.md and
+// domain-model/specification/iso/iso-3166/subdivision.md
 
-//go:generate cp ../../../../domain-model/specification/iso-3166/country-code.json ../../../../domain-model/specification/iso-3166/subdivision.json .
+//go:generate cp ../../../../../domain-model/specification/iso/iso-3166/country-code.json ../../../../../domain-model/specification/iso/iso-3166/subdivision.json .
 
 import (
 	_ "embed"

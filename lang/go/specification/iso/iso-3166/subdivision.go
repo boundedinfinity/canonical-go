@@ -1,6 +1,6 @@
 package iso3166
 
-// Source of truth: domain-model/specification/iso-3166/subdivision.md
+// Source of truth: domain-model/specification/iso/iso-3166/subdivision.md
 
 import (
 	"encoding/json"

@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"testing"
 
-	iso3166 "github.com/boundedinfinity/canonical-go/lang/go/specification/iso-3166"
+	iso3166 "github.com/boundedinfinity/canonical-go/lang/go/specification/iso/iso-3166"
 	"github.com/boundedinfinity/go-commoner/functional/optioner"
 	"github.com/stretchr/testify/assert"
 )

@@ -6,7 +6,7 @@ import (
 	"testing"
 
 	"github.com/boundedinfinity/canonical-go/lang/go/resolver"
-	iso3166 "github.com/boundedinfinity/canonical-go/lang/go/specification/iso-3166"
+	iso3166 "github.com/boundedinfinity/canonical-go/lang/go/specification/iso/iso-3166"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -20,7 +20,7 @@ func Test_embedded_data_matches_domain_model(t *testing.T) {
 			embedded, err := os.ReadFile(name)
 			require.NoError(tt, err)
 
-			source, err := os.ReadFile("../../../../domain-model/specification/iso-3166/" + name)
+			source, err := os.ReadFile("../../../../../domain-model/specification/iso/iso-3166/" + name)
 			require.NoError(tt, err)
 
 			assert.Equal(tt, string(source), string(embedded), "run go generate to refresh %s", name)

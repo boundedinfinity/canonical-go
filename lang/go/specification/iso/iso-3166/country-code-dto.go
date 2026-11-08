@@ -1,6 +1,6 @@
 package iso3166
 
-// Source of truth: domain-model/specification/iso-3166/country-code.md,
+// Source of truth: domain-model/specification/iso/iso-3166/country-code.md,
 // domain-model/global-notes/dto.md
 
 import (

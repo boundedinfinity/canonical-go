@@ -1,8 +1,8 @@
 // Package iso3166 implements the ISO 3166 Country Code and Subdivision data
 // types, and lookups over the ISO 3166 data set.
 //
-// Source of truth: domain-model/specification/iso-3166/country-code.md,
-// domain-model/specification/iso-3166/subdivision.md
+// Source of truth: domain-model/specification/iso/iso-3166/country-code.md,
+// domain-model/specification/iso/iso-3166/subdivision.md
 package iso3166
 
 import (
