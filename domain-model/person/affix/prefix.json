@@ -1,0 +1,63 @@
+[
+    {
+        "id": "b5a5b96c-5955-44c4-8d53-2c7fd1090a02",
+        "name": "Mister",
+        "abbreviations": [
+            "Mr."
+        ],
+        "description": "A title used before a surname or full name to address or refer to a man without a higher, honorific or professional title.",
+        "category": "0c8f550e-3a73-4191-b1b7-77caff469e97"
+    },
+    {
+        "id": "685ce8dd-7700-4a2a-97ee-93bb19668639",
+        "name": "Mistress",
+        "abbreviations": [
+            "Miss"
+        ],
+        "description": "A title used before a surname or full name to address or refer to an unmarried or young woman without a higher, honorific or professional title.",
+        "category": "0c8f550e-3a73-4191-b1b7-77caff469e97"
+    },
+    {
+        "id": "6a84cdfb-3d23-4f02-a78d-d5455fe90a8c",
+        "name": "Missus",
+        "abbreviations": [
+            "Mrs"
+        ],
+        "description": "A title used before a surname or full name to address or refer to a married or widowed woman without a higher, honorific or professional title.",
+        "category": "0c8f550e-3a73-4191-b1b7-77caff469e97"
+    },
+    {
+        "id": "49012343-f2b6-4c88-a15a-08c9ae19fa1a",
+        "name": "Miss or Mrs",
+        "abbreviations": [
+            "Ms",
+            "Ms."
+        ],
+        "description": "A title used before a surname or full name to address or refer to a woman of unknown marital status without a higher, honorific or professional title.",
+        "category": "0c8f550e-3a73-4191-b1b7-77caff469e97"
+    },
+    {
+        "id": "5dee7d26-b8d5-4e10-89a8-a5aaf3ff3d11",
+        "name": "Master",
+        "description": "A title used before a surname or full name to address or refer to a boy or young man without a higher, honorific or professional title.",
+        "category": "0c8f550e-3a73-4191-b1b7-77caff469e97"
+    },
+    {
+        "id": "299f658c-05b9-463f-a325-7528f3ae6cdf",
+        "name": "Sir",
+        "description": "A title used before a surname or full name to address or refer to a man if they have a British knighthood or if they are a baronet.",
+        "category": "55a44f1c-421d-4b15-984b-b1fca7610858"
+    },
+    {
+        "id": "0d3f9cfc-7817-44e1-9457-c5293d3453c1",
+        "name": "Madam",
+        "description": "A title used before a surname or full name to address or refer to a woman if they hold an hereditary rank.",
+        "category": "55a44f1c-421d-4b15-984b-b1fca7610858"
+    },
+    {
+        "id": "61168ecc-a3b0-4712-a79a-3eb81c4307dd",
+        "name": "Dame",
+        "description": "A title used before a surname or full name to address or refer to a woman if they have a British knighthood or if they are a baronet.",
+        "category": "55a44f1c-421d-4b15-984b-b1fca7610858"
+    }
+]

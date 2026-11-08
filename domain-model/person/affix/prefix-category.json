@@ -1,0 +1,12 @@
+[
+    {
+        "id": "0c8f550e-3a73-4191-b1b7-77caff469e97",
+        "name": "Common",
+        "description": "Everyday titles used for anyone without a higher, honorific or professional title."
+    },
+    {
+        "id": "55a44f1c-421d-4b15-984b-b1fca7610858",
+        "name": "Honorific",
+        "description": "Titles that show a rank, such as a knighthood or hereditary rank."
+    }
+]
