@@ -14,7 +14,7 @@ import (
 
 func Test_SuffixDto_ToDto(t *testing.T) {
 	category := affix.MustNewSuffixCategory("Generational", "")
-	model := affix.MustNewSuffix("Jr.", "Junior", category)
+	model := affix.MustNewSuffix("Jr.", nil, "Junior", category)
 
 	dto := model.ToDto()
 
@@ -38,7 +38,7 @@ func Test_SuffixDto_ToModel(t *testing.T) {
 		return affix.SuffixCategory{}, errNotFound
 	})
 
-	valid := affix.MustNewSuffix("Jr.", "Junior", category)
+	valid := affix.MustNewSuffix("Jr.", nil, "Junior", category)
 
 	tcs := []struct {
 		name       string
@@ -158,7 +158,7 @@ func Test_SuffixDto_UnmarshalJSON_invalid(t *testing.T) {
 }
 
 func Test_SuffixDto_UnmarshalJSON_null(t *testing.T) {
-	expected := affix.MustNewSuffix("Jr.", "", affix.MustNewSuffixCategory("Generational", "")).ToDto()
+	expected := affix.MustNewSuffix("Jr.", nil, "", affix.MustNewSuffixCategory("Generational", "")).ToDto()
 	actual := expected
 
 	assert.NoError(t, json.Unmarshal([]byte(`null`), &actual))

@@ -132,3 +132,30 @@ func Test_Category_UnmarshalJSON_null(t *testing.T) {
 	assert.NoError(t, json.Unmarshal([]byte(`null`), &actual))
 	assert.Equal(t, expected, actual)
 }
+
+func Test_Category_String(t *testing.T) {
+	assert.Equal(t, "Honorific", affix.MustNewCategory("Honorific", "").String())
+}
+
+func Test_Category_Matches(t *testing.T) {
+	category := affix.MustNewCategory("Academic Degree", "")
+
+	tcs := []struct {
+		name     string
+		names    []string
+		expected bool
+	}{
+		{name: "exact", names: []string{"Academic Degree"}, expected: true},
+		{name: "ignores case", names: []string{"academic DEGREE"}, expected: true},
+		{name: "any of several", names: []string{"common", "academic degree"}, expected: true},
+		{name: "no match", names: []string{"common", "generational"}},
+		{name: "partial is no match", names: []string{"academic"}},
+		{name: "empty list", names: nil},
+	}
+
+	for _, tc := range tcs {
+		t.Run(tc.name, func(tt *testing.T) {
+			assert.Equal(tt, tc.expected, category.Matches(tc.names...))
+		})
+	}
+}

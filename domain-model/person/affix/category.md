@@ -44,5 +44,6 @@ The "base" struct for prefix and suffix categories.
 ## Notes
 
 - Ported from the legacy `z_idiomatic/person/affix/category.go`.
-- `Matches` compares names. The [Affix Formatter](affix-formatter.md) filters
-  categories by `Id`, so it does not use `Matches`.
+- `Matches` compares names. The [Affix Formatter](affix-formatter.md) uses it
+  to look up category names when parsing a pattern, but filters affixes by
+  category `Id`.

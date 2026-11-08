@@ -15,16 +15,19 @@ func Test_NewSuffix(t *testing.T) {
 	category := affix.MustNewSuffixCategory("Generational", "")
 
 	tcs := []struct {
-		name        string
-		aname       string
-		description string
-		category    affix.SuffixCategory
-		errs        []error
+		name          string
+		aname         string
+		abbreviations []string
+		description   string
+		category      affix.SuffixCategory
+		errs          []error
 	}{
 		{name: "name only", aname: "Jr.", category: category},
 		{name: "all fields", aname: "Jr.", description: "Junior", category: category},
+		{name: "with abbreviations", aname: "Jr.", abbreviations: []string{"a", "bb"}, category: category},
+		{name: "abbreviation empty", aname: "Jr.", abbreviations: []string{""}, category: category, errs: []error{affix.ErrAbbreviations}},
 		{name: "name empty", aname: "", category: category, errs: []error{affix.ErrName}},
-		{name: "name too long", aname: strings.Repeat("a", 31), category: category, errs: []error{affix.ErrName}},
+		{name: "name too long", aname: strings.Repeat("a", 51), category: category, errs: []error{affix.ErrName}},
 		{name: "description too short", aname: "Jr.", description: "a", category: category, errs: []error{affix.ErrDescription}},
 		{name: "missing category", aname: "Jr.", errs: []error{affix.ErrCategory, affix.ErrInvalidCategory, affix.ErrName, id.ErrInvalid}},
 		{
@@ -43,7 +46,7 @@ func Test_NewSuffix(t *testing.T) {
 
 	for _, tc := range tcs {
 		t.Run(tc.name, func(tt *testing.T) {
-			actual, err := affix.NewSuffix(tc.aname, tc.description, tc.category)
+			actual, err := affix.NewSuffix(tc.aname, tc.abbreviations, tc.description, tc.category)
 
 			if len(tc.errs) > 0 {
 				assert.ErrorIs(tt, err, affix.ErrInvalid)
@@ -57,6 +60,7 @@ func Test_NewSuffix(t *testing.T) {
 			assert.NoError(tt, err)
 			assert.False(tt, actual.Id.IsZero())
 			assert.Equal(tt, tc.aname, actual.Name)
+			assert.Equal(tt, optioner.OfSlice(tc.abbreviations), actual.Abbreviations)
 			assert.Equal(tt, optioner.OfZero(tc.description), actual.Description)
 			assert.Equal(tt, tc.category, actual.Category)
 		})
@@ -83,12 +87,13 @@ func Test_Suffix_JSON(t *testing.T) {
 		{
 			name: "all fields",
 			input: affix.Suffix{
-				Id:          id.MustParse(rawId),
-				Name:        "Jr.",
-				Description: optioner.Some("Junior"),
-				Category:    category,
+				Id:            id.MustParse(rawId),
+				Name:          "Jr.",
+				Abbreviations: optioner.Some([]string{"Jr."}),
+				Description:   optioner.Some("Junior"),
+				Category:      category,
 			},
-			expected: `{"id":"` + rawId + `","name":"Jr.","description":"Junior","category":` + categoryJSON + `}`,
+			expected: `{"id":"` + rawId + `","name":"Jr.","abbreviations":["Jr."],"description":"Junior","category":` + categoryJSON + `}`,
 		},
 	}
 
@@ -133,7 +138,7 @@ func Test_Suffix_UnmarshalJSON_invalid(t *testing.T) {
 }
 
 func Test_Suffix_UnmarshalJSON_null(t *testing.T) {
-	expected := affix.MustNewSuffix("Jr.", "", affix.MustNewSuffixCategory("Generational", ""))
+	expected := affix.MustNewSuffix("Jr.", nil, "", affix.MustNewSuffixCategory("Generational", ""))
 	actual := expected
 
 	assert.NoError(t, json.Unmarshal([]byte(`null`), &actual))

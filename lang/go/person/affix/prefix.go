@@ -62,13 +62,14 @@ func (this *Prefix) UnmarshalJSON(data []byte) error {
 }
 
 // NewPrefix returns a validated Prefix with a new ID.
-// An empty description is treated as not present.
-func NewPrefix(name, description string, category PrefixCategory) (Prefix, error) {
+// An empty abbreviations slice or description is treated as not present.
+func NewPrefix(name string, abbreviations []string, description string, category PrefixCategory) (Prefix, error) {
 	prefix := Prefix{
-		Id:          id.New(),
-		Name:        name,
-		Description: optioner.OfZero(description),
-		Category:    category,
+		Id:            id.New(),
+		Name:          name,
+		Abbreviations: optioner.OfSlice(abbreviations),
+		Description:   optioner.OfZero(description),
+		Category:      category,
 	}
 
 	if err := prefix.Validate(); err != nil {
@@ -79,8 +80,8 @@ func NewPrefix(name, description string, category PrefixCategory) (Prefix, error
 }
 
 // MustNewPrefix is like NewPrefix but panics if the Prefix is invalid.
-func MustNewPrefix(name, description string, category PrefixCategory) Prefix {
-	prefix, err := NewPrefix(name, description, category)
+func MustNewPrefix(name string, abbreviations []string, description string, category PrefixCategory) Prefix {
+	prefix, err := NewPrefix(name, abbreviations, description, category)
 
 	if err != nil {
 		panic(err)

@@ -15,16 +15,19 @@ func Test_NewPrefix(t *testing.T) {
 	category := affix.MustNewPrefixCategory("Honorific", "")
 
 	tcs := []struct {
-		name        string
-		aname       string
-		description string
-		category    affix.PrefixCategory
-		errs        []error
+		name          string
+		aname         string
+		abbreviations []string
+		description   string
+		category      affix.PrefixCategory
+		errs          []error
 	}{
 		{name: "name only", aname: "Dr.", category: category},
 		{name: "all fields", aname: "Dr.", description: "Doctor", category: category},
+		{name: "with abbreviations", aname: "Dr.", abbreviations: []string{"a", "bb"}, category: category},
+		{name: "abbreviation empty", aname: "Dr.", abbreviations: []string{""}, category: category, errs: []error{affix.ErrAbbreviations}},
 		{name: "name empty", aname: "", category: category, errs: []error{affix.ErrName}},
-		{name: "name too long", aname: strings.Repeat("a", 31), category: category, errs: []error{affix.ErrName}},
+		{name: "name too long", aname: strings.Repeat("a", 51), category: category, errs: []error{affix.ErrName}},
 		{name: "description too short", aname: "Dr.", description: "a", category: category, errs: []error{affix.ErrDescription}},
 		{name: "missing category", aname: "Dr.", errs: []error{affix.ErrCategory, affix.ErrInvalidCategory, affix.ErrName, id.ErrInvalid}},
 		{
@@ -43,7 +46,7 @@ func Test_NewPrefix(t *testing.T) {
 
 	for _, tc := range tcs {
 		t.Run(tc.name, func(tt *testing.T) {
-			actual, err := affix.NewPrefix(tc.aname, tc.description, tc.category)
+			actual, err := affix.NewPrefix(tc.aname, tc.abbreviations, tc.description, tc.category)
 
 			if len(tc.errs) > 0 {
 				assert.ErrorIs(tt, err, affix.ErrInvalid)
@@ -57,6 +60,7 @@ func Test_NewPrefix(t *testing.T) {
 			assert.NoError(tt, err)
 			assert.False(tt, actual.Id.IsZero())
 			assert.Equal(tt, tc.aname, actual.Name)
+			assert.Equal(tt, optioner.OfSlice(tc.abbreviations), actual.Abbreviations)
 			assert.Equal(tt, optioner.OfZero(tc.description), actual.Description)
 			assert.Equal(tt, tc.category, actual.Category)
 		})
@@ -83,12 +87,13 @@ func Test_Prefix_JSON(t *testing.T) {
 		{
 			name: "all fields",
 			input: affix.Prefix{
-				Id:          id.MustParse(rawId),
-				Name:        "Dr.",
-				Description: optioner.Some("Doctor"),
-				Category:    category,
+				Id:            id.MustParse(rawId),
+				Name:          "Dr.",
+				Abbreviations: optioner.Some([]string{"Dr."}),
+				Description:   optioner.Some("Doctor"),
+				Category:      category,
 			},
-			expected: `{"id":"` + rawId + `","name":"Dr.","description":"Doctor","category":` + categoryJSON + `}`,
+			expected: `{"id":"` + rawId + `","name":"Dr.","abbreviations":["Dr."],"description":"Doctor","category":` + categoryJSON + `}`,
 		},
 	}
 
@@ -133,7 +138,7 @@ func Test_Prefix_UnmarshalJSON_invalid(t *testing.T) {
 }
 
 func Test_Prefix_UnmarshalJSON_null(t *testing.T) {
-	expected := affix.MustNewPrefix("Dr.", "", affix.MustNewPrefixCategory("Honorific", ""))
+	expected := affix.MustNewPrefix("Dr.", nil, "", affix.MustNewPrefixCategory("Honorific", ""))
 	actual := expected
 
 	assert.NoError(t, json.Unmarshal([]byte(`null`), &actual))

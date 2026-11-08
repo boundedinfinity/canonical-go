@@ -14,7 +14,7 @@ import (
 
 func Test_PrefixDto_ToDto(t *testing.T) {
 	category := affix.MustNewPrefixCategory("Honorific", "")
-	model := affix.MustNewPrefix("Dr.", "Doctor", category)
+	model := affix.MustNewPrefix("Dr.", nil, "Doctor", category)
 
 	dto := model.ToDto()
 
@@ -38,7 +38,7 @@ func Test_PrefixDto_ToModel(t *testing.T) {
 		return affix.PrefixCategory{}, errNotFound
 	})
 
-	valid := affix.MustNewPrefix("Dr.", "Doctor", category)
+	valid := affix.MustNewPrefix("Dr.", nil, "Doctor", category)
 
 	tcs := []struct {
 		name       string
@@ -158,7 +158,7 @@ func Test_PrefixDto_UnmarshalJSON_invalid(t *testing.T) {
 }
 
 func Test_PrefixDto_UnmarshalJSON_null(t *testing.T) {
-	expected := affix.MustNewPrefix("Dr.", "", affix.MustNewPrefixCategory("Honorific", "")).ToDto()
+	expected := affix.MustNewPrefix("Dr.", nil, "", affix.MustNewPrefixCategory("Honorific", "")).ToDto()
 	actual := expected
 
 	assert.NoError(t, json.Unmarshal([]byte(`null`), &actual))

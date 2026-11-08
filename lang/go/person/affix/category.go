@@ -4,6 +4,7 @@ package affix
 
 import (
 	"encoding/json"
+	"strings"
 
 	"github.com/boundedinfinity/canonical-go/lang/go/id"
 	"github.com/boundedinfinity/canonical-go/lang/go/validation"
@@ -52,6 +53,23 @@ func (this Category) Validate() error {
 	}
 
 	return errorer.Join(errs...)
+}
+
+// String returns the Category's Name.
+func (this Category) String() string {
+	return this.Name
+}
+
+// Matches reports whether the Category's Name equals any of names, ignoring
+// case. An empty list gives false.
+func (this Category) Matches(names ...string) bool {
+	for _, name := range names {
+		if strings.EqualFold(this.Name, name) {
+			return true
+		}
+	}
+
+	return false
 }
 
 // MarshalJSON implements json.Marshaler.

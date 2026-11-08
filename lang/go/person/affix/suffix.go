@@ -62,13 +62,14 @@ func (this *Suffix) UnmarshalJSON(data []byte) error {
 }
 
 // NewSuffix returns a validated Suffix with a new ID.
-// An empty description is treated as not present.
-func NewSuffix(name, description string, category SuffixCategory) (Suffix, error) {
+// An empty abbreviations slice or description is treated as not present.
+func NewSuffix(name string, abbreviations []string, description string, category SuffixCategory) (Suffix, error) {
 	suffix := Suffix{
-		Id:          id.New(),
-		Name:        name,
-		Description: optioner.OfZero(description),
-		Category:    category,
+		Id:            id.New(),
+		Name:          name,
+		Abbreviations: optioner.OfSlice(abbreviations),
+		Description:   optioner.OfZero(description),
+		Category:      category,
 	}
 
 	if err := suffix.Validate(); err != nil {
@@ -79,8 +80,8 @@ func NewSuffix(name, description string, category SuffixCategory) (Suffix, error
 }
 
 // MustNewSuffix is like NewSuffix but panics if the Suffix is invalid.
-func MustNewSuffix(name, description string, category SuffixCategory) Suffix {
-	suffix, err := NewSuffix(name, description, category)
+func MustNewSuffix(name string, abbreviations []string, description string, category SuffixCategory) Suffix {
+	suffix, err := NewSuffix(name, abbreviations, description, category)
 
 	if err != nil {
 		panic(err)
