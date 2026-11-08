@@ -7,7 +7,7 @@ A date with a name, e.g. a birthday, an anniversary, a holiday, or a deadline.
 ## Programmatic Information
 
 - Id
-    type: [Id](../../id/id.md)
+    type: [Id](/domain-model/id/id.md)
     desc: The unique identifier of the named date.
     validation:
         - call the validation on the ID

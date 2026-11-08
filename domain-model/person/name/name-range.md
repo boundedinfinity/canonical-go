@@ -9,12 +9,12 @@ This is a [Name](name.md) and [Date](/domain-model/measurement/time/date.md) con
 Properties:
 
 - Id
-    type: [Id](../../id/id.md)
+    type: [Id](/domain-model/id/id.md)
     desc: The unique identifier of the name range.
     validation:
         - call the validation on the ID
 - Name:
-    type: [Name](./name.md)
+    type: [Name](name.md)
     desc: The name.
     validation:
         - call the validation on the Name

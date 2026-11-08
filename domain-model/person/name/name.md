@@ -7,13 +7,13 @@ The name of a person (can be real, fictional or otherwise)
 ## Programmatic Information
 
 - Id
-    type: [Id](id.md)
+    type: [Id](/domain-model/id/id.md)
     desc: The unique identifier of the label.
     validation:
         - call the validation on the ID
 - Prefix
     description: The name's prefixes
-    type: List [Prefix](../affix/prefix.md)
+    type: List [Prefix](/domain-model/person/affix/prefix.md)
     optional: true
     validation:
         - if present, at least 1 element
@@ -41,7 +41,7 @@ The name of a person (can be real, fictional or otherwise)
         - each string length >= 1 and <= 30 
 - Suffix
     description: The name's suffixes
-    type: List [Suffix](../affix/suffix.md)
+    type: List [Suffix](/domain-model/person/affix/suffix.md)
     optional: true
     validation:
         - if present, at least 1 element

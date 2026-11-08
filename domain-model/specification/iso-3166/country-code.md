@@ -74,7 +74,7 @@ A country can be looked up from its codes or name. Every comparison ignores case
 ## Data
 
 The full list of countries is in [country-code.json](country-code.json), as an
-array of country DTOs (see [DTO](../../global-notes/dto.md)) sorted by `Alpha2`:
+array of country DTOs (see [DTO](/domain-model/global-notes/dto.md)) sorted by `Alpha2`:
 
 ```json
 {

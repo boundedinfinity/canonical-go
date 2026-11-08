@@ -10,7 +10,7 @@ Properties
 
 - Id
     -   desc: The unique identifier of the race
-        type: [Id](../../id/id.md)
+        type: [Id](/domain-model/id/id.md)
         validation:
             - call the validation on the Id
 - Name
@@ -34,7 +34,7 @@ Operations
 |Multiracial|
 |Other|
 
-The list of races is in [race.json](race.json), as an array of race DTOs (see [DTO](../../global-notes/dto.md)) in the order of the table above. The data loader takes the contents of this file as input and returns a stream of races, in data order:
+The list of races is in [race.json](race.json), as an array of race DTOs (see [DTO](/domain-model/global-notes/dto.md)) in the order of the table above. The data loader takes the contents of this file as input and returns a stream of races, in data order:
 
 ```json
 {

@@ -10,7 +10,7 @@ Stores a range of [Time](time.md) entities.
 
 Properties: 
     - Id
-        type: [Id](../../id/id.md)
+        type: [Id](/domain-model/id/id.md)
         desc: The unique identifier of the time range.
         validation:
             - call the validation on the ID

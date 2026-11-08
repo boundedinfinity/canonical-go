@@ -10,7 +10,7 @@ Stores a list of [Day Of Week](day-of-week.md) entities.
 
 Properties: 
     - Id
-        type: [Id](../../id/id.md)
+        type: [Id](/domain-model/id/id.md)
         desc: The unique identifier of the day of week collection.
         validation:
             - call the validation on the ID

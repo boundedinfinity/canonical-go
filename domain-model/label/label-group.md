@@ -7,7 +7,7 @@ A user defined group of [Labels](label.md).
 ## Programmatic Information
 
 - Id
-    type: [Id](../id/id.md)
+    type: [Id](/domain-model/id/id.md)
     desc: The unique identifier of the label group.
     validation:
         - call the validation on the ID
@@ -39,7 +39,7 @@ A user defined group of [Labels](label.md).
 ## Validation
 
 - All required fields (see above) must be present.
-- `Id` must be a valid [Id](../id/id.md).
+- `Id` must be a valid [Id](/domain-model/id/id.md).
 - `Name` length must be >= 1 and <= 20.
 - `Acronym`, if present, length must be >= 2 and <= 10.
 - `Description`, if present, length must be >= 1 and <= 250.

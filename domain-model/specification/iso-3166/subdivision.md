@@ -89,7 +89,7 @@ Every comparison ignores case.
 ## Data
 
 The full list of subdivisions is in [subdivision.json](subdivision.json), as an
-array of subdivision DTOs (see [DTO](../../global-notes/dto.md)) sorted by
+array of subdivision DTOs (see [DTO](/domain-model/global-notes/dto.md)) sorted by
 `Code`. `Country` holds the country's `Alpha2`, and `Parent`, when present, holds
 the parent's `Code`:
 

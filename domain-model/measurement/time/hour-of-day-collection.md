@@ -10,7 +10,7 @@ Stores a list of [Hour Of Day](hour-of-day.md) entities.
 
 Properties: 
     - Id
-        type: [Id](../../id/id.md)
+        type: [Id](/domain-model/id/id.md)
         desc: The unique identifier of the hour of day collection.
         validation:
             - call the validation on the ID

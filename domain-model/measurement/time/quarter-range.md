@@ -10,7 +10,7 @@ Stores a range of [Quarter](quarter.md) entities.
 
 Properties: 
     - Id
-        type: [Id](../../id/id.md)
+        type: [Id](/domain-model/id/id.md)
         desc: The unique identifier of the quarter range.
         validation:
             - call the validation on the ID

@@ -8,7 +8,7 @@ The hours a business or service is open on a set of days of the week, e.g. Monda
 
 Properties:
     - Id
-        type: [Id](../../id/id.md)
+        type: [Id](/domain-model/id/id.md)
         desc: The unique identifier of the operating hours.
         validation:
             - call the validation on the ID

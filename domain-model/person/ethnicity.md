@@ -10,7 +10,7 @@ Properties
 
 - Id
     -   desc: The unique identifier of the ethnicity
-        type: [Id](../id/id.md)
+        type: [Id](/domain-model/id/id.md)
         validation:
             - call the validation on the Id
 - Name
@@ -34,7 +34,7 @@ Operations
 | Indigenous peoples of the Americas |
 | Oceania |
 
-The list of ethnicities is in [ethnicity.json](ethnicity.json), as an array of ethnicity DTOs (see [DTO](../global-notes/dto.md)) in the order of the table above. The data loader takes the contents of this file as input and returns a stream of ethnicities, in data order:
+The list of ethnicities is in [ethnicity.json](ethnicity.json), as an array of ethnicity DTOs (see [DTO](/domain-model/global-notes/dto.md)) in the order of the table above. The data loader takes the contents of this file as input and returns a stream of ethnicities, in data order:
 
 ```json
 {

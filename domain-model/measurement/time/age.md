@@ -36,7 +36,7 @@ An age can be looked up by name or by year. Every name comparison ignores case.
 
 ## Data
 
-The list of ages is in [age.json](age.json), as an array of age DTOs (see [DTO](../../global-notes/dto.md)) sorted by start year, with an age that has no start first:
+The list of ages is in [age.json](age.json), as an array of age DTOs (see [DTO](/domain-model/global-notes/dto.md)) sorted by start year, with an age that has no start first:
 
 ```json
 {

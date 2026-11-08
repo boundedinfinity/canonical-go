@@ -58,7 +58,7 @@ A time zone can be looked up from its fields. Every comparison ignores case.
 
 ## Data
 
-The list of time zones is in [time-zone.json](time-zone.json), as an array of time zone DTOs (see [DTO](../../global-notes/dto.md)) sorted by `Identifier`:
+The list of time zones is in [time-zone.json](time-zone.json), as an array of time zone DTOs (see [DTO](/domain-model/global-notes/dto.md)) sorted by `Identifier`:
 
 ```json
 {

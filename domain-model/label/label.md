@@ -2,12 +2,12 @@
 
 **Entity**
 
-This is a label for a document. These are user defined labels.
+This is a label for an entity. These are user defined labels.
 
 ## Programmatic Information
 
 - Id
-    type: [Id](id.md)
+    type: [Id](/domain-model/id/id.md)
     desc: The unique identifier of the label.
     validation:
         - call the validation on the ID

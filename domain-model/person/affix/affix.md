@@ -6,10 +6,10 @@ The "base" struct for prefixes and suffixes used with personal names.
 ## Programmatic Information
 
 - Id
-    type: [Id](../../id/id.md)
+    type: [Id](/domain-model/id/id.md)
     desc: The unique identifier of the affix.
     validation:
-        - call the validation on the [ID](../../id/id.md)
+        - call the validation on the [ID](/domain-model/id/id.md)
 - Name
     type: string
     desc: The name of the affix.
@@ -30,7 +30,7 @@ The "base" struct for prefixes and suffixes used with personal names.
 ## Validation
 
 - All required fields (see above) must be present.
-- `ID` must be a valid [Id](../../id/id.md).
+- `ID` must be a valid [Id](/domain-model/id/id.md).
 - `Name` length must be >= 1 and <= 30.
 - `Description`, if present, length must be >= 2 and <= 500.
 - `Category` must be present and must be a valid [Category](category.md).

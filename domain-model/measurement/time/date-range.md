@@ -10,7 +10,7 @@ Stores a range of [Date](date.md) entities.
 
 Properties: 
     - Id
-        type: [Id](../../id/id.md)
+        type: [Id](/domain-model/id/id.md)
         desc: The unique identifier of the date range.
         validation:
             - call the validation on the ID
