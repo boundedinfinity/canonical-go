@@ -123,27 +123,11 @@ matches the whole string:
 
 ## Notes
 
-- Ported from the legacy `z_idiomatic/person/affix/formatter.go`, which stored
-  only the pattern string and parsed it on every `Format` call. This spec
-  stores the parsed settings (`Abbreviate`, `Categories`) and keeps the pattern
-  as a text form for input and display. The kind is now the formatter type,
-  and categories are referenced as entities, looked up by name only when a
-  pattern is parsed.
-- The legacy regular expression was
-  `{((?:prefix|suffix)(?:\.abbr)?)(?::(.*))?}`. The one above differs in that:
-    - it is anchored with `^` and `$`, so text around the pattern is rejected;
-    - `{` and `}` are escaped;
-    - the category list is `[^}]+` instead of `.*`, so `{prefix:}` (an empty
-      list) is rejected and the list cannot run past the closing `}`.
-- The legacy defaults were `PrefixFormatter()` with pattern
-  `{prefix.abbr:common}` and `SuffixFormatter()` with pattern
-  `{suffix.abbr:common}`, both with a single-space separator. There is no
-  `common` [Suffix Category](suffix-category.md) in the data, so the suffix
-  default has no direct equivalent.
-- Legacy bugs not carried over:
-    - It used `FindAllString`, which returns whole matches rather than capture
-      groups, so the kind, `.abbr` and categories were never actually read.
-    - It computed the category filter and then discarded it, so it always
-      wrote every affix. `Format` above applies the filter.
-    - Unknown category names were silently ignored. `Parse Pattern` reports
-      them as errors.
+- The formatter stores the parsed settings (`Abbreviate`, `Categories`). The
+  pattern is only a text form of them, for input and display. Categories are
+  referenced as entities, and are looked up by name only when a pattern is
+  parsed.
+- The pattern regular expression is anchored with `^` and `$`, so text around
+  the pattern is rejected, and the category list is `[^}]+`, so `{prefix:}`
+  (an empty list) is rejected and the list cannot run past the closing `}`.
+- An unknown category name in a pattern is an error, not ignored.

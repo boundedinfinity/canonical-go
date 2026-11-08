@@ -31,8 +31,7 @@ Across the data set, `Id` and `Name` are each unique.
 
 ## Notes
 
-- Ported from the legacy `z_idiomatic/person/affix/suffix.data.yaml`. The legacy Ids are kept (lower-cased) and must never change, so references to a suffix stay valid.
-- The legacy data used both `text` and `title` for the name; both map to `Name`. The legacy `reference` URLs have no matching field in [Affix](affix.md), so they were dropped:
+- The Ids in [suffix.json](suffix.json) must never change, so references to a suffix stay valid.
+- References:
     - Master of Business Administration: https://en.wikipedia.org/wiki/Master_of_Business_Administration
     - Master of Economics: https://en.wikipedia.org/wiki/Master_of_Economics
-- The legacy data had no categories. The Generational / Academic Degree split was added so every suffix has the required `Category`.

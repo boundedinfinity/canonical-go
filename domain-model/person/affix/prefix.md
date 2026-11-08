@@ -35,6 +35,4 @@ Across the data set, `Id` and `Name` are each unique.
 
 ## Notes
 
-- Ported from the legacy `z_idiomatic/person/affix/prefix.data.yaml`. The legacy Ids are kept (lower-cased) and must never change, so references to a prefix stay valid.
-- The legacy `parsable` and `default-format` fields have no matching field in [Affix](affix.md), so they were dropped.
-- The legacy data had no categories. The Common / Honorific split was added so every prefix has the required `Category`.
+- The Ids in [prefix.json](prefix.json) must never change, so references to a prefix stay valid.
