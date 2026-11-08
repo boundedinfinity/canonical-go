@@ -29,9 +29,9 @@ func lookup[T any](errNotFound error, getId func(T) id.ID, models ...T) resolver
 }
 
 func Test_NameDto_ToDto(t *testing.T) {
-	dr := affix.MustNewPrefix("Dr.", "", affix.MustNewPrefixCategory("Honorific", ""))
-	sir := affix.MustNewPrefix("Sir", "", affix.MustNewPrefixCategory("Honorific", ""))
-	jr := affix.MustNewSuffix("Jr.", "", affix.MustNewSuffixCategory("Generational", ""))
+	dr := affix.MustNewPrefix("Dr.", nil, "", affix.MustNewPrefixCategory("Honorific", ""))
+	sir := affix.MustNewPrefix("Sir", nil, "", affix.MustNewPrefixCategory("Honorific", ""))
+	jr := affix.MustNewSuffix("Jr.", nil, "", affix.MustNewSuffixCategory("Generational", ""))
 
 	model := name.MustNew([]affix.Prefix{dr, sir}, []string{"Ada"}, nil, []string{"King"}, []affix.Suffix{jr})
 	dto := model.ToDto()
@@ -53,8 +53,8 @@ func Test_NameDto_ToModel(t *testing.T) {
 	prefixId := func(p affix.Prefix) id.ID { return p.Id }
 	suffixId := func(s affix.Suffix) id.ID { return s.Id }
 
-	dr := affix.MustNewPrefix("Dr.", "", affix.MustNewPrefixCategory("Honorific", ""))
-	jr := affix.MustNewSuffix("Jr.", "", affix.MustNewSuffixCategory("Generational", ""))
+	dr := affix.MustNewPrefix("Dr.", nil, "", affix.MustNewPrefixCategory("Honorific", ""))
+	jr := affix.MustNewSuffix("Jr.", nil, "", affix.MustNewSuffixCategory("Generational", ""))
 	badSuffix := affix.Suffix{Id: id.New(), Name: "Jr."}
 
 	prefixes := lookup(errNotFound, prefixId, dr)

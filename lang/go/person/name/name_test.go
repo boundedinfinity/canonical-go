@@ -13,8 +13,8 @@ import (
 )
 
 func Test_New(t *testing.T) {
-	dr := affix.MustNewPrefix("Dr.", "Doctor", affix.MustNewPrefixCategory("Honorific", ""))
-	jr := affix.MustNewSuffix("Jr.", "Junior", affix.MustNewSuffixCategory("Generational", ""))
+	dr := affix.MustNewPrefix("Dr.", nil, "Doctor", affix.MustNewPrefixCategory("Honorific", ""))
+	jr := affix.MustNewSuffix("Jr.", nil, "Junior", affix.MustNewSuffixCategory("Generational", ""))
 
 	tcs := []struct {
 		name   string
