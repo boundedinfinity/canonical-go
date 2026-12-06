@@ -31,7 +31,7 @@ func (this *floatValidator[T]) Add(fn func(T) error) *floatValidator[T] {
 func (this *floatValidator[T]) Min(t T) *floatValidator[T] {
 	validation := func(v T) error {
 		if v < t {
-			return fmt.Errorf("%f less than minimium %f", v, t)
+			return fmt.Errorf("%f less than minimum %f", v, t)
 		}
 
 		return nil

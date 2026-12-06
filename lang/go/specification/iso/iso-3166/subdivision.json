@@ -434,13 +434,13 @@
     {
         "code": "AM-GR",
         "country": "AM",
-        "name": "Geġark\u0026#39;unik\u0026#39;",
+        "name": "Geġark'unik'",
         "reference": "https://en.wikipedia.org/wiki/Gegharkunik_Province"
     },
     {
         "code": "AM-KT",
         "country": "AM",
-        "name": "Kotayk\u0026#39;",
+        "name": "Kotayk'",
         "reference": "https://en.wikipedia.org/wiki/Kotayk_Province"
     },
     {
@@ -458,7 +458,7 @@
     {
         "code": "AM-SU",
         "country": "AM",
-        "name": "Syunik\u0026#39;",
+        "name": "Syunik'",
         "reference": "https://en.wikipedia.org/wiki/Syunik_Province"
     },
     {
@@ -1808,7 +1808,7 @@
     {
         "code": "BS-MI",
         "country": "BS",
-        "name": "Moore\u0026#39;s Island",
+        "name": "Moore's Island",
         "reference": "https://en.wikipedia.org/wiki/Moore%27s_Island"
     },
     {
@@ -2870,7 +2870,7 @@
     {
         "code": "CL-LI",
         "country": "CL",
-        "name": "O\u0026#39;Higgins",
+        "name": "O'Higgins",
         "reference": "https://en.wikipedia.org/wiki/Libertador_General_Bernardo_O%27Higgins_Region"
     },
     {
@@ -4090,7 +4090,7 @@
     {
         "code": "DZ-28",
         "country": "DZ",
-        "name": "M\u0026#39;sila",
+        "name": "M'sila",
         "reference": "https://en.wikipedia.org/wiki/Msila_Province"
     },
     {
@@ -5176,7 +5176,7 @@
     {
         "code": "GE-KA",
         "country": "GE",
-        "name": "K\u0026#39;akheti",
+        "name": "K'akheti",
         "reference": "https://en.wikipedia.org/wiki/Kakheti"
     },
     {
@@ -5194,7 +5194,7 @@
     {
         "code": "GE-RL",
         "country": "GE",
-        "name": "Rach\u0026#39;a-Lechkhumi-Kvemo Svaneti",
+        "name": "Rach'a-Lechkhumi-Kvemo Svaneti",
         "reference": "https://en.wikipedia.org/wiki/Racha-Lechkhumi_and_Kvemo_Svaneti"
     },
     {
@@ -6952,7 +6952,7 @@
     {
         "code": "JO-MN",
         "country": "JO",
-        "name": "Ma\u0026#39;an",
+        "name": "Ma'an",
         "reference": "https://en.wikipedia.org/wiki/Ma%27an_Governorate"
     },
     {
@@ -7408,7 +7408,7 @@
     {
         "code": "KE-29",
         "country": "KE",
-        "name": "Murang\u0026#39;a",
+        "name": "Murang'a",
         "reference": "https://en.wikipedia.org/wiki/Murang%27a_County"
     },
     {
@@ -8566,7 +8566,7 @@
     {
         "code": "LS-F",
         "country": "LS",
-        "name": "Mohale\u0026#39;s Hoek",
+        "name": "Mohale's Hoek",
         "reference": "https://en.wikipedia.org/wiki/Mohale%27s_Hoek_District"
     },
     {
@@ -8578,7 +8578,7 @@
     {
         "code": "LS-H",
         "country": "LS",
-        "name": "Qacha\u0026#39;s Nek",
+        "name": "Qacha's Nek",
         "reference": "https://en.wikipedia.org/wiki/Qacha%27s_Nek_District"
     },
     {
@@ -9064,7 +9064,7 @@
     {
         "code": "MA-02",
         "country": "MA",
-        "name": "L\u0026#39;Oriental",
+        "name": "L'Oriental",
         "reference": "https://en.wikipedia.org/wiki/Oriental_(Morocco)"
     },
     {
@@ -9167,7 +9167,7 @@
         "code": "MC-MA",
         "country": "MC",
         "name": "Malbousquet",
-        "reference": "https://en.wikipedia.org/w/index.php?title=Malbousquet\u0026amp;action=edit\u0026amp;redlink=1"
+        "reference": "https://en.wikipedia.org/w/index.php?title=Malbousquet\u0026action=edit\u0026redlink=1"
     },
     {
         "code": "MC-MC",
@@ -9191,7 +9191,7 @@
         "code": "MC-MU",
         "country": "MC",
         "name": "Moulins",
-        "reference": "https://en.wikipedia.org/w/index.php?title=Moulins,_Monaco\u0026amp;action=edit\u0026amp;redlink=1"
+        "reference": "https://en.wikipedia.org/w/index.php?title=Moulins,_Monaco\u0026action=edit\u0026redlink=1"
     },
     {
         "code": "MC-PH",
@@ -9209,13 +9209,13 @@
         "code": "MC-SO",
         "country": "MC",
         "name": "La Source",
-        "reference": "https://en.wikipedia.org/w/index.php?title=La_Source,_Monaco\u0026amp;action=edit\u0026amp;redlink=1"
+        "reference": "https://en.wikipedia.org/w/index.php?title=La_Source,_Monaco\u0026action=edit\u0026redlink=1"
     },
     {
         "code": "MC-SP",
         "country": "MC",
         "name": "Spélugues",
-        "reference": "https://en.wikipedia.org/w/index.php?title=Sp%C3%A9lugues\u0026amp;action=edit\u0026amp;redlink=1"
+        "reference": "https://en.wikipedia.org/w/index.php?title=Sp%C3%A9lugues\u0026action=edit\u0026redlink=1"
     },
     {
         "code": "MC-SR",
@@ -9227,7 +9227,7 @@
         "code": "MC-VR",
         "country": "MC",
         "name": "Vallon de la Rousse",
-        "reference": "https://en.wikipedia.org/w/index.php?title=Vallon_de_la_Rousse\u0026amp;action=edit\u0026amp;redlink=1"
+        "reference": "https://en.wikipedia.org/w/index.php?title=Vallon_de_la_Rousse\u0026action=edit\u0026redlink=1"
     },
     {
         "code": "MD-AN",
@@ -10792,7 +10792,7 @@
     {
         "code": "MT-48",
         "country": "MT",
-        "name": "Saint Julian\u0026#39;s",
+        "name": "Saint Julian's",
         "reference": "https://en.wikipedia.org/wiki/St._Julian%27s,_Malta"
     },
     {
@@ -10810,7 +10810,7 @@
     {
         "code": "MT-51",
         "country": "MT",
-        "name": "Saint Paul\u0026#39;s Bay",
+        "name": "Saint Paul's Bay",
         "reference": "https://en.wikipedia.org/wiki/St._Paul%27s_Bay"
     },
     {
@@ -10822,7 +10822,7 @@
     {
         "code": "MT-53",
         "country": "MT",
-        "name": "Saint Lucia\u0026#39;s",
+        "name": "Saint Lucia's",
         "reference": "https://en.wikipedia.org/wiki/Santa_Lu%C4%8Bija"
     },
     {
@@ -10852,7 +10852,7 @@
     {
         "code": "MT-58",
         "country": "MT",
-        "name": "Ta\u0026#39; Xbiex",
+        "name": "Ta' Xbiex",
         "reference": "https://en.wikipedia.org/wiki/Ta%27_Xbiex"
     },
     {
@@ -12184,7 +12184,7 @@
     {
         "code": "NZ-HKB",
         "country": "NZ",
-        "name": "Hawke\u0026#39;s Bay",
+        "name": "Hawke's Bay",
         "reference": "https://en.wikipedia.org/wiki/Hawke%27s_Bay_Region"
     },
     {
@@ -12814,7 +12814,7 @@
     {
         "code": "PK-JK",
         "country": "PK",
-        "name": "Azad Jammu and Kashmir(local variant: AJ\u0026amp;K)",
+        "name": "Azad Jammu and Kashmir(local variant: AJ\u0026K)",
         "reference": "https://en.wikipedia.org/wiki/Azad_Kashmir"
     },
     {
@@ -16696,7 +16696,7 @@
     {
         "code": "TD-ND",
         "country": "TD",
-        "name": "N\u0026#39;Djamena City",
+        "name": "N'Djamena City",
         "reference": "https://en.wikipedia.org/wiki/Ville_de_Ndjamena_Region"
     },
     {
@@ -17386,7 +17386,7 @@
     {
         "code": "TN-12",
         "country": "TN",
-        "name": "L\u0026#39;Ariana",
+        "name": "L'Ariana",
         "reference": "https://en.wikipedia.org/wiki/Ariana_Governorate"
     },
     {
@@ -17524,13 +17524,13 @@
     {
         "code": "TO-01",
         "country": "TO",
-        "name": "\u0026#39;Eua",
+        "name": "'Eua",
         "reference": "https://en.wikipedia.org/wiki/%27Eua"
     },
     {
         "code": "TO-02",
         "country": "TO",
-        "name": "Ha\u0026#39;apai",
+        "name": "Ha'apai",
         "reference": "https://en.wikipedia.org/wiki/Ha%27apai"
     },
     {
@@ -17548,7 +17548,7 @@
     {
         "code": "TO-05",
         "country": "TO",
-        "name": "Vava\u0026#39;u",
+        "name": "Vava'u",
         "reference": "https://en.wikipedia.org/wiki/Vava%27u"
     },
     {
@@ -19894,7 +19894,7 @@
     {
         "code": "WS-AA",
         "country": "WS",
-        "name": "A\u0026#39;ana",
+        "name": "A'ana",
         "reference": "https://en.wikipedia.org/wiki/A%27ana"
     },
     {
@@ -19912,13 +19912,13 @@
     {
         "code": "WS-FA",
         "country": "WS",
-        "name": "Fa\u0026#39;asaleleaga",
+        "name": "Fa'asaleleaga",
         "reference": "https://en.wikipedia.org/wiki/Fa%27asaleleaga"
     },
     {
         "code": "WS-GE",
         "country": "WS",
-        "name": "Gaga\u0026#39;emauga",
+        "name": "Gaga'emauga",
         "reference": "https://en.wikipedia.org/wiki/Gaga%27emauga"
     },
     {
@@ -19936,7 +19936,7 @@
     {
         "code": "WS-SA",
         "country": "WS",
-        "name": "Satupa\u0026#39;itea",
+        "name": "Satupa'itea",
         "reference": "https://en.wikipedia.org/wiki/Satupa%27itea"
     },
     {
@@ -19948,7 +19948,7 @@
     {
         "code": "WS-VF",
         "country": "WS",
-        "name": "Va\u0026#39;a-o-Fonoti",
+        "name": "Va'a-o-Fonoti",
         "reference": "https://en.wikipedia.org/wiki/Va%27a-o-Fonoti"
     },
     {

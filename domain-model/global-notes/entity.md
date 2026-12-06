@@ -4,6 +4,8 @@ Any model marked with **Entity** must include an [Id](/domain-model/id/id.md) pr
 
 I want references to be rooted a the project root.  Instead of having a relative linke like [Id](../id/id.md) create a link like [Id](/domain-model/id/id.md), unless the referenced model is in the same directory as the current entity document.
 
+Ignore anything that is commented out. Anything in comments are notes for future specifications.
+
 ## JSON
 
 [JSON serialization](json.md) covers JSON tags: kebab-case field names, omitted when empty.

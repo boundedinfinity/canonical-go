@@ -68,7 +68,7 @@ func (this *sliceValidator[T]) Min(t int) *sliceValidator[T] {
 		l := len(v)
 
 		if l < t {
-			return fmt.Errorf("length %d less than minimium %d", l, t)
+			return fmt.Errorf("length %d less than minimum %d", l, t)
 		}
 
 		return nil

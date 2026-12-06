@@ -36,7 +36,7 @@ func (this *stringValidator[T]) Min(t int) *stringValidator[T] {
 		l := utf8.RuneCountInString(string(v))
 
 		if l < t {
-			return fmt.Errorf("length %d less than minimium %d", l, t)
+			return fmt.Errorf("length %d less than minimum %d", l, t)
 		}
 
 		return nil
