@@ -1,3 +1,0 @@
-package light
-
-// candella
