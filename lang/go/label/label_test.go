@@ -7,141 +7,150 @@ import (
 
 	"github.com/boundedinfinity/canonical-go/lang/go/id"
 	"github.com/boundedinfinity/canonical-go/lang/go/label"
+	"github.com/boundedinfinity/canonical-go/lang/go/resolver"
+	"github.com/boundedinfinity/canonical-go/lang/go/util/description"
 	"github.com/boundedinfinity/go-commoner/functional/optioner"
 	"github.com/stretchr/testify/assert"
 )
 
-func Test_New(t *testing.T) {
+const testId = "b5a5b96c-5955-44c4-8d53-2c7fd1090a02"
+
+func validLabel(fn func(*label.Label)) label.Label {
+	l := label.Label{Id: id.MustParse(testId), Name: "Customer"}
+	fn(&l)
+	return l
+}
+
+func Test_Label_Validate(t *testing.T) {
 	tcs := []struct {
-		name        string
-		lname       string
-		acronyms    []string
-		description string
-		errs        []error
+		name  string
+		input label.Label
+		errs  []error
 	}{
-		{name: "name only", lname: "Date of Birth"},
-		{name: "all fields", lname: "Date of Birth", acronyms: []string{"DOB"}, description: "When a person was born"},
-		{name: "multiple acronyms", lname: "Date of Birth", acronyms: []string{"DOB", "BD"}},
-		{name: "empty acronyms is absent", lname: "n", acronyms: []string{}},
-		{name: "name min", lname: "a"},
-		{name: "name max", lname: strings.Repeat("a", 20)},
-		{name: "name max counts runes", lname: strings.Repeat("é", 20)},
-		{name: "name empty", lname: "", errs: []error{label.ErrName}},
-		{name: "name too long", lname: strings.Repeat("a", 21), errs: []error{label.ErrName}},
-		{name: "acronym min", lname: "n", acronyms: []string{"ab"}},
-		{name: "acronym max", lname: "n", acronyms: []string{strings.Repeat("a", 10)}},
-		{name: "acronym max counts runes", lname: "n", acronyms: []string{strings.Repeat("é", 10)}},
-		{name: "acronym too short", lname: "n", acronyms: []string{"a"}, errs: []error{label.ErrAcronyms}},
-		{name: "acronym too long", lname: "n", acronyms: []string{strings.Repeat("a", 11)}, errs: []error{label.ErrAcronyms}},
-		{name: "bad acronym after good", lname: "n", acronyms: []string{"DOB", "a"}, errs: []error{label.ErrAcronyms}},
-		{name: "description max", lname: "n", description: strings.Repeat("a", 250)},
-		{name: "description too long", lname: "n", description: strings.Repeat("a", 251), errs: []error{label.ErrDescription}},
-		{
-			name:        "reports every failure",
-			lname:       "",
-			acronyms:    []string{"a"},
-			description: strings.Repeat("a", 251),
-			errs:        []error{label.ErrName, label.ErrAcronyms, label.ErrDescription},
-		},
+		{name: "name only", input: validLabel(func(*label.Label) {})},
+		{name: "all fields", input: validLabel(func(l *label.Label) {
+			l.Acronyms = optioner.Some([]string{"CU", "CUST"})
+			l.Description = optioner.Some(description.Description("A paying customer."))
+		})},
+		{name: "name max counts runes", input: validLabel(func(l *label.Label) { l.Name = strings.Repeat("é", 20) })},
+		{name: "name empty", input: validLabel(func(l *label.Label) { l.Name = "" }), errs: []error{label.ErrName}},
+		{name: "name too long", input: validLabel(func(l *label.Label) { l.Name = strings.Repeat("a", 21) }), errs: []error{label.ErrName}},
+		{name: "acronyms empty", input: validLabel(func(l *label.Label) { l.Acronyms = optioner.Some([]string{}) }), errs: []error{label.ErrAcronyms}},
+		{name: "acronym too short", input: validLabel(func(l *label.Label) { l.Acronyms = optioner.Some([]string{"C"}) }), errs: []error{label.ErrAcronyms}},
+		{name: "acronym too long", input: validLabel(func(l *label.Label) { l.Acronyms = optioner.Some([]string{strings.Repeat("a", 11)}) }), errs: []error{label.ErrAcronyms}},
+		{name: "acronym repeated", input: validLabel(func(l *label.Label) { l.Acronyms = optioner.Some([]string{"CU", "CU"}) }), errs: []error{label.ErrAcronyms}},
+		{name: "description empty", input: validLabel(func(l *label.Label) { l.Description = optioner.Some(description.Description("")) }), errs: []error{label.ErrDescription, description.ErrInvalid}},
 	}
 
 	for _, tc := range tcs {
 		t.Run(tc.name, func(tt *testing.T) {
-			actual, err := label.New(tc.lname, tc.acronyms, tc.description)
+			err := tc.input.Validate()
 
 			if len(tc.errs) > 0 {
 				assert.ErrorIs(tt, err, label.ErrInvalid)
 				for _, e := range tc.errs {
 					assert.ErrorIs(tt, err, e)
 				}
-				assert.Equal(tt, label.Label{}, actual)
 				return
 			}
 
 			assert.NoError(tt, err)
-			assert.False(tt, actual.Id.IsZero())
-			assert.Equal(tt, tc.lname, actual.Name)
-			assert.Equal(tt, optioner.OfSlice(tc.acronyms), actual.Acronyms)
-			assert.Equal(tt, optioner.OfZero(tc.description), actual.Description)
 		})
 	}
 }
 
-func Test_Validate_zero_id(t *testing.T) {
-	err := label.Label{Name: "n"}.Validate()
+func Test_Label_JSON_and_DTO(t *testing.T) {
+	actual := label.MustNew("Customer", []string{"CU"}, " A paying customer. ")
 
-	assert.ErrorIs(t, err, label.ErrInvalid)
-	assert.ErrorIs(t, err, label.ErrId)
-	assert.ErrorIs(t, err, id.ErrInvalid)
+	raw, err := json.Marshal(actual)
+	assert.NoError(t, err)
+
+	var decoded label.Label
+	assert.NoError(t, json.Unmarshal(raw, &decoded))
+	assert.Equal(t, actual, decoded)
+
+	model, err := actual.ToDto().ToModel()
+	assert.NoError(t, err)
+	assert.Equal(t, actual, model)
 }
 
-func Test_JSON(t *testing.T) {
-	const rawId = "b12e7628-35b0-4ae5-b2d9-0f34f4828229"
+func Test_LabelGroup_Validate(t *testing.T) {
+	dob := label.MustNew("Date of Birth", []string{"DOB"}, "")
+	ssn := label.MustNew("Tax Identifier", []string{"TIN"}, "")
 
-	tcs := []struct {
-		name     string
-		input    label.Label
-		expected string
-	}{
-		{
-			name:     "name only omits optional fields",
-			input:    label.Label{Id: id.MustParse(rawId), Name: "Date of Birth"},
-			expected: `{"id":"` + rawId + `","name":"Date of Birth"}`,
-		},
-		{
-			name: "all fields",
-			input: label.Label{
-				Id:          id.MustParse(rawId),
-				Name:        "Date of Birth",
-				Acronyms:    optioner.Some([]string{"DOB", "BD"}),
-				Description: optioner.Some("When a person was born"),
-			},
-			expected: `{"id":"` + rawId + `","name":"Date of Birth","acronyms":["DOB","BD"],"description":"When a person was born"}`,
-		},
+	valid := func(fn func(*label.LabelGroup)) label.LabelGroup {
+		g := label.LabelGroup{Id: id.MustParse(testId), Name: "Personal"}
+		fn(&g)
+		return g
 	}
 
-	for _, tc := range tcs {
-		t.Run(tc.name, func(tt *testing.T) {
-			data, err := json.Marshal(tc.input)
-			assert.NoError(tt, err)
-			assert.JSONEq(tt, tc.expected, string(data))
-
-			var actual label.Label
-			assert.NoError(tt, json.Unmarshal(data, &actual))
-			assert.Equal(tt, tc.input, actual)
-		})
-	}
-}
-
-func Test_UnmarshalJSON_invalid(t *testing.T) {
 	tcs := []struct {
 		name  string
-		input string
-		err   error
+		input label.LabelGroup
+		errs  []error
 	}{
-		{name: "missing id", input: `{"name":"n"}`, err: label.ErrId},
-		{name: "bad id", input: `{"id":"nope","name":"n"}`, err: id.ErrInvalid},
-		{name: "missing name", input: `{"id":"b12e7628-35b0-4ae5-b2d9-0f34f4828229"}`, err: label.ErrName},
-		{name: "short acronym", input: `{"id":"b12e7628-35b0-4ae5-b2d9-0f34f4828229","name":"n","acronyms":["a"]}`, err: label.ErrAcronyms},
-		{name: "empty acronyms", input: `{"id":"b12e7628-35b0-4ae5-b2d9-0f34f4828229","name":"n","acronyms":[]}`, err: label.ErrAcronyms},
-		{name: "empty description", input: `{"id":"b12e7628-35b0-4ae5-b2d9-0f34f4828229","name":"n","description":""}`, err: label.ErrDescription},
+		{name: "name only", input: valid(func(*label.LabelGroup) {})},
+		{name: "all fields", input: valid(func(g *label.LabelGroup) {
+			g.Acronyms = optioner.Some([]string{"PI", "PERS"})
+			g.Description = optioner.Some(description.Description("Personal information."))
+			g.Labels = optioner.Some([]label.Label{dob, ssn})
+		})},
+		{name: "name empty", input: valid(func(g *label.LabelGroup) { g.Name = "" }), errs: []error{label.ErrName}},
+		{name: "name too long", input: valid(func(g *label.LabelGroup) { g.Name = strings.Repeat("a", 21) }), errs: []error{label.ErrName}},
+		{name: "acronyms empty", input: valid(func(g *label.LabelGroup) { g.Acronyms = optioner.Some([]string{}) }), errs: []error{label.ErrAcronyms}},
+		{name: "acronym repeated", input: valid(func(g *label.LabelGroup) { g.Acronyms = optioner.Some([]string{"PI", "PI"}) }), errs: []error{label.ErrAcronyms}},
+		{name: "description empty", input: valid(func(g *label.LabelGroup) { g.Description = optioner.Some(description.Description("")) }), errs: []error{label.ErrDescription, description.ErrInvalid}},
+		{name: "labels empty", input: valid(func(g *label.LabelGroup) { g.Labels = optioner.Some([]label.Label{}) }), errs: []error{label.ErrLabels}},
+		{name: "label repeated", input: valid(func(g *label.LabelGroup) { g.Labels = optioner.Some([]label.Label{dob, dob}) }), errs: []error{label.ErrLabels}},
+		{name: "label invalid", input: valid(func(g *label.LabelGroup) { g.Labels = optioner.Some([]label.Label{{Id: id.Random()}}) }), errs: []error{label.ErrLabels, label.ErrName}},
 	}
 
 	for _, tc := range tcs {
 		t.Run(tc.name, func(tt *testing.T) {
-			var actual label.Label
-			err := json.Unmarshal([]byte(tc.input), &actual)
+			err := tc.input.Validate()
 
-			assert.ErrorIs(tt, err, tc.err)
-			assert.Equal(tt, label.Label{}, actual)
+			if len(tc.errs) > 0 {
+				assert.ErrorIs(tt, err, label.ErrInvalidLabelGroup)
+				for _, e := range tc.errs {
+					assert.ErrorIs(tt, err, e)
+				}
+				return
+			}
+
+			assert.NoError(tt, err)
 		})
 	}
 }
 
-func Test_UnmarshalJSON_null(t *testing.T) {
-	expected := label.MustNew("n", nil, "")
-	actual := expected
+func Test_LabelGroup_JSON_and_DTO(t *testing.T) {
+	dob := label.MustNew("Date of Birth", []string{"DOB"}, "")
+	ssn := label.MustNew("Tax Identifier", []string{"TIN"}, "")
+	actual := label.MustNewLabelGroup("Personal", []string{"PI"}, "", []label.Label{dob, ssn})
 
-	assert.NoError(t, json.Unmarshal([]byte(`null`), &actual))
-	assert.Equal(t, expected, actual)
+	raw, err := json.Marshal(actual)
+	assert.NoError(t, err)
+
+	var decoded label.LabelGroup
+	assert.NoError(t, json.Unmarshal(raw, &decoded))
+	assert.Equal(t, actual, decoded)
+
+	dto := actual.ToDto()
+	assert.Equal(t, optioner.Some([]id.ID{dob.Id, ssn.Id}), dto.Labels)
+
+	labels := resolver.Func[id.ID, label.Label](func(key id.ID) (label.Label, error) {
+		if key == dob.Id {
+			return dob, nil
+		}
+		return ssn, nil
+	})
+
+	model, err := dto.ToModel(labels)
+	assert.NoError(t, err)
+	assert.Equal(t, actual, model)
+	assert.Equal(t, dto, model.ToDto())
+
+	_, err = dto.ToModel(resolver.Func[id.ID, label.Label](func(id.ID) (label.Label, error) {
+		return label.Label{}, assert.AnError
+	}))
+	assert.ErrorIs(t, err, resolver.ErrResolve)
 }

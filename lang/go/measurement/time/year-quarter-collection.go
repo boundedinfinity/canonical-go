@@ -1,6 +1,6 @@
 package time
 
-// Source of truth: domain-model/measurement/time/year-quarter-collection.md
+// Source of truth: canonical-entities/docs/measurement/time/year-quarter-collection.md
 
 import (
 	"encoding/json"
@@ -12,136 +12,122 @@ import (
 
 var (
 	// ErrInvalidYearQuarterCollection is wrapped by every
-	// YearQuarterCollection validation error.
-	ErrInvalidYearQuarterCollection = errorer.New("invalid year quarter collection")
-	ErrYearQuarters                 = errorer.New("year-quarters")
-	ErrDuplicateYearQuarter         = errorer.New("duplicate year quarter")
+	// YearQuarterCollection error.
+	ErrInvalidYearQuarterCollection   = errorer.New("invalid year quarter collection")
+	ErrYearQuarterCollectionQuarters  = errorer.New("year-quarters")
+	ErrYearQuarterCollectionDuplicate = errorer.New("each year quarter must be unique")
+	ErrYearQuarterCollectionOrder     = errorer.New("start must not be after end")
 
-	errYearQuarterCollectionYearQuartersFn = errorer.Func(ErrInvalidYearQuarterCollection, ErrYearQuarters)
-	errYearQuarterCollectionDuplicateFn    = errorer.Func(ErrInvalidYearQuarterCollection, ErrYearQuarters, ErrDuplicateYearQuarter)
-	errYearQuarterCollectionOrderFn        = errorer.Func(ErrInvalidYearQuarterCollection, ErrOrder)
-	errYearQuarterCollectionIdFn           = errorer.Func(ErrInvalidYearQuarterCollection, id.ErrInvalid)
+	errInvalidYearQuarterCollectionFn   = errorer.Func(ErrInvalidYearQuarterCollection)
+	errYearQuarterCollectionIdFn        = errorer.Func(ErrInvalidYearQuarterCollection, id.ErrInvalid)
+	errYearQuarterCollectionQuartersFn  = errorer.Func(ErrInvalidYearQuarterCollection, ErrYearQuarterCollectionQuarters)
+	errYearQuarterCollectionDuplicateFn = errorer.Func(ErrInvalidYearQuarterCollection, ErrYearQuarterCollectionQuarters, ErrYearQuarterCollectionDuplicate)
+	errYearQuarterCollectionOrderFn     = errorer.Func(ErrInvalidYearQuarterCollection, ErrYearQuarterCollectionQuarters, ErrYearQuarterCollectionOrder)
 )
 
-// YearQuarterCollection is a set of quarters of specific years, e.g. the
-// quarters a project was funded. YearQuarters are kept in order (earliest
-// first), each at most once.
+// YearQuarterCollection is a set of YearQuarters kept in order, earliest
+// first, with each year quarter at most once.
 type YearQuarterCollection struct {
 	Id           id.ID         `json:"id"`
 	YearQuarters []YearQuarter `json:"year-quarters"`
 }
 
-// AddYearQuarter adds yq to YearQuarters, keeping order. Adding a year
-// quarter that is already present does nothing. It returns an error wrapping
-// ErrInvalidYearQuarter if yq is invalid.
-func (this *YearQuarterCollection) AddYearQuarter(yq YearQuarter) error {
-	if err := yq.Validate(); err != nil {
-		return err
-	}
-
-	if slices.Contains(this.YearQuarters, yq) {
-		return nil
-	}
-
-	i := slices.IndexFunc(this.YearQuarters, func(other YearQuarter) bool { return other.Compare(yq) > 0 })
-
-	if i < 0 {
-		i = len(this.YearQuarters)
-	}
-
-	this.YearQuarters = slices.Insert(this.YearQuarters, i, yq)
-	return nil
-}
-
-// AddRange adds every year quarter from start to end, inclusive. After Q4
-// comes Q1 of the next year. Year quarters do not repeat, so the range does
-// not wrap. It returns an error, and adds nothing, if either year quarter is
-// invalid, or wrapping ErrInvalidYearQuarterCollection and ErrOrder if start
-// comes after end.
-func (this *YearQuarterCollection) AddRange(start, end YearQuarter) error {
-	if err := start.Validate(); err != nil {
-		return err
-	}
-
-	if err := end.Validate(); err != nil {
-		return err
-	}
-
-	if start.Compare(end) > 0 {
-		return errYearQuarterCollectionOrderFn("%s > %s", start, end)
-	}
-
-	for yq := start; yq.Compare(end) <= 0; {
-		this.AddYearQuarter(yq)
-
-		if yq.Quarter == Q4 {
-			yq = YearQuarter{Year: yq.Year + 1, Quarter: Q1}
-		} else {
-			yq.Quarter++
-		}
-	}
-
-	return nil
-}
-
-// Before reports whether yq comes before every year quarter in
-// YearQuarters, i.e. before the earliest one. It is false when YearQuarters
-// is empty or yq is invalid.
-func (this YearQuarterCollection) Before(yq YearQuarter) bool {
-	return yq.Validate() == nil && len(this.YearQuarters) > 0 && yq.Compare(slices.MinFunc(this.YearQuarters, YearQuarter.Compare)) < 0
-}
-
-// After reports whether yq comes after every year quarter in YearQuarters,
-// i.e. after the latest one. It is false when YearQuarters is empty or yq is
-// invalid.
-func (this YearQuarterCollection) After(yq YearQuarter) bool {
-	return yq.Validate() == nil && len(this.YearQuarters) > 0 && yq.Compare(slices.MaxFunc(this.YearQuarters, YearQuarter.Compare)) > 0
-}
-
 // Validate checks every field and returns all failures joined together.
-// An invalid Id wraps ErrId.
-// Each failure wraps ErrInvalidYearQuarterCollection and ErrYearQuarters. An
-// invalid year quarter also wraps ErrInvalidYearQuarter, and a repeated year
-// quarter ErrDuplicateYearQuarter.
 func (this YearQuarterCollection) Validate() error {
 	var errs []error
 
 	if err := this.Id.Validate(); err != nil {
 		errs = append(errs, errYearQuarterCollectionIdFn("%w", err))
 	}
-	seen := map[YearQuarter]bool{}
 
-	for _, yq := range this.YearQuarters {
-		if err := yq.Validate(); err != nil {
-			errs = append(errs, errYearQuarterCollectionYearQuartersFn("%w", err))
+	seen := map[string]int{}
+
+	for i, yearQuarter := range this.YearQuarters {
+		if err := yearQuarter.Validate(); err != nil {
+			errs = append(errs, errYearQuarterCollectionQuartersFn("[%d] %w", i, err))
 			continue
 		}
 
-		if seen[yq] {
-			errs = append(errs, errYearQuarterCollectionDuplicateFn("%s", yq))
+		if j, ok := seen[yearQuarter.String()]; ok {
+			errs = append(errs, errYearQuarterCollectionDuplicateFn("%s repeats [%d]", yearQuarter, j))
+		} else {
+			seen[yearQuarter.String()] = i
 		}
-
-		seen[yq] = true
 	}
 
 	return errorer.Join(errs...)
 }
 
-// MarshalJSON implements json.Marshaler. An empty YearQuarterCollection
-// encodes its YearQuarters as [] rather than null.
-func (this YearQuarterCollection) MarshalJSON() ([]byte, error) {
-	type alias YearQuarterCollection
-
-	if this.YearQuarters == nil {
-		this.YearQuarters = []YearQuarter{}
+// AddYearQuarter adds the year quarter to YearQuarters, keeping order.
+func (this *YearQuarterCollection) AddYearQuarter(yq YearQuarter) error {
+	if err := yq.Validate(); err != nil {
+		return err
 	}
 
+	if slices.ContainsFunc(this.YearQuarters, func(other YearQuarter) bool { return other.Compare(yq) == 0 }) {
+		return nil
+	}
+
+	this.YearQuarters = append(this.YearQuarters, yq)
+	slices.SortFunc(this.YearQuarters, func(a, b YearQuarter) int { return a.Compare(b) })
+
+	return nil
+}
+
+// AddRange adds every year quarter from start to end, both included, crossing
+// year boundaries. It fails, adding nothing, when start comes after end.
+func (this *YearQuarterCollection) AddRange(start, end YearQuarter) error {
+	if err := start.Validate(); err != nil {
+		return errYearQuarterCollectionQuartersFn("%w", err)
+	}
+
+	if err := end.Validate(); err != nil {
+		return errYearQuarterCollectionQuartersFn("%w", err)
+	}
+
+	if start.Compare(end) > 0 {
+		return errYearQuarterCollectionOrderFn("%s is after %s", start, end)
+	}
+
+	for current := start; ; current = current.next() {
+		if err := this.AddYearQuarter(current); err != nil {
+			return err
+		}
+
+		if current.Compare(end) == 0 {
+			return nil
+		}
+	}
+}
+
+// Before reports whether the year quarter comes before every year quarter in
+// YearQuarters.
+func (this YearQuarterCollection) Before(yq YearQuarter) bool {
+	if len(this.YearQuarters) == 0 || yq.Validate() != nil {
+		return false
+	}
+
+	return yq.Compare(this.YearQuarters[0]) < 0
+}
+
+// After reports whether the year quarter comes after every year quarter in
+// YearQuarters.
+func (this YearQuarterCollection) After(yq YearQuarter) bool {
+	if len(this.YearQuarters) == 0 || yq.Validate() != nil {
+		return false
+	}
+
+	return yq.Compare(this.YearQuarters[len(this.YearQuarters)-1]) > 0
+}
+
+// MarshalJSON implements json.Marshaler.
+func (this YearQuarterCollection) MarshalJSON() ([]byte, error) {
+	type alias YearQuarterCollection
 	return json.Marshal(alias(this))
 }
 
-// UnmarshalJSON implements json.Unmarshaler and validates the decoded
-// YearQuarterCollection. A JSON null leaves the YearQuarterCollection
-// unchanged.
+// UnmarshalJSON implements json.Unmarshaler and validates the decoded value.
+// The receiver is unchanged on error or JSON null.
 func (this *YearQuarterCollection) UnmarshalJSON(data []byte) error {
 	if string(data) == "null" {
 		return nil
@@ -151,42 +137,40 @@ func (this *YearQuarterCollection) UnmarshalJSON(data []byte) error {
 	var decoded alias
 
 	if err := json.Unmarshal(data, &decoded); err != nil {
+		return errInvalidYearQuarterCollectionFn("%w", err)
+	}
+
+	collection := YearQuarterCollection(decoded)
+
+	if err := collection.Validate(); err != nil {
 		return err
 	}
 
-	c := YearQuarterCollection(decoded)
-
-	if err := c.Validate(); err != nil {
-		return err
-	}
-
-	*this = c
+	*this = collection
 	return nil
 }
 
-// NewYearQuarterCollection returns a YearQuarterCollection holding
-// yearQuarters, in order with repeats removed. It returns an error wrapping
-// ErrInvalidYearQuarter if any year quarter is invalid.
-func NewYearQuarterCollection(yearQuarters ...YearQuarter) (YearQuarterCollection, error) {
-	c := YearQuarterCollection{Id: id.New()}
+// NewYearQuarterCollection returns a validated collection with a new ID, in
+// order.
+func NewYearQuarterCollection(yearQuarters []YearQuarter) (YearQuarterCollection, error) {
+	collection := YearQuarterCollection{Id: id.Random(), YearQuarters: slices.Clone(yearQuarters)}
+	slices.SortFunc(collection.YearQuarters, func(a, b YearQuarter) int { return a.Compare(b) })
 
-	for _, yq := range yearQuarters {
-		if err := c.AddYearQuarter(yq); err != nil {
-			return YearQuarterCollection{}, err
-		}
+	if err := collection.Validate(); err != nil {
+		return YearQuarterCollection{}, err
 	}
 
-	return c, nil
+	return collection, nil
 }
 
 // MustNewYearQuarterCollection is like NewYearQuarterCollection but panics if
-// any year quarter is invalid.
-func MustNewYearQuarterCollection(yearQuarters ...YearQuarter) YearQuarterCollection {
-	c, err := NewYearQuarterCollection(yearQuarters...)
+// it is invalid.
+func MustNewYearQuarterCollection(yearQuarters []YearQuarter) YearQuarterCollection {
+	collection, err := NewYearQuarterCollection(yearQuarters)
 
 	if err != nil {
 		panic(err)
 	}
 
-	return c
+	return collection
 }

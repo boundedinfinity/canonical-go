@@ -1,0 +1,12 @@
+[
+    {"code": "0", "mnemonics": []},
+    {"code": "1", "mnemonics": []},
+    {"code": "2", "mnemonics": ["A", "B", "C"]},
+    {"code": "3", "mnemonics": ["D", "E", "F"]},
+    {"code": "4", "mnemonics": ["G", "H", "I"]},
+    {"code": "5", "mnemonics": ["J", "K", "L"]},
+    {"code": "6", "mnemonics": ["M", "N", "O"]},
+    {"code": "7", "mnemonics": ["P", "Q", "R", "S"]},
+    {"code": "8", "mnemonics": ["T", "U", "V"]},
+    {"code": "9", "mnemonics": ["W", "X", "Y", "Z"]}
+]

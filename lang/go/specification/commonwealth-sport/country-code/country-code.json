@@ -1,0 +1,298 @@
+[
+    {
+        "code": "AIA",
+        "name": "Anguilla"
+    },
+    {
+        "code": "ANT",
+        "name": "Antigua and Barbuda"
+    },
+    {
+        "code": "AUS",
+        "name": "Australia"
+    },
+    {
+        "code": "BAH",
+        "name": "Bahamas"
+    },
+    {
+        "code": "BAN",
+        "name": "Bangladesh"
+    },
+    {
+        "code": "BAR",
+        "name": "Barbados"
+    },
+    {
+        "code": "BER",
+        "name": "Bermuda"
+    },
+    {
+        "code": "BIZ",
+        "name": "Belize"
+    },
+    {
+        "code": "BOT",
+        "name": "Botswana"
+    },
+    {
+        "code": "BRU",
+        "name": "Brunei"
+    },
+    {
+        "code": "CAN",
+        "name": "Canada"
+    },
+    {
+        "code": "CAY",
+        "name": "Cayman Islands"
+    },
+    {
+        "code": "CMR",
+        "name": "Cameroon"
+    },
+    {
+        "code": "COK",
+        "name": "Cook Islands"
+    },
+    {
+        "code": "CYP",
+        "name": "Cyprus"
+    },
+    {
+        "code": "DMA",
+        "name": "Dominica"
+    },
+    {
+        "code": "ENG",
+        "name": "England"
+    },
+    {
+        "code": "FIJ",
+        "name": "Fiji"
+    },
+    {
+        "code": "FLK",
+        "name": "Falkland Islands"
+    },
+    {
+        "code": "GAB",
+        "name": "Gabon"
+    },
+    {
+        "code": "GAM",
+        "name": "The Gambia"
+    },
+    {
+        "code": "GGY",
+        "name": "Guernsey"
+    },
+    {
+        "code": "GHA",
+        "name": "Ghana"
+    },
+    {
+        "code": "GIB",
+        "name": "Gibraltar"
+    },
+    {
+        "code": "GRN",
+        "name": "Grenada"
+    },
+    {
+        "code": "GUY",
+        "name": "Guyana"
+    },
+    {
+        "code": "IND",
+        "name": "India"
+    },
+    {
+        "code": "IOM",
+        "name": "Isle of Man"
+    },
+    {
+        "code": "IVB",
+        "name": "British Virgin Islands"
+    },
+    {
+        "code": "JAM",
+        "name": "Jamaica"
+    },
+    {
+        "code": "JEY",
+        "name": "Jersey"
+    },
+    {
+        "code": "KEN",
+        "name": "Kenya"
+    },
+    {
+        "code": "KIR",
+        "name": "Kiribati"
+    },
+    {
+        "code": "LCA",
+        "name": "Saint Lucia"
+    },
+    {
+        "code": "LES",
+        "name": "Lesotho"
+    },
+    {
+        "code": "MAS",
+        "name": "Malaysia"
+    },
+    {
+        "code": "MAW",
+        "name": "Malawi"
+    },
+    {
+        "code": "MDV",
+        "name": "Maldives"
+    },
+    {
+        "code": "MLT",
+        "name": "Malta"
+    },
+    {
+        "code": "MOZ",
+        "name": "Mozambique"
+    },
+    {
+        "code": "MRI",
+        "name": "Mauritius"
+    },
+    {
+        "code": "MSR",
+        "name": "Montserrat"
+    },
+    {
+        "code": "NAM",
+        "name": "Namibia"
+    },
+    {
+        "code": "NFK",
+        "name": "Norfolk Island"
+    },
+    {
+        "code": "NGR",
+        "name": "Nigeria"
+    },
+    {
+        "code": "NIR",
+        "name": "Northern Ireland"
+    },
+    {
+        "code": "NIU",
+        "name": "Niue"
+    },
+    {
+        "code": "NRU",
+        "name": "Nauru"
+    },
+    {
+        "code": "NZL",
+        "name": "New Zealand"
+    },
+    {
+        "code": "PAK",
+        "name": "Pakistan"
+    },
+    {
+        "code": "PNG",
+        "name": "Papua New Guinea"
+    },
+    {
+        "code": "RSA",
+        "name": "South Africa"
+    },
+    {
+        "code": "RWA",
+        "name": "Rwanda"
+    },
+    {
+        "code": "SAM",
+        "name": "Samoa"
+    },
+    {
+        "code": "SCO",
+        "name": "Scotland"
+    },
+    {
+        "code": "SEY",
+        "name": "Seychelles"
+    },
+    {
+        "code": "SGP",
+        "name": "Singapore"
+    },
+    {
+        "code": "SHN",
+        "name": "Saint Helena"
+    },
+    {
+        "code": "SKN",
+        "name": "Saint Kitts and Nevis"
+    },
+    {
+        "code": "SLE",
+        "name": "Sierra Leone"
+    },
+    {
+        "code": "SOL",
+        "name": "Solomon Islands"
+    },
+    {
+        "code": "SRI",
+        "name": "Sri Lanka"
+    },
+    {
+        "code": "SVG",
+        "name": "Saint Vincent and the Grenadines"
+    },
+    {
+        "code": "SWZ",
+        "name": "Swaziland"
+    },
+    {
+        "code": "TAN",
+        "name": "Tanzania"
+    },
+    {
+        "code": "TCA",
+        "name": "Turks and Caicos Islands"
+    },
+    {
+        "code": "TGA",
+        "name": "Tonga"
+    },
+    {
+        "code": "TOG",
+        "name": "Togo"
+    },
+    {
+        "code": "TTO",
+        "name": "Trinidad and Tobago"
+    },
+    {
+        "code": "TUV",
+        "name": "Tuvalu"
+    },
+    {
+        "code": "UGA",
+        "name": "Uganda"
+    },
+    {
+        "code": "VAN",
+        "name": "Vanuatu"
+    },
+    {
+        "code": "WAL",
+        "name": "Wales"
+    },
+    {
+        "code": "ZAM",
+        "name": "Zambia"
+    }
+]

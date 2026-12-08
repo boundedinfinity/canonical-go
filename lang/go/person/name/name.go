@@ -1,12 +1,14 @@
-// Package name implements the Name data type.
+// Package name implements the Name, Name Category and Categorized Name data
+// types.
 //
-// Source of truth: domain-model/person/name/name.md
+// Source of truth: canonical-entities/docs/person/name/name.md
 package name
 
 import (
 	"encoding/json"
 
 	"github.com/boundedinfinity/canonical-go/lang/go/id"
+	"github.com/boundedinfinity/canonical-go/lang/go/label"
 	"github.com/boundedinfinity/canonical-go/lang/go/person/affix"
 	"github.com/boundedinfinity/canonical-go/lang/go/validation"
 	"github.com/boundedinfinity/go-commoner/errorer"
@@ -14,50 +16,66 @@ import (
 )
 
 var (
-	prefixValidation = validation.Slice[affix.Prefix]("prefix").Min(1)
-	suffixValidation = validation.Slice[affix.Suffix]("suffix").Min(1)
-	partValidation   = validation.String[string]("").Min(1).Max(30)
-	firstValidation  = validation.Slice[string]("first").Min(1).Each(partValidation)
-	middleValidation = validation.Slice[string]("middle").Min(1).Each(partValidation)
-	lastValidation   = validation.Slice[string]("last").Min(1).Each(partValidation)
+	prefixesValidation    = validation.Slice[affix.Prefix]("prefixes").Min(1)
+	suffixesValidation    = validation.Slice[affix.Suffix]("suffixes").Min(1)
+	labelsValidation      = validation.Slice[label.Label]("labels").Min(1)
+	givenNameValidation   = validation.String[string]("given-name").Min(1).Max(100)
+	familyNameValidation  = validation.String[string]("family-name").Min(1).Max(100)
+	middleNameValidation  = validation.String[string]("").Min(1).Max(100)
+	middleNamesValidation = validation.Slice[string]("middle-names").Min(1).Each(middleNameValidation)
 
 	// ErrInvalid is wrapped by every Name validation error.
-	ErrInvalid  = errorer.New("invalid name")
-	ErrId       = id.ErrInvalid
-	ErrRequired = errorer.New("at least one of first, middle, or last is required")
-	ErrPrefix   = errorer.New("prefix")
-	ErrFirst    = errorer.New("first")
-	ErrMiddle   = errorer.New("middle")
-	ErrLast     = errorer.New("last")
-	ErrSuffix   = errorer.New("suffix")
+	ErrInvalid = errorer.New("invalid name")
+	ErrId      = id.ErrInvalid
 
-	errIdFn       = errorer.Func(ErrInvalid, id.ErrInvalid)
-	errRequiredFn = errorer.Func(ErrInvalid, ErrRequired)
-	errPrefixFn   = errorer.Func(ErrInvalid, ErrPrefix)
-	errFirstFn    = errorer.Func(ErrInvalid, ErrFirst)
-	errMiddleFn   = errorer.Func(ErrInvalid, ErrMiddle)
-	errLastFn     = errorer.Func(ErrInvalid, ErrLast)
-	errSuffixFn   = errorer.Func(ErrInvalid, ErrSuffix)
+	// ErrRequired is returned when neither Given Name nor Family Name is
+	// present.
+	ErrRequired = errorer.New("at least one of given-name or family-name is required")
+
+	// The field sentinels are shared within the package.
+	ErrName        = errorer.New("name")
+	ErrDescription = errorer.New("description")
+	ErrGivenName   = errorer.New("given-name")
+	ErrMiddleNames = errorer.New("middle-names")
+	ErrFamilyName  = errorer.New("family-name")
+	ErrPrefixes    = errorer.New("prefixes")
+	ErrSuffixes    = errorer.New("suffixes")
+	ErrLabels      = errorer.New("labels")
+	ErrCategory    = errorer.New("category")
+
+	errIdFn          = errorer.Func(ErrInvalid, id.ErrInvalid)
+	errRequiredFn    = errorer.Func(ErrInvalid, ErrRequired)
+	errGivenNameFn   = errorer.Func(ErrInvalid, ErrGivenName)
+	errMiddleNamesFn = errorer.Func(ErrInvalid, ErrMiddleNames)
+	errFamilyNameFn  = errorer.Func(ErrInvalid, ErrFamilyName)
+	errPrefixesFn    = errorer.Func(ErrInvalid, ErrPrefixes)
+	errSuffixesFn    = errorer.Func(ErrInvalid, ErrSuffixes)
+	errLabelsFn      = errorer.Func(ErrInvalid, ErrLabels)
 )
 
-// Name is the name of a person (real, fictional or otherwise).
+// Name is the name of a person: a given name, any middle names and a family
+// name, with optional Prefixes such as Doctor (Dr.) and Suffixes such as
+// Junior (Jr.).
 //
-// Each part is optional: None means not present, and is omitted from JSON
-// (omitzero; omitempty does not omit structs such as optioner.Option).
-// A present part must contain at least one element. Prefix and Suffix hold
-// the full affix.Prefix and affix.Suffix records.
+// Every part is optional, but at least one of GivenName or FamilyName must be
+// present. GivenName and FamilyName can each hold several words, e.g. the
+// Spanish family name "García Márquez"; they aren't split on spaces.
+// Prefixes, Suffixes and Labels hold the full records; the Name doesn't own
+// them.
 type Name struct {
-	Id     id.ID                           `json:"id"`
-	Prefix optioner.Option[[]affix.Prefix] `json:"prefix,omitzero"`
-	First  optioner.Option[[]string]       `json:"first,omitzero"`
-	Middle optioner.Option[[]string]       `json:"middle,omitzero"`
-	Last   optioner.Option[[]string]       `json:"last,omitzero"`
-	Suffix optioner.Option[[]affix.Suffix] `json:"suffix,omitzero"`
+	Id          id.ID                           `json:"id"`
+	Prefixes    optioner.Option[[]affix.Prefix] `json:"prefixes,omitzero"`
+	GivenName   optioner.Option[string]         `json:"given-name,omitzero"`
+	MiddleNames optioner.Option[[]string]       `json:"middle-names,omitzero"`
+	FamilyName  optioner.Option[string]         `json:"family-name,omitzero"`
+	Suffixes    optioner.Option[[]affix.Suffix] `json:"suffixes,omitzero"`
+	Labels      optioner.Option[[]label.Label]  `json:"labels,omitzero"`
 }
 
-// Validate checks every field and returns all failures joined together.
-// Each failure wraps ErrInvalid and the field's sentinel (ErrFirst, etc.).
-// Lengths are counted in characters (runes), not bytes.
+// Validate checks every field and returns all failures joined together. Each
+// failure wraps ErrInvalid and the field's sentinel. Prefixes, Suffixes and
+// Labels must not repeat an element's ID. Lengths are counted in characters
+// (runes), not bytes.
 func (this Name) Validate() error {
 	var errs []error
 
@@ -65,48 +83,84 @@ func (this Name) Validate() error {
 		errs = append(errs, errIdFn("%w", err))
 	}
 
-	if this.First.Empty() && this.Middle.Empty() && this.Last.Empty() {
+	if this.GivenName.Empty() && this.FamilyName.Empty() {
 		errs = append(errs, errRequiredFn(""))
 	}
 
-	if this.Prefix.Defined() {
-		if err := prefixValidation.Validate(this.Prefix.Get()); err != nil {
-			errs = append(errs, errPrefixFn("%w", err))
+	if this.GivenName.Defined() {
+		if err := givenNameValidation.Validate(this.GivenName.Get()); err != nil {
+			errs = append(errs, errGivenNameFn("%w", err))
+		}
+	}
+
+	if this.MiddleNames.Defined() {
+		if err := middleNamesValidation.Validate(this.MiddleNames.Get()); err != nil {
+			errs = append(errs, errMiddleNamesFn("%w", err))
+		}
+	}
+
+	if this.FamilyName.Defined() {
+		if err := familyNameValidation.Validate(this.FamilyName.Get()); err != nil {
+			errs = append(errs, errFamilyNameFn("%w", err))
+		}
+	}
+
+	if this.Prefixes.Defined() {
+		if err := prefixesValidation.Validate(this.Prefixes.Get()); err != nil {
+			errs = append(errs, errPrefixesFn("%w", err))
 		}
 
-		for i, prefix := range this.Prefix.Get() {
+		seen := map[id.ID]int{}
+
+		for i, prefix := range this.Prefixes.Get() {
 			if err := prefix.Validate(); err != nil {
-				errs = append(errs, errPrefixFn("[%d] %w", i, err))
+				errs = append(errs, errPrefixesFn("[%d] %w", i, err))
+			}
+
+			if j, ok := seen[prefix.Id]; ok {
+				errs = append(errs, errPrefixesFn("[%d] repeats [%d]", i, j))
+			} else {
+				seen[prefix.Id] = i
 			}
 		}
 	}
 
-	if this.First.Defined() {
-		if err := firstValidation.Validate(this.First.Get()); err != nil {
-			errs = append(errs, errFirstFn("%w", err))
-		}
-	}
-
-	if this.Middle.Defined() {
-		if err := middleValidation.Validate(this.Middle.Get()); err != nil {
-			errs = append(errs, errMiddleFn("%w", err))
-		}
-	}
-
-	if this.Last.Defined() {
-		if err := lastValidation.Validate(this.Last.Get()); err != nil {
-			errs = append(errs, errLastFn("%w", err))
-		}
-	}
-
-	if this.Suffix.Defined() {
-		if err := suffixValidation.Validate(this.Suffix.Get()); err != nil {
-			errs = append(errs, errSuffixFn("%w", err))
+	if this.Suffixes.Defined() {
+		if err := suffixesValidation.Validate(this.Suffixes.Get()); err != nil {
+			errs = append(errs, errSuffixesFn("%w", err))
 		}
 
-		for i, suffix := range this.Suffix.Get() {
+		seen := map[id.ID]int{}
+
+		for i, suffix := range this.Suffixes.Get() {
 			if err := suffix.Validate(); err != nil {
-				errs = append(errs, errSuffixFn("[%d] %w", i, err))
+				errs = append(errs, errSuffixesFn("[%d] %w", i, err))
+			}
+
+			if j, ok := seen[suffix.Id]; ok {
+				errs = append(errs, errSuffixesFn("[%d] repeats [%d]", i, j))
+			} else {
+				seen[suffix.Id] = i
+			}
+		}
+	}
+
+	if this.Labels.Defined() {
+		if err := labelsValidation.Validate(this.Labels.Get()); err != nil {
+			errs = append(errs, errLabelsFn("%w", err))
+		}
+
+		seen := map[id.ID]int{}
+
+		for i, l := range this.Labels.Get() {
+			if err := l.Validate(); err != nil {
+				errs = append(errs, errLabelsFn("[%d] %w", i, err))
+			}
+
+			if j, ok := seen[l.Id]; ok {
+				errs = append(errs, errLabelsFn("[%d] repeats [%d]", i, j))
+			} else {
+				seen[l.Id] = i
 			}
 		}
 	}
@@ -121,8 +175,9 @@ func (this Name) MarshalJSON() ([]byte, error) {
 }
 
 // UnmarshalJSON implements json.Unmarshaler and validates the decoded Name.
-// A JSON null leaves the Name unchanged. An empty array (e.g. "first": [])
-// counts as present and fails validation; omit the field or use null instead.
+// The receiver is unchanged on error or JSON null. An empty array (e.g.
+// "middle-names": []) counts as present and fails the "at least 1 element"
+// rule; omit the field or use null instead.
 func (this *Name) UnmarshalJSON(data []byte) error {
 	if string(data) == "null" {
 		return nil
@@ -145,22 +200,24 @@ func (this *Name) UnmarshalJSON(data []byte) error {
 	return nil
 }
 
-// New returns a validated Name with a new ID.
-// Pass nil for any part that is not present.
-func New(prefix []affix.Prefix, first, middle, last []string, suffix []affix.Suffix) (Name, error) {
-	return Create(id.New(), prefix, first, middle, last, suffix)
+// New returns a validated Name with a new ID. Pass nil for any part that is
+// not present.
+func New(prefixes []affix.Prefix, givenName string, middleNames []string, familyName string, suffixes []affix.Suffix, labels []label.Label) (Name, error) {
+	return Create(id.Random(), prefixes, givenName, middleNames, familyName, suffixes, labels)
 }
 
-// Create returns a validated Name with the given  ID.
-// Pass nil for any part that is not present.
-func Create(id id.ID, prefix []affix.Prefix, first, middle, last []string, suffix []affix.Suffix) (Name, error) {
+// Create returns a validated Name with the given ID. Pass nil for any list
+// that is not present, and an empty string for a name part that is not
+// present.
+func Create(identifier id.ID, prefixes []affix.Prefix, givenName string, middleNames []string, familyName string, suffixes []affix.Suffix, labels []label.Label) (Name, error) {
 	name := Name{
-		Id:     id,
-		Prefix: optioner.OfSlice(prefix),
-		First:  optioner.OfSlice(first),
-		Middle: optioner.OfSlice(middle),
-		Last:   optioner.OfSlice(last),
-		Suffix: optioner.OfSlice(suffix),
+		Id:          identifier,
+		Prefixes:    optioner.OfSlice(prefixes),
+		GivenName:   optioner.OfZero(givenName),
+		MiddleNames: optioner.OfSlice(middleNames),
+		FamilyName:  optioner.OfZero(familyName),
+		Suffixes:    optioner.OfSlice(suffixes),
+		Labels:      optioner.OfSlice(labels),
 	}
 
 	if err := name.Validate(); err != nil {
@@ -171,8 +228,8 @@ func Create(id id.ID, prefix []affix.Prefix, first, middle, last []string, suffi
 }
 
 // MustNew is like New but panics if the Name is invalid.
-func MustNew(prefix []affix.Prefix, first, middle, last []string, suffix []affix.Suffix) Name {
-	name, err := New(prefix, first, middle, last, suffix)
+func MustNew(prefixes []affix.Prefix, givenName string, middleNames []string, familyName string, suffixes []affix.Suffix, labels []label.Label) Name {
+	name, err := New(prefixes, givenName, middleNames, familyName, suffixes, labels)
 
 	if err != nil {
 		panic(err)
@@ -181,8 +238,9 @@ func MustNew(prefix []affix.Prefix, first, middle, last []string, suffix []affix
 	return name
 }
 
-func MustCreate(id id.ID, prefix []affix.Prefix, first, middle, last []string, suffix []affix.Suffix) Name {
-	name, err := Create(id, prefix, first, middle, last, suffix)
+// MustCreate is like Create but panics if the Name is invalid.
+func MustCreate(identifier id.ID, prefixes []affix.Prefix, givenName string, middleNames []string, familyName string, suffixes []affix.Suffix, labels []label.Label) Name {
+	name, err := Create(identifier, prefixes, givenName, middleNames, familyName, suffixes, labels)
 
 	if err != nil {
 		panic(err)

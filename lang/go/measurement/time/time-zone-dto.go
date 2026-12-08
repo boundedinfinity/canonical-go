@@ -1,58 +1,66 @@
 package time
 
-// Source of truth: domain-model/measurement/time/time-zone.md,
-// domain-model/global-notes/dto.md
+// Source of truth: canonical-entities/docs/measurement/time/time-zone.md,
+// docs/global-notes/dto.md
 
 import (
 	"encoding/json"
+
+	"github.com/boundedinfinity/go-commoner/functional/optioner"
 )
 
-// TimeZoneDto is the data transfer object for TimeZone. TimeZone holds no
-// other Entities, so TimeZoneDto has the same fields.
+// TimeZoneDto is the data transfer object for TimeZone. A TimeZone refers to
+// no other entity, so the DTO has the same fields, and its Validate reuses the
+// model's.
 type TimeZoneDto struct {
-	Identifier   string `json:"identifier"`
-	Name         string `json:"name"`
-	Abbreviation string `json:"abbreviation"`
-	UtcOffset    string `json:"utc-offset"`
+	Identifier string                  `json:"identifier"`
+	Name       optioner.Option[string] `json:"name,omitzero"`
 }
 
-// Validate applies the TimeZone rules; see TimeZone.Validate.
+// Validate applies the TimeZone rules.
 func (this TimeZoneDto) Validate() error {
 	return TimeZone(this).Validate()
 }
 
 // MarshalJSON implements json.Marshaler.
 func (this TimeZoneDto) MarshalJSON() ([]byte, error) {
-	return json.Marshal(TimeZone(this))
+	type alias TimeZoneDto
+	return json.Marshal(alias(this))
 }
 
 // UnmarshalJSON implements json.Unmarshaler and validates the decoded
-// TimeZoneDto, with the same rules as TimeZone.UnmarshalJSON.
-// A JSON null leaves the TimeZoneDto unchanged.
+// TimeZoneDto. The receiver is unchanged on error or JSON null.
 func (this *TimeZoneDto) UnmarshalJSON(data []byte) error {
 	if string(data) == "null" {
 		return nil
 	}
 
-	var timeZone TimeZone
+	type alias TimeZoneDto
+	var decoded alias
 
-	if err := json.Unmarshal(data, &timeZone); err != nil {
+	if err := json.Unmarshal(data, &decoded); err != nil {
+		return errInvalidTimeZoneFn("%w", err)
+	}
+
+	dto := TimeZoneDto(decoded)
+
+	if err := dto.Validate(); err != nil {
 		return err
 	}
 
-	*this = TimeZoneDto(timeZone)
+	*this = dto
 	return nil
 }
 
 // ToModel returns the validated TimeZone for this TimeZoneDto.
 func (this TimeZoneDto) ToModel() (TimeZone, error) {
-	timeZone := TimeZone(this)
+	zone := TimeZone(this)
 
-	if err := timeZone.Validate(); err != nil {
+	if err := zone.Validate(); err != nil {
 		return TimeZone{}, err
 	}
 
-	return timeZone, nil
+	return zone, nil
 }
 
 // ToDto returns the TimeZoneDto for this TimeZone.

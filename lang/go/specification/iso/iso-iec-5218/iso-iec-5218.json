@@ -1,0 +1,6 @@
+[
+    { "code": "0", "name": "Not Known", "description": "The sex isn't known." },
+    { "code": "1", "name": "Male", "description": "The person is male." },
+    { "code": "2", "name": "Female", "description": "The person is female." },
+    { "code": "9", "name": "Not Applicable", "description": "The sex can't be recorded or doesn't apply, e.g. for a company." }
+]

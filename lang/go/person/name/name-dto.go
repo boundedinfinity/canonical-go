@@ -1,13 +1,14 @@
 package name
 
-// Source of truth: domain-model/person/name/name.md,
-// domain-model/global-notes/dto.md
+// Source of truth: canonical-entities/docs/person/name/name.md,
+// docs/global-notes/dto.md
 
 import (
 	"encoding/json"
 	"fmt"
 
 	"github.com/boundedinfinity/canonical-go/lang/go/id"
+	"github.com/boundedinfinity/canonical-go/lang/go/label"
 	"github.com/boundedinfinity/canonical-go/lang/go/person/affix"
 	"github.com/boundedinfinity/canonical-go/lang/go/resolver"
 	"github.com/boundedinfinity/canonical-go/lang/go/validation"
@@ -16,23 +17,26 @@ import (
 )
 
 var (
-	prefixIdValidation = validation.Slice[id.ID]("prefix").Min(1)
-	suffixIdValidation = validation.Slice[id.ID]("suffix").Min(1)
+	prefixIdValidation = validation.Slice[id.ID]("prefixes").Min(1)
+	suffixIdValidation = validation.Slice[id.ID]("suffixes").Min(1)
+	labelIdValidation  = validation.Slice[id.ID]("labels").Min(1)
 )
 
-// NameDto is the data transfer object for Name. Prefix and Suffix hold the
-// IDs of the affix.Prefix and affix.Suffix records instead of the records.
+// NameDto is the data transfer object for Name. Prefixes, Suffixes and Labels
+// hold the IDs of the affix.Prefix, affix.Suffix and label.Label records
+// instead of the records.
 type NameDto struct {
-	Id     id.ID                     `json:"id"`
-	Prefix optioner.Option[[]id.ID]  `json:"prefix,omitzero"`
-	First  optioner.Option[[]string] `json:"first,omitzero"`
-	Middle optioner.Option[[]string] `json:"middle,omitzero"`
-	Last   optioner.Option[[]string] `json:"last,omitzero"`
-	Suffix optioner.Option[[]id.ID]  `json:"suffix,omitzero"`
+	Id          id.ID                     `json:"id"`
+	Prefixes    optioner.Option[[]id.ID]  `json:"prefixes,omitzero"`
+	GivenName   optioner.Option[string]   `json:"given-name,omitzero"`
+	MiddleNames optioner.Option[[]string] `json:"middle-names,omitzero"`
+	FamilyName  optioner.Option[string]   `json:"family-name,omitzero"`
+	Suffixes    optioner.Option[[]id.ID]  `json:"suffixes,omitzero"`
+	Labels      optioner.Option[[]id.ID]  `json:"labels,omitzero"`
 }
 
-// Validate applies the Name rules, with Prefix and Suffix checked as IDs.
-// Each failure wraps ErrInvalid and the field's sentinel (ErrPrefix, etc.).
+// Validate applies the Name rules, with Prefixes, Suffixes and Labels checked
+// as IDs. Each failure wraps ErrInvalid and the field's sentinel.
 func (this NameDto) Validate() error {
 	var errs []error
 
@@ -40,48 +44,84 @@ func (this NameDto) Validate() error {
 		errs = append(errs, errIdFn("%w", err))
 	}
 
-	if this.First.Empty() && this.Middle.Empty() && this.Last.Empty() {
+	if this.GivenName.Empty() && this.FamilyName.Empty() {
 		errs = append(errs, errRequiredFn(""))
 	}
 
-	if this.Prefix.Defined() {
-		if err := prefixIdValidation.Validate(this.Prefix.Get()); err != nil {
-			errs = append(errs, errPrefixFn("%w", err))
+	if this.GivenName.Defined() {
+		if err := givenNameValidation.Validate(this.GivenName.Get()); err != nil {
+			errs = append(errs, errGivenNameFn("%w", err))
+		}
+	}
+
+	if this.MiddleNames.Defined() {
+		if err := middleNamesValidation.Validate(this.MiddleNames.Get()); err != nil {
+			errs = append(errs, errMiddleNamesFn("%w", err))
+		}
+	}
+
+	if this.FamilyName.Defined() {
+		if err := familyNameValidation.Validate(this.FamilyName.Get()); err != nil {
+			errs = append(errs, errFamilyNameFn("%w", err))
+		}
+	}
+
+	if this.Prefixes.Defined() {
+		if err := prefixIdValidation.Validate(this.Prefixes.Get()); err != nil {
+			errs = append(errs, errPrefixesFn("%w", err))
 		}
 
-		for i, prefix := range this.Prefix.Get() {
-			if err := prefix.Validate(); err != nil {
-				errs = append(errs, errPrefixFn("[%d] %w", i, err))
+		seen := map[id.ID]int{}
+
+		for i, prefixId := range this.Prefixes.Get() {
+			if err := prefixId.Validate(); err != nil {
+				errs = append(errs, errPrefixesFn("[%d] %w", i, err))
+			}
+
+			if j, ok := seen[prefixId]; ok {
+				errs = append(errs, errPrefixesFn("[%d] repeats [%d]", i, j))
+			} else {
+				seen[prefixId] = i
 			}
 		}
 	}
 
-	if this.First.Defined() {
-		if err := firstValidation.Validate(this.First.Get()); err != nil {
-			errs = append(errs, errFirstFn("%w", err))
+	if this.Suffixes.Defined() {
+		if err := suffixIdValidation.Validate(this.Suffixes.Get()); err != nil {
+			errs = append(errs, errSuffixesFn("%w", err))
+		}
+
+		seen := map[id.ID]int{}
+
+		for i, suffixId := range this.Suffixes.Get() {
+			if err := suffixId.Validate(); err != nil {
+				errs = append(errs, errSuffixesFn("[%d] %w", i, err))
+			}
+
+			if j, ok := seen[suffixId]; ok {
+				errs = append(errs, errSuffixesFn("[%d] repeats [%d]", i, j))
+			} else {
+				seen[suffixId] = i
+			}
 		}
 	}
 
-	if this.Middle.Defined() {
-		if err := middleValidation.Validate(this.Middle.Get()); err != nil {
-			errs = append(errs, errMiddleFn("%w", err))
-		}
-	}
-
-	if this.Last.Defined() {
-		if err := lastValidation.Validate(this.Last.Get()); err != nil {
-			errs = append(errs, errLastFn("%w", err))
-		}
-	}
-
-	if this.Suffix.Defined() {
-		if err := suffixIdValidation.Validate(this.Suffix.Get()); err != nil {
-			errs = append(errs, errSuffixFn("%w", err))
+	if this.Labels.Defined() {
+		if err := labelIdValidation.Validate(this.Labels.Get()); err != nil {
+			errs = append(errs, errLabelsFn("%w", err))
 		}
 
-		for i, suffix := range this.Suffix.Get() {
-			if err := suffix.Validate(); err != nil {
-				errs = append(errs, errSuffixFn("[%d] %w", i, err))
+		seen := map[id.ID]int{}
+
+		for i, labelId := range this.Labels.Get() {
+			if err := labelId.Validate(); err != nil {
+				errs = append(errs, errLabelsFn("[%d] %w", i, err))
+			}
+
+			if j, ok := seen[labelId]; ok {
+				errs = append(errs, errLabelsFn("[%d] repeats [%d]", i, j))
+			} else {
+				seen[labelId] = i
 			}
 		}
 	}
@@ -96,7 +136,7 @@ func (this NameDto) MarshalJSON() ([]byte, error) {
 }
 
 // UnmarshalJSON implements json.Unmarshaler and validates the decoded NameDto.
-// A JSON null leaves the NameDto unchanged.
+// The receiver is unchanged on error or JSON null.
 func (this *NameDto) UnmarshalJSON(data []byte) error {
 	if string(data) == "null" {
 		return nil
@@ -119,13 +159,14 @@ func (this *NameDto) UnmarshalJSON(data []byte) error {
 	return nil
 }
 
-// ToModel resolves Prefix and Suffix and returns the validated Name.
-// Every resolution failure is reported and wraps resolver.ErrResolve.
+// ToModel resolves Prefixes, Suffixes and Labels and returns the validated
+// Name. Every resolution failure is reported and wraps resolver.ErrResolve.
 // A resolver is only called when its field is present, so it may be nil
 // otherwise.
 func (this NameDto) ToModel(
 	prefixes resolver.Resolver[id.ID, affix.Prefix],
 	suffixes resolver.Resolver[id.ID, affix.Suffix],
+	labels resolver.Resolver[id.ID, label.Label],
 ) (Name, error) {
 	if err := this.Validate(); err != nil {
 		return Name{}, err
@@ -133,16 +174,22 @@ func (this NameDto) ToModel(
 
 	var errs []error
 
-	prefix, err := resolver.OptionAll(prefixes, this.Prefix)
+	resolvedPrefixes, err := resolver.OptionAll(prefixes, this.Prefixes)
 
 	if err != nil {
-		errs = append(errs, fmt.Errorf("prefix %w", err))
+		errs = append(errs, fmt.Errorf("prefixes %w", err))
 	}
 
-	suffix, err := resolver.OptionAll(suffixes, this.Suffix)
+	resolvedSuffixes, err := resolver.OptionAll(suffixes, this.Suffixes)
 
 	if err != nil {
-		errs = append(errs, fmt.Errorf("suffix %w", err))
+		errs = append(errs, fmt.Errorf("suffixes %w", err))
+	}
+
+	resolvedLabels, err := resolver.OptionAll(labels, this.Labels)
+
+	if err != nil {
+		errs = append(errs, fmt.Errorf("labels %w", err))
 	}
 
 	if err := errorer.Join(errs...); err != nil {
@@ -150,12 +197,13 @@ func (this NameDto) ToModel(
 	}
 
 	name := Name{
-		Id:     this.Id,
-		Prefix: prefix,
-		First:  this.First,
-		Middle: this.Middle,
-		Last:   this.Last,
-		Suffix: suffix,
+		Id:          this.Id,
+		Prefixes:    resolvedPrefixes,
+		GivenName:   this.GivenName,
+		MiddleNames: this.MiddleNames,
+		FamilyName:  this.FamilyName,
+		Suffixes:    resolvedSuffixes,
+		Labels:      resolvedLabels,
 	}
 
 	if err := name.Validate(); err != nil {
@@ -168,12 +216,13 @@ func (this NameDto) ToModel(
 // ToDto returns the NameDto for this Name.
 func (this Name) ToDto() NameDto {
 	return NameDto{
-		Id:     this.Id,
-		Prefix: optioner.Map(this.Prefix, prefixIds),
-		First:  this.First,
-		Middle: this.Middle,
-		Last:   this.Last,
-		Suffix: optioner.Map(this.Suffix, suffixIds),
+		Id:          this.Id,
+		Prefixes:    optioner.Map(this.Prefixes, prefixIds),
+		GivenName:   this.GivenName,
+		MiddleNames: this.MiddleNames,
+		FamilyName:  this.FamilyName,
+		Suffixes:    optioner.Map(this.Suffixes, suffixIds),
+		Labels:      optioner.Map(this.Labels, labelIds),
 	}
 }
 
@@ -192,6 +241,16 @@ func suffixIds(suffixes []affix.Suffix) []id.ID {
 
 	for i, suffix := range suffixes {
 		ids[i] = suffix.Id
+	}
+
+	return ids
+}
+
+func labelIds(labels []label.Label) []id.ID {
+	ids := make([]id.ID, len(labels))
+
+	for i, l := range labels {
+		ids[i] = l.Id
 	}
 
 	return ids

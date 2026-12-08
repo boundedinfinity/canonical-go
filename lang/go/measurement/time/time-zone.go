@@ -1,142 +1,208 @@
 package time
 
-// Source of truth: domain-model/measurement/time/time-zone.md
+// Source of truth: canonical-entities/docs/measurement/time/time-zone.md
 
 import (
 	"encoding/json"
+	"fmt"
 	"regexp"
+	"strings"
 	"time"
 	_ "time/tzdata"
 
 	"github.com/boundedinfinity/canonical-go/lang/go/validation"
 	"github.com/boundedinfinity/go-commoner/errorer"
+	"github.com/boundedinfinity/go-commoner/functional/optioner"
 )
 
 var (
-	timeZoneIdentifierValidation   = validation.String[string]("identifier").Min(1).Max(100).Match(regexp.MustCompile(`^[A-Za-z0-9_+\-]+(/[A-Za-z0-9_+\-]+)*$`))
-	timeZoneNameValidation         = validation.String[string]("name").Min(1).Max(100)
-	timeZoneAbbreviationValidation = validation.String[string]("abbreviation").Match(regexp.MustCompile(`^[A-Z]{2,6}$`))
-	timeZoneUtcOffsetValidation    = validation.String[string]("utc-offset").Match(regexp.MustCompile(`^[+-](0[0-9]|1[0-4]):(00|15|30|45)$`))
+	timeZoneIdentifierValidation = validation.String[string]("identifier").Min(1).Max(255).Match(regexp.MustCompile(`^[A-Za-z][A-Za-z0-9_+-]*(/[A-Za-z0-9_+-]+)*$`))
+	timeZoneNameValidation       = validation.String[string]("name").Min(1).Max(100)
 
-	// ErrInvalidTimeZone is wrapped by every TimeZone validation error.
-	ErrInvalidTimeZone = errorer.New("invalid time zone")
-	ErrIdentifier      = errorer.New("identifier")
-	ErrName            = errorer.New("name")
-	ErrAbbreviation    = errorer.New("abbreviation")
-	ErrUtcOffset       = errorer.New("utc-offset")
+	// ErrInvalidTimeZone is wrapped by every TimeZone error.
+	ErrInvalidTimeZone    = errorer.New("invalid time zone")
+	ErrTimeZoneIdentifier = errorer.New("identifier")
+	ErrTimeZoneName       = errorer.New("name")
+	ErrTimeZoneDatabase   = errorer.New("identifier must exist in the time zone database")
 
-	errTimeZoneIdentifierFn   = errorer.Func(ErrInvalidTimeZone, ErrIdentifier)
-	errTimeZoneNameFn         = errorer.Func(ErrInvalidTimeZone, ErrName)
-	errTimeZoneAbbreviationFn = errorer.Func(ErrInvalidTimeZone, ErrAbbreviation)
-	errTimeZoneUtcOffsetFn    = errorer.Func(ErrInvalidTimeZone, ErrUtcOffset)
+	errInvalidTimeZoneFn    = errorer.Func(ErrInvalidTimeZone)
+	errTimeZoneIdentifierFn = errorer.Func(ErrInvalidTimeZone, ErrTimeZoneIdentifier)
+	errTimeZoneNameFn       = errorer.Func(ErrInvalidTimeZone, ErrTimeZoneName)
+	errTimeZoneDatabaseFn   = errorer.Func(ErrInvalidTimeZone, ErrTimeZoneDatabase)
 )
 
-// TimeZone is a time zone identified by its IANA identifier, e.g.
-// "America/New_York". Its natural key is Identifier; it has no Id.
+// TimeZone is a region of the world that keeps one clock, named by its
+// identifier in the IANA time zone database, e.g. America/Chicago.
 //
-// Name, Abbreviation, and UtcOffset describe the zone's standard time. Use
-// Location for the offset at a given moment, including daylight saving time.
+// It serializes as the identifier alone.
 type TimeZone struct {
-	Identifier   string `json:"identifier"`
-	Name         string `json:"name"`
-	Abbreviation string `json:"abbreviation"`
-	UtcOffset    string `json:"utc-offset"`
+	Identifier string                  `json:"identifier"`
+	Name       optioner.Option[string] `json:"name,omitzero"`
 }
 
-// Location returns the time.Location for Identifier, which applies daylight
-// saving time and historical changes. It returns an error wrapping
-// ErrInvalidTimeZone and ErrIdentifier if the identifier is not in the IANA
-// database.
-func (this TimeZone) Location() (*time.Location, error) {
-	location, err := time.LoadLocation(this.Identifier)
-
-	if err != nil {
-		return nil, errTimeZoneIdentifierFn("%q: %w", this.Identifier, err)
-	}
-
-	return location, nil
+// String returns the identifier.
+func (this TimeZone) String() string {
+	return this.Identifier
 }
 
 // Validate checks every field and returns all failures joined together.
-// Each failure wraps ErrInvalidTimeZone and the field's sentinel
-// (ErrIdentifier, etc.). Lengths are counted in characters (runes), not bytes.
-//
-// It checks the format of Identifier only; Location checks that it exists.
 func (this TimeZone) Validate() error {
 	var errs []error
 
 	if err := timeZoneIdentifierValidation.Validate(this.Identifier); err != nil {
 		errs = append(errs, errTimeZoneIdentifierFn("%w", err))
+	} else if _, err := time.LoadLocation(this.Identifier); err != nil {
+		errs = append(errs, errTimeZoneDatabaseFn("%q: %w", this.Identifier, err))
 	}
 
-	if err := timeZoneNameValidation.Validate(this.Name); err != nil {
-		errs = append(errs, errTimeZoneNameFn("%w", err))
-	}
-
-	if err := timeZoneAbbreviationValidation.Validate(this.Abbreviation); err != nil {
-		errs = append(errs, errTimeZoneAbbreviationFn("%w", err))
-	}
-
-	if err := timeZoneUtcOffsetValidation.Validate(this.UtcOffset); err != nil {
-		errs = append(errs, errTimeZoneUtcOffsetFn("%w", err))
+	if this.Name.Defined() {
+		if err := timeZoneNameValidation.Validate(this.Name.Get()); err != nil {
+			errs = append(errs, errTimeZoneNameFn("%w", err))
+		}
 	}
 
 	return errorer.Join(errs...)
 }
 
-// MarshalJSON implements json.Marshaler.
-func (this TimeZone) MarshalJSON() ([]byte, error) {
-	type alias TimeZone
-	return json.Marshal(alias(this))
+// OffsetAt returns the zone's offset from UTC at that moment, e.g. -06:00 or Z.
+func (this TimeZone) OffsetAt(d DateTime) (string, error) {
+	location, err := this.location()
+
+	if err != nil {
+		return "", err
+	}
+
+	_, offset := time.Time(d).In(location).Zone()
+
+	return formatTimeZoneOffset(offset), nil
 }
 
-// UnmarshalJSON implements json.Unmarshaler and validates the decoded
-// TimeZone. A JSON null leaves the TimeZone unchanged.
+// AbbreviationAt returns the zone's abbreviation at that moment, e.g. CST.
+func (this TimeZone) AbbreviationAt(d DateTime) (string, error) {
+	loc, err := this.location()
+
+	if err != nil {
+		return "", err
+	}
+
+	abbreviation, _ := time.Time(d).In(loc).Zone()
+
+	return abbreviation, nil
+}
+
+func (this TimeZone) location() (*time.Location, error) {
+	location, err := time.LoadLocation(this.Identifier)
+
+	if err != nil {
+		return nil, errTimeZoneDatabaseFn("%q: %w", this.Identifier, err)
+	}
+
+	return location, nil
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (this TimeZone) MarshalText() ([]byte, error) {
+	if err := this.Validate(); err != nil {
+		return nil, err
+	}
+
+	return []byte(this.String()), nil
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler and validates the input.
+func (this *TimeZone) UnmarshalText(b []byte) error {
+	t, err := ParseTimeZone(string(b))
+
+	if err != nil {
+		return err
+	}
+
+	*this = t
+	return nil
+}
+
+// MarshalJSON implements json.Marshaler.
+func (this TimeZone) MarshalJSON() ([]byte, error) {
+	if err := this.Validate(); err != nil {
+		return nil, err
+	}
+
+	return json.Marshal(this.String())
+}
+
+// UnmarshalJSON implements json.Unmarshaler. The receiver is unchanged on
+// error or JSON null.
 func (this *TimeZone) UnmarshalJSON(data []byte) error {
 	if string(data) == "null" {
 		return nil
 	}
 
-	type alias TimeZone
-	var decoded alias
+	var s string
 
-	if err := json.Unmarshal(data, &decoded); err != nil {
-		return err
+	if err := json.Unmarshal(data, &s); err != nil {
+		return errInvalidTimeZoneFn("%w", err)
 	}
 
-	timeZone := TimeZone(decoded)
-
-	if err := timeZone.Validate(); err != nil {
-		return err
-	}
-
-	*this = timeZone
-	return nil
+	return this.UnmarshalText([]byte(s))
 }
 
-// NewTimeZone returns a validated TimeZone.
-func NewTimeZone(identifier, name, abbreviation, utcOffset string) (TimeZone, error) {
-	timeZone := TimeZone{
-		Identifier:   identifier,
-		Name:         name,
-		Abbreviation: abbreviation,
-		UtcOffset:    utcOffset,
-	}
+// ParseTimeZone returns the TimeZone for an IANA identifier, e.g.
+// America/Chicago.
+func ParseTimeZone(s string) (TimeZone, error) {
+	tz := TimeZone{Identifier: s}
 
-	if err := timeZone.Validate(); err != nil {
+	if err := tz.Validate(); err != nil {
 		return TimeZone{}, err
 	}
 
-	return timeZone, nil
+	return tz, nil
 }
 
-// MustNewTimeZone is like NewTimeZone but panics if the TimeZone is invalid.
-func MustNewTimeZone(identifier, name, abbreviation, utcOffset string) TimeZone {
-	timeZone, err := NewTimeZone(identifier, name, abbreviation, utcOffset)
+// MustParseTimeZone is like ParseTimeZone but panics on error.
+func MustParseTimeZone(s string) TimeZone {
+	tz, err := ParseTimeZone(s)
 
 	if err != nil {
 		panic(err)
 	}
 
-	return timeZone
+	return tz
+}
+
+// NewTimeZone returns a validated TimeZone. An empty name means the identifier
+// is all that's known.
+func NewTimeZone(identifier, name string) (TimeZone, error) {
+	tz := TimeZone{Identifier: identifier, Name: optioner.OfZero(strings.TrimSpace(name))}
+
+	if err := tz.Validate(); err != nil {
+		return TimeZone{}, err
+	}
+
+	return tz, nil
+}
+
+// MustNewTimeZone is like NewTimeZone but panics if the TimeZone is invalid.
+func MustNewTimeZone(identifier, name string) TimeZone {
+	tz, err := NewTimeZone(identifier, name)
+
+	if err != nil {
+		panic(err)
+	}
+
+	return tz
+}
+
+func formatTimeZoneOffset(seconds int) string {
+	if seconds == 0 {
+		return "Z"
+	}
+
+	sign := "+"
+
+	if seconds < 0 {
+		sign = "-"
+		seconds = -seconds
+	}
+
+	return fmt.Sprintf("%s%02d:%02d", sign, seconds/3600, (seconds%3600)/60)
 }

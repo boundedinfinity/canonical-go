@@ -1,6 +1,6 @@
 package name
 
-// Source of truth: domain-model/person/name/name-formatter.md
+// Source of truth: canonical-entities/docs/person/name/name-formatter.md
 
 import (
 	"encoding/json"
@@ -11,6 +11,7 @@ import (
 	"unicode"
 
 	"github.com/boundedinfinity/canonical-go/lang/go/id"
+	"github.com/boundedinfinity/canonical-go/lang/go/util/description"
 	"github.com/boundedinfinity/canonical-go/lang/go/validation"
 	"github.com/boundedinfinity/go-commoner/errorer"
 	"github.com/boundedinfinity/go-commoner/functional/optioner"
@@ -18,9 +19,9 @@ import (
 )
 
 const (
-	partFirst  = "first"
+	partGiven  = "given"
 	partMiddle = "middle"
-	partLast   = "last"
+	partFamily = "family"
 	partAll    = "all"
 
 	controlLower     = "lower"
@@ -35,23 +36,21 @@ const (
 )
 
 var (
-	nameFormatterNameValidation        = validation.String[string]("name").Min(1).Max(30)
-	nameFormatterDescriptionValidation = validation.String[string]("description").Min(2).Max(500)
-	nameFormatterPatternValidation     = validation.String[string]("pattern").Min(1).Max(200)
+	nameFormatterNameValidation    = validation.String[string]("name").Min(1).Max(30)
+	nameFormatterPatternValidation = validation.String[string]("pattern").Min(1).Max(200)
 
 	// placeholderRegex finds placeholders in a pattern; group 1 is the body.
 	placeholderRegex = regexp.MustCompile(`\{([^{}]+)\}`)
 	// placeholderBodyRegex matches a placeholder body: the part, the optional
 	// count, and the optional control list.
-	placeholderBodyRegex = regexp.MustCompile(`^(first|middle|last|all)(?:\[(-?[0-9]+)\])?(?::(.+))?$`)
+	placeholderBodyRegex = regexp.MustCompile(`^(given|middle|family|all)(?:\[(-?[0-9]+)\])?(?::(.+))?$`)
 	// controlRegex matches one control and its optional argument.
 	controlRegex = regexp.MustCompile(`^(lower|upper|title|truncate|normalize)(?:\[([0-9]+)\])?$`)
 
 	// ErrInvalidNameFormatter is wrapped by every NameFormatter validation
-	// error. The field sentinels ErrId and ErrName are shared with Name and
-	// NameRange.
+	// error. The field sentinels ErrId, ErrName and ErrDescription are shared
+	// within the package.
 	ErrInvalidNameFormatter = errorer.New("invalid name formatter")
-	ErrDescription          = errorer.New("description")
 	ErrPattern              = errorer.New("pattern")
 
 	errNameFormatterIdFn          = errorer.Func(ErrInvalidNameFormatter, id.ErrInvalid)
@@ -60,19 +59,25 @@ var (
 	errNameFormatterPatternFn     = errorer.Func(ErrInvalidNameFormatter, ErrPattern)
 )
 
-// NameFormatter formats a Name into a single string using a Pattern, such as
-// "{first} {middle} {last}". See the spec's Pattern section for the syntax.
+// NameFormatter is a named pattern that writes a Name as one string, such as
+// "{given} {middle} {family}" for "Given1 Middle1 Family1", or
+// "{given[1]:normalize[10],lower}.{family[-1]:normalize[10],lower}@example.com"
+// for "given1.family1@example.com".
+//
+// Given and Family are each a single string; a count selects words of that
+// string, counting from 1, with a negative count counting from the end.
+// Middle selects from the MiddleNames list. A part the name doesn't have, or
+// a count that selects no words, becomes an empty string.
 type NameFormatter struct {
-	Id          id.ID                   `json:"id"`
-	Name        string                  `json:"name"`
-	Description optioner.Option[string] `json:"description,omitzero"`
-	Pattern     string                  `json:"pattern"`
+	Id          id.ID                                    `json:"id"`
+	Name        string                                   `json:"name"`
+	Description optioner.Option[description.Description] `json:"description,omitzero"`
+	Pattern     string                                   `json:"pattern"`
 }
 
-// Validate checks every field and returns all failures joined together.
-// Each failure wraps ErrInvalidNameFormatter and the field's sentinel (ErrId,
-// ErrName, ErrDescription, or ErrPattern). Lengths are counted in characters
-// (runes), not bytes.
+// Validate checks every field and returns all failures joined together. Each
+// failure wraps ErrInvalidNameFormatter and the field's sentinel. Lengths are
+// counted in characters (runes), not bytes.
 func (this NameFormatter) Validate() error {
 	var errs []error
 
@@ -85,7 +90,7 @@ func (this NameFormatter) Validate() error {
 	}
 
 	if this.Description.Defined() {
-		if err := nameFormatterDescriptionValidation.Validate(this.Description.Get()); err != nil {
+		if err := this.Description.Get().Validate(); err != nil {
 			errs = append(errs, errNameFormatterDescriptionFn("%w", err))
 		}
 	}
@@ -130,12 +135,12 @@ func (this NameFormatter) Format(name Name) (string, error) {
 		var elements []string
 
 		switch p.part {
-		case partFirst:
-			elements = name.First.OrElse(nil)
+		case partGiven:
+			elements = wordsOf(name.GivenName)
 		case partMiddle:
-			elements = name.Middle.OrElse(nil)
-		case partLast:
-			elements = name.Last.OrElse(nil)
+			elements = name.MiddleNames.OrElse(nil)
+		case partFamily:
+			elements = wordsOf(name.FamilyName)
 		}
 
 		elements = selectCount(elements, p.count)
@@ -211,9 +216,9 @@ type nameControl struct {
 	arg  int
 }
 
-// parseNamePattern parses pattern and checks the spec's Pattern validation
-// rules, reporting every failure. Validate and Format share it, so the rules
-// are only written once.
+// parseNamePattern parses pattern and checks the pattern's validation rules,
+// reporting every failure. Validate and Format share it, so the rules are only
+// written once.
 func parseNamePattern(pattern string) (namePattern, error) {
 	var parsed namePattern
 	var errs []error
@@ -305,6 +310,15 @@ func parseNamePattern(pattern string) (namePattern, error) {
 	return parsed, nil
 }
 
+// wordsOf splits a name part into its words. An absent part has no words.
+func wordsOf(part optioner.Option[string]) []string {
+	if part.Empty() {
+		return nil
+	}
+
+	return strings.Fields(part.Get())
+}
+
 // selectCount returns the elements a count selects: all of them for 0, the
 // first n for n > 0, and the last -n for n < 0.
 func selectCount(elements []string, count int) []string {
@@ -375,13 +389,13 @@ func truncateRunes(s string, n int) string {
 	return string(runes[:n])
 }
 
-// NewNameFormatter returns a validated NameFormatter with a new ID.
-// An empty description is treated as not present.
-func NewNameFormatter(name, description, pattern string) (NameFormatter, error) {
+// NewNameFormatter returns a validated NameFormatter with a new ID. An empty
+// description is treated as not present.
+func NewNameFormatter(name, desc, pattern string) (NameFormatter, error) {
 	formatter := NameFormatter{
-		Id:          id.New(),
+		Id:          id.Random(),
 		Name:        name,
-		Description: optioner.OfZero(description),
+		Description: optioner.OfZero(description.Description(strings.TrimSpace(desc))),
 		Pattern:     pattern,
 	}
 
@@ -394,8 +408,8 @@ func NewNameFormatter(name, description, pattern string) (NameFormatter, error) 
 
 // MustNewNameFormatter is like NewNameFormatter but panics if the
 // NameFormatter is invalid.
-func MustNewNameFormatter(name, description, pattern string) NameFormatter {
-	formatter, err := NewNameFormatter(name, description, pattern)
+func MustNewNameFormatter(name, desc, pattern string) NameFormatter {
+	formatter, err := NewNameFormatter(name, desc, pattern)
 
 	if err != nil {
 		panic(err)
@@ -405,27 +419,15 @@ func MustNewNameFormatter(name, description, pattern string) NameFormatter {
 }
 
 // NewEmailFormatter returns a new formatter named "Email" that writes the
-// first first name and the last last name, each truncated to truncate
+// first given name and the last family name, each truncated to truncate
 // characters (0 means no truncation), with diacritics removed and
 // lower-cased, joined by "." and followed by "@" and domain. A negative
 // truncate, or a domain that breaks the pattern, fails validation.
 func NewEmailFormatter(domain string, truncate int) (NameFormatter, error) {
 	pattern := fmt.Sprintf(
-		"{first[1]:normalize[%d],lower}.{last[-1]:normalize[%d],lower}@%s",
+		"{given[1]:normalize[%d],lower}.{family[-1]:normalize[%d],lower}@%s",
 		truncate, truncate, domain,
 	)
 
 	return NewNameFormatter(EmailFormatterName, "", pattern)
-}
-
-// MustNewEmailFormatter is like NewEmailFormatter but panics if the
-// NameFormatter is invalid.
-func MustNewEmailFormatter(domain string, truncate int) NameFormatter {
-	formatter, err := NewEmailFormatter(domain, truncate)
-
-	if err != nil {
-		panic(err)
-	}
-
-	return formatter
 }

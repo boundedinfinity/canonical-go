@@ -1,78 +1,81 @@
 package time
 
-// Source of truth: domain-model/measurement/time/quarter.md
+// Source of truth: canonical-entities/docs/measurement/time/quarter.md
 
 import (
 	"encoding/json"
 	"strconv"
-	"strings"
-	"time"
 
+	"github.com/boundedinfinity/canonical-go/lang/go/validation"
 	"github.com/boundedinfinity/go-commoner/errorer"
 )
 
-// ErrInvalidQuarter is returned when a value is not a valid quarter.
-var ErrInvalidQuarter = errorer.New("invalid quarter")
-var errInvalidQuarterFn = errorer.Func(ErrInvalidQuarter)
+var (
+	quarterNumberValidation = validation.Integer[int]("number").Min(1).Max(4)
 
-// Quarter is a calendar quarter of the year with no year, numbered from
-// Q1 (1, January–March) to Q4 (4, October–December).
-//
-// It serializes as its name, e.g. "Q1".
-type Quarter int
+	// ErrInvalidQuarter is wrapped by every Quarter error.
+	ErrInvalidQuarter = errorer.New("invalid quarter")
+	ErrQuarterNumber  = errorer.New("number")
 
-const (
-	Q1 Quarter = iota + 1
-	Q2
-	Q3
-	Q4
+	errInvalidQuarterFn = errorer.Func(ErrInvalidQuarter)
+	errQuarterNumberFn  = errorer.Func(ErrInvalidQuarter, ErrQuarterNumber)
 )
 
-// ZeroQuarter is the zero value. It is not a valid Quarter.
-var ZeroQuarter = Quarter(0)
+var (
+	Q1 = Quarter{Number: 1}
+	Q2 = Quarter{Number: 2}
+	Q3 = Quarter{Number: 3}
+	Q4 = Quarter{Number: 4}
 
-// QuartersOfYear lists every Quarter in order, Q1 first.
-var QuartersOfYear = []Quarter{Q1, Q2, Q3, Q4}
+	// QuartersOfYear lists every Quarter in ascending order.
+	QuartersOfYear = []Quarter{Q1, Q2, Q3, Q4}
+)
 
-// Number returns the quarter number, 1 (Q1) through 4 (Q4).
-func (this Quarter) Number() int {
-	return int(this)
+// Quarter is a quarter of a year, numbered 1 through 4 from January, with no
+// year of its own. It is written Q1 to Q4.
+type Quarter struct {
+	Number int `json:"number"`
 }
 
-// Months returns the quarter's three months, in order.
-// The result for an invalid Quarter is undefined.
-func (this Quarter) Months() []Month {
-	first := Month(this-1)*3 + 1
-	return []Month{first, first + 1, first + 2}
-}
-
-// String returns the quarter's name, e.g. "Q1", or a placeholder such as
-// "Quarter(0)" for an invalid value.
+// String returns the written form, e.g. Q2.
 func (this Quarter) String() string {
-	if this.Validate() != nil {
-		return "Quarter(" + strconv.Itoa(int(this)) + ")"
-	}
-
-	return "Q" + strconv.Itoa(int(this))
+	return "Q" + strconv.Itoa(this.Number)
 }
 
-// IsZero reports whether the Quarter is the zero value.
-func (this Quarter) IsZero() bool {
-	return this == ZeroQuarter
-}
-
-// Validate returns an error wrapping ErrInvalidQuarter if the Quarter is not
-// between Q1 (1) and Q4 (4).
+// Validate checks every field and returns all failures joined together.
 func (this Quarter) Validate() error {
-	if this < Q1 || this > Q4 {
-		return errInvalidQuarterFn("%d must be between 1 and 4", int(this))
+	var errs []error
+
+	if err := quarterNumberValidation.Validate(this.Number); err != nil {
+		errs = append(errs, errQuarterNumberFn("%w", err))
 	}
 
-	return nil
+	return errorer.Join(errs...)
 }
 
-// MarshalText implements encoding.TextMarshaler, so the Quarter serializes
-// as its name. It returns the validation error for an invalid Quarter.
+// StartMonth returns the quarter's first month.
+func (this Quarter) StartMonth() Month {
+	number := (this.Number-1)*3 + 1
+
+	if number < 1 || number > 12 {
+		return Month{}
+	}
+
+	return MonthsOfYear[number-1]
+}
+
+// Months returns the quarter's three months in order.
+func (this Quarter) Months() []Month {
+	if this.Validate() != nil {
+		return nil
+	}
+
+	start := (this.Number - 1) * 3
+
+	return []Month{MonthsOfYear[start], MonthsOfYear[start+1], MonthsOfYear[start+2]}
+}
+
+// MarshalText implements encoding.TextMarshaler.
 func (this Quarter) MarshalText() ([]byte, error) {
 	if err := this.Validate(); err != nil {
 		return nil, err
@@ -93,20 +96,17 @@ func (this *Quarter) UnmarshalText(b []byte) error {
 	return nil
 }
 
-// MarshalJSON implements json.Marshaler, encoding the Quarter as a JSON
-// string. It returns the validation error for an invalid Quarter.
+// MarshalJSON implements json.Marshaler.
 func (this Quarter) MarshalJSON() ([]byte, error) {
-	text, err := this.MarshalText()
-
-	if err != nil {
+	if err := this.Validate(); err != nil {
 		return nil, err
 	}
 
-	return json.Marshal(string(text))
+	return json.Marshal(this.String())
 }
 
-// UnmarshalJSON implements json.Unmarshaler. It requires a JSON string
-// containing a quarter name. A JSON null leaves the Quarter unchanged.
+// UnmarshalJSON implements json.Unmarshaler. The receiver is unchanged on
+// error or JSON null.
 func (this *Quarter) UnmarshalJSON(data []byte) error {
 	if string(data) == "null" {
 		return nil
@@ -121,34 +121,16 @@ func (this *Quarter) UnmarshalJSON(data []byte) error {
 	return this.UnmarshalText([]byte(s))
 }
 
-// NewQuarter returns the quarter of t, in t's own location.
-func NewQuarter(t time.Time) Quarter {
-	return Quarter((int(t.Month())-1)/3 + 1)
-}
-
-// QuarterOfMonth returns the quarter that m falls in. It returns an error
-// wrapping ErrInvalidMonth if m is invalid.
-func QuarterOfMonth(m Month) (Quarter, error) {
-	if err := m.Validate(); err != nil {
-		return ZeroQuarter, err
-	}
-
-	return Quarter((int(m)-1)/3 + 1), nil
-}
-
-// ParseQuarter returns the Quarter named by s, ignoring case ("Q1", "q1").
-// It returns an error wrapping ErrInvalidQuarter for anything else.
+// ParseQuarter reads Q1 to Q4 in any case, e.g. q3.
 func ParseQuarter(s string) (Quarter, error) {
-	for _, q := range QuartersOfYear {
-		if strings.EqualFold(s, q.String()) {
-			return q, nil
-		}
+	if len(s) != 2 || (s[0] != 'Q' && s[0] != 'q') || s[1] < '1' || s[1] > '4' {
+		return Quarter{}, errInvalidQuarterFn("%q is not a quarter", s)
 	}
 
-	return ZeroQuarter, errInvalidQuarterFn("%q", s)
+	return Quarter{Number: int(s[1] - '0')}, nil
 }
 
-// MustParseQuarter is like ParseQuarter but panics if s is not a quarter.
+// MustParseQuarter is like ParseQuarter but panics on error.
 func MustParseQuarter(s string) Quarter {
 	q, err := ParseQuarter(s)
 
@@ -157,4 +139,37 @@ func MustParseQuarter(s string) Quarter {
 	}
 
 	return q
+}
+
+// NewQuarter returns a validated Quarter for the given number.
+func NewQuarter(number int) (Quarter, error) {
+	quarter := Quarter{Number: number}
+
+	if err := quarter.Validate(); err != nil {
+		return Quarter{}, err
+	}
+
+	return quarter, nil
+}
+
+// MustNewQuarter is like NewQuarter but panics if the Quarter is invalid.
+func MustNewQuarter(number int) Quarter {
+	quarter, err := NewQuarter(number)
+
+	if err != nil {
+		panic(err)
+	}
+
+	return quarter
+}
+
+// quarterFromMonth returns the quarter a month falls in.
+func quarterFromMonth(m Month) Quarter {
+	number := m.Number()
+
+	if number == 0 {
+		return Quarter{}
+	}
+
+	return Quarter{Number: (number-1)/3 + 1}
 }

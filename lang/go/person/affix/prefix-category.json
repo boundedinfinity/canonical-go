@@ -1,0 +1,22 @@
+[
+    {
+        "id": "0c8f550e-3a73-4191-b1b7-77caff469e97",
+        "name": "Common",
+        "description": "Everyday titles used for anyone without a higher, honorific or professional title."
+    },
+    {
+        "id": "55a44f1c-421d-4b15-984b-b1fca7610858",
+        "name": "Honorific",
+        "description": "Titles that show a rank, such as a knighthood or hereditary rank."
+    },
+    {
+        "id": "ef782a51-92d2-4348-ba2c-dcccb7778c56",
+        "name": "Professional",
+        "description": "Titles that show a profession or a doctoral degree, such as a physician or professor."
+    },
+    {
+        "id": "e1257a48-02d8-43cf-a4ac-5c7dd8140f3d",
+        "name": "Religious",
+        "description": "Titles held by members of the clergy."
+    }
+]

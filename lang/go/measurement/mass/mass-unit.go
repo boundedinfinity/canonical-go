@@ -1,210 +1,320 @@
-// Package mass implements the Mass and Mass Unit data types.
+// Package mass implements the Mass and MassUnit entities.
 //
-// Source of truth: domain-model/measurement/mass/mass.md,
-// domain-model/measurement/mass/mass-unit.md
+// Source of truth: canonical-entities/docs/measurement/mass/mass.md
 package mass
 
 import (
 	"encoding/json"
+	"math/big"
 	"strconv"
-	"strings"
 
+	"github.com/boundedinfinity/canonical-go/lang/go/id"
+	"github.com/boundedinfinity/canonical-go/lang/go/specification/ieee/ieee-260-1"
+	"github.com/boundedinfinity/canonical-go/lang/go/specification/nist/nist-handbook-44"
+	"github.com/boundedinfinity/canonical-go/lang/go/specification/ucum"
+	uk "github.com/boundedinfinity/canonical-go/lang/go/specification/uk/uk-weights-and-measures-act-1985"
+	"github.com/boundedinfinity/canonical-go/lang/go/util/description"
+	"github.com/boundedinfinity/canonical-go/lang/go/validation"
 	"github.com/boundedinfinity/go-commoner/errorer"
+	"github.com/boundedinfinity/go-commoner/functional/optioner"
 )
 
-// ErrInvalidMassUnit is returned when a value is not a valid unit of mass.
-var ErrInvalidMassUnit = errorer.New("invalid mass unit")
-var errInvalidMassUnitFn = errorer.Func(ErrInvalidMassUnit)
+var (
+	massUnitNameValidation = validation.String[string]("name").Min(1).Max(50)
 
-// MassUnit is a unit of mass, such as the kilogram or the pound.
-//
-// It serializes as its symbol, e.g. "kg".
-type MassUnit int
+	// ErrInvalidMassUnit is wrapped by every MassUnit validation error.
+	ErrInvalidMassUnit = errorer.New("invalid mass unit")
+	ErrUnitSize        = errorer.New("si-value and si-ratio disagree")
 
-const (
-	Microgram MassUnit = iota + 1
-	Milligram
-	Gram
-	Kilogram
-	Quintal
-	Tonne
-	Grain
-	Dram
-	Ounce
-	Pound
-	Stone
-	Quarter
-	Cental
-	Hundredweight
-	Ton
-	Pennyweight
-	Scruple
-	ApothecariesDrachm
-	ApothecariesOunce
-	Slug
+	errMassUnitIdFn          = errorer.Func(ErrInvalidMassUnit, id.ErrInvalid)
+	errMassUnitNameFn        = errorer.Func(ErrInvalidMassUnit, ErrName)
+	errMassUnitDescriptionFn = errorer.Func(ErrInvalidMassUnit, ErrDescription)
+	errMassUnitIEEE2601Fn    = errorer.Func(ErrInvalidMassUnit, ErrIEEE2601)
+	errMassUnitNISTFn        = errorer.Func(ErrInvalidMassUnit, ErrNISTHandbook44)
+	errMassUnitUKFn          = errorer.Func(ErrInvalidMassUnit, ErrUKWeightsAndMeasuresAct1985)
+	errMassUnitUCUMFn        = errorer.Func(ErrInvalidMassUnit, ErrUCUM)
+	errMassUnitRequiredFn    = errorer.Func(ErrInvalidMassUnit, ErrRequired)
+	errMassUnitSizeFn        = errorer.Func(ErrInvalidMassUnit, ErrUnitSize)
 )
 
-// ZeroMassUnit is the zero value. It is not a valid MassUnit.
-var ZeroMassUnit = MassUnit(0)
-
-// MassUnits lists every MassUnit, in the order of the spec's Values table.
-var MassUnits = []MassUnit{
-	Microgram, Milligram, Gram, Kilogram, Quintal, Tonne,
-	Grain, Dram, Ounce, Pound, Stone, Quarter, Cental, Hundredweight, Ton,
-	Pennyweight, Scruple, ApothecariesDrachm, ApothecariesOunce, Slug,
+// MassUnit is a unit that mass is measured in, such as the kilogram or the
+// pound, independent of any one standard. It links to the entry for it in each
+// standard that defines it. The linked records are not owned.
+type MassUnit struct {
+	Id                      id.ID                                           `json:"id"`
+	Name                    optioner.Option[string]                         `json:"name,omitzero"`
+	Description             optioner.Option[description.Description]        `json:"description,omitzero"`
+	IEEE                    optioner.Option[ieee2601.IEEE2601]              `json:"ieee-260-1,omitzero"`
+	NIST                    optioner.Option[nisthandbook44.NISTHandbook44]  `json:"nist-handbook-44,omitzero"`
+	UKWeightsAndMeasuresAct optioner.Option[uk.UKWeightsAndMeasuresAct1985] `json:"uk-weights-and-measures-act-1985,omitzero"`
+	UCUM                    optioner.Option[ucum.UCUM]                      `json:"ucum,omitzero"`
 }
 
-var massUnitInfo = [...]struct {
-	name      string
-	symbol    string
-	kilograms float64
-}{
-	{},
-	{"Microgram", "µg", 0.000000001},
-	{"Milligram", "mg", 0.000001},
-	{"Gram", "g", 0.001},
-	{"Kilogram", "kg", 1},
-	{"Quintal", "q", 100},
-	{"Tonne", "t", 1000},
-	{"Grain", "gr", 0.00006479891},
-	{"Dram", "dr", 0.0017718451953125},
-	{"Ounce", "oz", 0.028349523125},
-	{"Pound", "lb", 0.45359237},
-	{"Stone", "st", 6.35029318},
-	{"Quarter", "qr", 12.70058636},
-	{"Cental", "ctl", 45.359237},
-	{"Hundredweight", "cwt", 50.80234544},
-	{"Ton", "ton", 1016.0469088},
-	{"Pennyweight", "dwt", 0.00155517384},
-	{"Scruple", "s.ap", 0.0012959782},
-	{"Apothecaries Drachm", "dr.ap", 0.0038879346},
-	{"Apothecaries Ounce", "oz.ap", 0.0311034768},
-	{"Slug", "slug", 14.59390293720636482939632545931758530184},
-}
-
-// Name returns the unit's name, e.g. "Kilogram".
-// The result for an invalid MassUnit is undefined.
-func (this MassUnit) Name() string {
-	if this.Validate() != nil {
-		return ""
-	}
-
-	return massUnitInfo[this].name
-}
-
-// Kilograms returns how many kilograms one of this unit is.
-// The result for an invalid MassUnit is undefined.
-func (this MassUnit) Kilograms() float64 {
-	if this.Validate() != nil {
-		return 0
-	}
-
-	return massUnitInfo[this].kilograms
-}
-
-// String returns the unit's symbol, e.g. "kg", or a placeholder such as
-// "MassUnit(0)" for an invalid value.
-func (this MassUnit) String() string {
-	if this.Validate() != nil {
-		return "MassUnit(" + strconv.Itoa(int(this)) + ")"
-	}
-
-	return massUnitInfo[this].symbol
-}
-
-// IsZero reports whether the MassUnit is the zero value.
-func (this MassUnit) IsZero() bool {
-	return this == ZeroMassUnit
-}
-
-// Validate returns an error wrapping ErrInvalidMassUnit if the MassUnit is
-// not one of MassUnits.
+// Validate checks every field and returns all failures joined together. Each
+// failure wraps ErrInvalidMassUnit and the field's sentinel. At least one field
+// must be present. When two or more of NIST Handbook 44, UK Weights and
+// Measures Act 1985 and UCUM are present, they must give the same size in
+// kilograms. Lengths are counted in characters (runes), not bytes.
 func (this MassUnit) Validate() error {
-	if this < Microgram || this > Slug {
-		return errInvalidMassUnitFn("%d is not a mass unit", int(this))
+	var errs []error
+
+	if err := this.Id.Validate(); err != nil {
+		errs = append(errs, errMassUnitIdFn("%w", err))
 	}
 
-	return nil
-}
-
-// MarshalText implements encoding.TextMarshaler, so the MassUnit serializes
-// as its symbol. It returns the validation error for an invalid MassUnit.
-func (this MassUnit) MarshalText() ([]byte, error) {
-	if err := this.Validate(); err != nil {
-		return nil, err
+	if this.Name.Empty() && this.Description.Empty() && this.IEEE.Empty() && this.NIST.Empty() && this.UKWeightsAndMeasuresAct.Empty() && this.UCUM.Empty() {
+		errs = append(errs, errMassUnitRequiredFn(""))
 	}
 
-	return []byte(this.String()), nil
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler and validates the input.
-func (this *MassUnit) UnmarshalText(b []byte) error {
-	u, err := ParseMassUnit(string(b))
-
-	if err != nil {
-		return err
+	if this.Name.Defined() {
+		if err := massUnitNameValidation.Validate(this.Name.Get()); err != nil {
+			errs = append(errs, errMassUnitNameFn("%w", err))
+		}
 	}
 
-	*this = u
-	return nil
+	if this.Description.Defined() {
+		if err := this.Description.Get().Validate(); err != nil {
+			errs = append(errs, errMassUnitDescriptionFn("%w", err))
+		}
+	}
+
+	if this.IEEE.Defined() {
+		if err := this.IEEE.Get().Validate(); err != nil {
+			errs = append(errs, errMassUnitIEEE2601Fn("%w", err))
+		}
+	}
+
+	if this.NIST.Defined() {
+		if err := this.NIST.Get().Validate(); err != nil {
+			errs = append(errs, errMassUnitNISTFn("%w", err))
+		}
+	}
+
+	if this.UKWeightsAndMeasuresAct.Defined() {
+		if err := this.UKWeightsAndMeasuresAct.Get().Validate(); err != nil {
+			errs = append(errs, errMassUnitUKFn("%w", err))
+		}
+	}
+
+	if this.UCUM.Defined() {
+		if err := this.UCUM.Get().Validate(); err != nil {
+			errs = append(errs, errMassUnitUCUMFn("%w", err))
+		}
+	}
+
+	if this.NIST.Defined() && this.UKWeightsAndMeasuresAct.Defined() &&
+		!sameSize(
+			this.NIST.Get().SIValue, this.NIST.Get().SIRatio,
+			this.UKWeightsAndMeasuresAct.Get().SIValue, this.UKWeightsAndMeasuresAct.Get().SIRatio,
+		) {
+		errs = append(errs, errMassUnitSizeFn("nist-handbook-44 and uk-weights-and-measures-act-1985 give different sizes"))
+	}
+
+	if this.NIST.Defined() && this.UCUM.Defined() &&
+		!sameSize(this.NIST.Get().SIValue, this.NIST.Get().SIRatio, this.UCUM.Get().SIValue, this.UCUM.Get().SIRatio) {
+		errs = append(errs, errMassUnitSizeFn("nist-handbook-44 and ucum give different sizes"))
+	}
+
+	if this.UKWeightsAndMeasuresAct.Defined() && this.UCUM.Defined() &&
+		!sameSize(
+			this.UKWeightsAndMeasuresAct.Get().SIValue, this.UKWeightsAndMeasuresAct.Get().SIRatio,
+			this.UCUM.Get().SIValue, this.UCUM.Get().SIRatio,
+		) {
+		errs = append(errs, errMassUnitSizeFn("uk-weights-and-measures-act-1985 and ucum give different sizes"))
+	}
+
+	return errorer.Join(errs...)
 }
 
-// MarshalJSON implements json.Marshaler, encoding the MassUnit as a JSON
-// string. It returns the validation error for an invalid MassUnit.
+// Symbol returns the unit's standard symbol: the IEEE 260.1 symbol, then the
+// first NIST Handbook 44 abbreviation, then the UCUM print symbol. It reports
+// false when the unit has none, and so can't be written in the Mass form.
+func (this MassUnit) Symbol() (string, bool) {
+	if this.IEEE.Defined() && this.IEEE.Get().Symbol != "" {
+		return this.IEEE.Get().Symbol, true
+	}
+
+	if this.NIST.Defined() && this.NIST.Get().Abbreviations.Defined() && len(this.NIST.Get().Abbreviations.Get()) > 0 {
+		return this.NIST.Get().Abbreviations.Get()[0], true
+	}
+
+	if this.UCUM.Defined() && this.UCUM.Get().PrintSymbol.Defined() {
+		return this.UCUM.Get().PrintSymbol.Get(), true
+	}
+
+	return "", false
+}
+
+// Kilograms returns how many kilograms one unit equals, as an exact fraction:
+// the NIST Handbook 44 size, then the UK Weights and Measures Act 1985 size,
+// then the UCUM size. It reports false when none is present.
+func (this MassUnit) Kilograms() (*big.Rat, bool) {
+	switch {
+	case this.NIST.Defined():
+		return ratOf(this.NIST.Get().SIValue, this.NIST.Get().SIRatio)
+	case this.UKWeightsAndMeasuresAct.Defined():
+		return ratOf(this.UKWeightsAndMeasuresAct.Get().SIValue, this.UKWeightsAndMeasuresAct.Get().SIRatio)
+	case this.UCUM.Defined():
+		return ratOf(this.UCUM.Get().SIValue, this.UCUM.Get().SIRatio)
+	}
+
+	return nil, false
+}
+
+// MarshalJSON implements json.Marshaler.
 func (this MassUnit) MarshalJSON() ([]byte, error) {
-	text, err := this.MarshalText()
-
-	if err != nil {
-		return nil, err
-	}
-
-	return json.Marshal(string(text))
+	type alias MassUnit
+	return json.Marshal(alias(this))
 }
 
-// UnmarshalJSON implements json.Unmarshaler. It requires a JSON string
-// containing a unit symbol or name. A JSON null leaves the MassUnit
-// unchanged.
+// UnmarshalJSON implements json.Unmarshaler and validates the decoded
+// MassUnit. The receiver is unchanged on error or JSON null.
 func (this *MassUnit) UnmarshalJSON(data []byte) error {
 	if string(data) == "null" {
 		return nil
 	}
 
-	var s string
+	type alias MassUnit
+	var decoded alias
 
-	if err := json.Unmarshal(data, &s); err != nil {
-		return errInvalidMassUnitFn("%w", err)
+	if err := json.Unmarshal(data, &decoded); err != nil {
+		return err
 	}
 
-	return this.UnmarshalText([]byte(s))
+	unit := MassUnit(decoded)
+
+	if err := unit.Validate(); err != nil {
+		return err
+	}
+
+	*this = unit
+	return nil
 }
 
-// ParseMassUnit returns the MassUnit with symbol or name s. Symbols match
-// exactly ("mg" is a milligram); names ignore case ("kilogram").
-// It returns an error wrapping ErrInvalidMassUnit for anything else.
-func ParseMassUnit(s string) (MassUnit, error) {
-	for _, u := range MassUnits {
-		if s == massUnitInfo[u].symbol {
-			return u, nil
-		}
+// NewMassUnit returns a validated MassUnit with a new ID. Pass optioner.None
+// for any part that is not present.
+func NewMassUnit(
+	name optioner.Option[string],
+	desc optioner.Option[description.Description],
+	ieee optioner.Option[ieee2601.IEEE2601],
+	nist optioner.Option[nisthandbook44.NISTHandbook44],
+	ukUnit optioner.Option[uk.UKWeightsAndMeasuresAct1985],
+	ucumUnit optioner.Option[ucum.UCUM],
+) (MassUnit, error) {
+	unit := MassUnit{
+		Id:                      id.Random(),
+		Name:                    name,
+		Description:             desc,
+		IEEE:                    ieee,
+		NIST:                    nist,
+		UKWeightsAndMeasuresAct: ukUnit,
+		UCUM:                    ucumUnit,
 	}
 
-	for _, u := range MassUnits {
-		if strings.EqualFold(s, massUnitInfo[u].name) {
-			return u, nil
-		}
+	if err := unit.Validate(); err != nil {
+		return MassUnit{}, err
 	}
 
-	return ZeroMassUnit, errInvalidMassUnitFn("%q", s)
+	return unit, nil
 }
 
-// MustParseMassUnit is like ParseMassUnit but panics if s is not a unit of
-// mass.
-func MustParseMassUnit(s string) MassUnit {
-	u, err := ParseMassUnit(s)
+// MustNewMassUnit is like NewMassUnit but panics if the MassUnit is invalid.
+func MustNewMassUnit(
+	name optioner.Option[string],
+	desc optioner.Option[description.Description],
+	ieee optioner.Option[ieee2601.IEEE2601],
+	nist optioner.Option[nisthandbook44.NISTHandbook44],
+	ukUnit optioner.Option[uk.UKWeightsAndMeasuresAct1985],
+	ucumUnit optioner.Option[ucum.UCUM],
+) MassUnit {
+	unit, err := NewMassUnit(name, desc, ieee, nist, ukUnit, ucumUnit)
 
 	if err != nil {
 		panic(err)
 	}
 
-	return u
+	return unit
+}
+
+// ratOf returns the size as an exact fraction.
+func ratOf(value optioner.Option[float64], ratio optioner.Option[string]) (*big.Rat, bool) {
+	if ratio.Defined() {
+		rat, ok := new(big.Rat).SetString(ratio.Get())
+		return rat, ok
+	}
+
+	if value.Defined() {
+		rat, ok := new(big.Rat).SetString(strconv.FormatFloat(value.Get(), 'f', -1, 64))
+		return rat, ok
+	}
+
+	return nil, false
+}
+
+// sameSize reports whether two units' SI values or ratios describe the same
+// size. A unit without a size is never equal.
+func sameSize(aValue optioner.Option[float64], aRatio optioner.Option[string], bValue optioner.Option[float64], bRatio optioner.Option[string]) bool {
+	a, aok := ratOf(aValue, aRatio)
+	b, bok := ratOf(bValue, bRatio)
+
+	return aok && bok && a.Cmp(b) == 0
+}
+
+// MassUnits holds one entry for every mass unit in NIST Handbook 44 and UCUM,
+// so lengths can be parsed and converted by symbol.
+var MassUnits = buildMassUnits()
+
+func buildMassUnits() []MassUnit {
+	var units []MassUnit
+
+	for _, nist := range nisthandbook44.NISTHandbook44s {
+		if nist.Quantity != "mass" {
+			continue
+		}
+
+		units = append(units, MassUnit{Id: id.Random(), NIST: optioner.Some(nist)})
+	}
+
+	for _, ucumUnit := range ucum.UCUMs {
+		if ucumUnit.Quantity != "mass" {
+			continue
+		}
+
+		symbol := ""
+
+		if ucumUnit.PrintSymbol.Defined() {
+			symbol = ucumUnit.PrintSymbol.Get()
+		}
+
+		if _, ok := findMassUnitBySymbol(units, symbol); ok {
+			continue
+		}
+
+		units = append(units, MassUnit{Id: id.Random(), UCUM: optioner.Some(ucumUnit)})
+	}
+
+	return units
+}
+
+func findMassUnitBySymbol(units []MassUnit, symbol string) (MassUnit, bool) {
+	for _, unit := range units {
+		if s, ok := unit.Symbol(); ok && s == symbol {
+			return unit, true
+		}
+	}
+
+	return MassUnit{}, false
+}
+
+// kilogramsF returns the size in kilograms as a float, for Convert.
+func (this MassUnit) kilogramsF() (float64, bool) {
+	rat, ok := this.Kilograms()
+
+	if !ok {
+		return 0, false
+	}
+
+	value, _ := rat.Float64()
+
+	return value, true
 }

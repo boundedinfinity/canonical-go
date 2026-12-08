@@ -1,36 +1,56 @@
 package person
 
-// Source of truth: domain-model/person/ethnicity.md
+// Source of truth: canonical-entities/docs/person/ethnicity.md
 
 import (
 	"encoding/json"
 
 	"github.com/boundedinfinity/canonical-go/lang/go/id"
+	cdcraceandethnicity "github.com/boundedinfinity/canonical-go/lang/go/specification/cdc/cdc-race-and-ethnicity"
+	ombspd15 "github.com/boundedinfinity/canonical-go/lang/go/specification/omb/omb-spd-15"
+	onsethnicgroup2021 "github.com/boundedinfinity/canonical-go/lang/go/specification/uk/ons-ethnic-group-2021"
+	"github.com/boundedinfinity/canonical-go/lang/go/util/description"
 	"github.com/boundedinfinity/canonical-go/lang/go/validation"
 	"github.com/boundedinfinity/go-commoner/errorer"
+	"github.com/boundedinfinity/go-commoner/functional/optioner"
 )
 
 var (
-	ethnicityNameValidation = validation.String[string]("name").Min(3).Max(49)
+	ethnicityNameValidation = validation.String[string]("name").Min(1).Max(100)
 
-	// ErrInvalidEthnicity is wrapped by every Ethnicity validation error. The
-	// field sentinel ErrId is shared with Person.
-	ErrInvalidEthnicity = errorer.New("invalid ethnicity")
-	ErrName             = errorer.New("name")
+	// ErrInvalidEthnicity is wrapped by every Ethnicity validation error.
+	ErrInvalidEthnicity     = errorer.New("invalid ethnicity")
+	ErrEthnicityName        = errorer.New("name")
+	ErrEthnicityDescription = errorer.New("description")
+	ErrOMBSPD15             = errorer.New("omb-spd-15")
+	ErrCDCRaceAndEthnicity  = errorer.New("cdc-race-and-ethnicity")
+	ErrONSEthnicGroup2021   = errorer.New("ons-ethnic-group-2021")
+	ErrEthnicityRequired    = errorer.New("required")
 
-	errEthnicityIdFn   = errorer.Func(ErrInvalidEthnicity, id.ErrInvalid)
-	errEthnicityNameFn = errorer.Func(ErrInvalidEthnicity, ErrName)
+	errEthnicityIdFn          = errorer.Func(ErrInvalidEthnicity, id.ErrInvalid)
+	errEthnicityNameFn        = errorer.Func(ErrInvalidEthnicity, ErrEthnicityName)
+	errEthnicityDescriptionFn = errorer.Func(ErrInvalidEthnicity, ErrEthnicityDescription)
+	errOMBSPD15Fn             = errorer.Func(ErrInvalidEthnicity, ErrOMBSPD15)
+	errCDCFn                  = errorer.Func(ErrInvalidEthnicity, ErrCDCRaceAndEthnicity)
+	errONS2021Fn              = errorer.Func(ErrInvalidEthnicity, ErrONSEthnicGroup2021)
+	errEthnicityRequiredFn    = errorer.Func(ErrInvalidEthnicity, ErrEthnicityRequired)
 )
 
-// Ethnicity is an ethnicity.
+// Ethnicity is an ethnic group a person identifies with, such as Hispanic or
+// Latino or Indian, independent of any one coding standard. It links to the
+// entry for it in each standard that has one. The linked records are not owned.
 type Ethnicity struct {
-	Id   id.ID  `json:"id"`
-	Name string `json:"name"`
+	Id                  id.ID                                                    `json:"id"`
+	Name                optioner.Option[string]                                  `json:"name,omitzero"`
+	Description         optioner.Option[description.Description]                 `json:"description,omitzero"`
+	OMBSPD15            optioner.Option[ombspd15.OMBSPD15]                       `json:"omb-spd-15,omitzero"`
+	CDCRaceAndEthnicity optioner.Option[cdcraceandethnicity.CDCRaceAndEthnicity] `json:"cdc-race-and-ethnicity,omitzero"`
+	ONSEthnicGroup2021  optioner.Option[onsethnicgroup2021.ONSEthnicGroup2021]   `json:"ons-ethnic-group-2021,omitzero"`
 }
 
-// Validate checks every field and returns all failures joined together.
-// Each failure wraps ErrInvalidEthnicity and the field's sentinel (ErrId or
-// ErrName). Lengths are counted in characters (runes), not bytes.
+// Validate checks every field and returns all failures joined together. Each
+// failure wraps ErrInvalidEthnicity and the field's sentinel. At least one
+// field must be present. Lengths are counted in characters (runes), not bytes.
 func (this Ethnicity) Validate() error {
 	var errs []error
 
@@ -38,8 +58,38 @@ func (this Ethnicity) Validate() error {
 		errs = append(errs, errEthnicityIdFn("%w", err))
 	}
 
-	if err := ethnicityNameValidation.Validate(this.Name); err != nil {
-		errs = append(errs, errEthnicityNameFn("%w", err))
+	if this.Name.Empty() && this.Description.Empty() && this.OMBSPD15.Empty() && this.CDCRaceAndEthnicity.Empty() && this.ONSEthnicGroup2021.Empty() {
+		errs = append(errs, errEthnicityRequiredFn(""))
+	}
+
+	if this.Name.Defined() {
+		if err := ethnicityNameValidation.Validate(this.Name.Get()); err != nil {
+			errs = append(errs, errEthnicityNameFn("%w", err))
+		}
+	}
+
+	if this.Description.Defined() {
+		if err := this.Description.Get().Validate(); err != nil {
+			errs = append(errs, errEthnicityDescriptionFn("%w", err))
+		}
+	}
+
+	if this.OMBSPD15.Defined() {
+		if err := this.OMBSPD15.Get().Validate(); err != nil {
+			errs = append(errs, errOMBSPD15Fn("%w", err))
+		}
+	}
+
+	if this.CDCRaceAndEthnicity.Defined() {
+		if err := this.CDCRaceAndEthnicity.Get().Validate(); err != nil {
+			errs = append(errs, errCDCFn("%w", err))
+		}
+	}
+
+	if this.ONSEthnicGroup2021.Defined() {
+		if err := this.ONSEthnicGroup2021.Get().Validate(); err != nil {
+			errs = append(errs, errONS2021Fn("%w", err))
+		}
 	}
 
 	return errorer.Join(errs...)
@@ -52,7 +102,7 @@ func (this Ethnicity) MarshalJSON() ([]byte, error) {
 }
 
 // UnmarshalJSON implements json.Unmarshaler and validates the decoded
-// Ethnicity. A JSON null leaves the Ethnicity unchanged.
+// Ethnicity. The receiver is unchanged on error or JSON null.
 func (this *Ethnicity) UnmarshalJSON(data []byte) error {
 	if string(data) == "null" {
 		return nil
@@ -75,11 +125,22 @@ func (this *Ethnicity) UnmarshalJSON(data []byte) error {
 	return nil
 }
 
-// NewEthnicity returns a validated Ethnicity with a new ID.
-func NewEthnicity(name string) (Ethnicity, error) {
+// NewEthnicity returns a validated Ethnicity with a new ID. Pass optioner.None
+// for any part that is not present.
+func NewEthnicity(
+	name optioner.Option[string],
+	desc optioner.Option[description.Description],
+	omb optioner.Option[ombspd15.OMBSPD15],
+	cdc optioner.Option[cdcraceandethnicity.CDCRaceAndEthnicity],
+	ons optioner.Option[onsethnicgroup2021.ONSEthnicGroup2021],
+) (Ethnicity, error) {
 	ethnicity := Ethnicity{
-		Id:   id.New(),
-		Name: name,
+		Id:                  id.Random(),
+		Name:                name,
+		Description:         desc,
+		OMBSPD15:            omb,
+		CDCRaceAndEthnicity: cdc,
+		ONSEthnicGroup2021:  ons,
 	}
 
 	if err := ethnicity.Validate(); err != nil {
@@ -91,8 +152,14 @@ func NewEthnicity(name string) (Ethnicity, error) {
 
 // MustNewEthnicity is like NewEthnicity but panics if the Ethnicity is
 // invalid.
-func MustNewEthnicity(name string) Ethnicity {
-	ethnicity, err := NewEthnicity(name)
+func MustNewEthnicity(
+	name optioner.Option[string],
+	desc optioner.Option[description.Description],
+	omb optioner.Option[ombspd15.OMBSPD15],
+	cdc optioner.Option[cdcraceandethnicity.CDCRaceAndEthnicity],
+	ons optioner.Option[onsethnicgroup2021.ONSEthnicGroup2021],
+) Ethnicity {
+	ethnicity, err := NewEthnicity(name, desc, omb, cdc, ons)
 
 	if err != nil {
 		panic(err)

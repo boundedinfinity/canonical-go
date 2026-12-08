@@ -7,100 +7,123 @@ import (
 
 	"github.com/boundedinfinity/canonical-go/lang/go/id"
 	"github.com/boundedinfinity/canonical-go/lang/go/person"
+	"github.com/boundedinfinity/canonical-go/lang/go/resolver"
+	cdc "github.com/boundedinfinity/canonical-go/lang/go/specification/cdc/cdc-race-and-ethnicity"
+	omb "github.com/boundedinfinity/canonical-go/lang/go/specification/omb/omb-spd-15"
+	ons "github.com/boundedinfinity/canonical-go/lang/go/specification/uk/ons-ethnic-group-2021"
+	"github.com/boundedinfinity/canonical-go/lang/go/util/description"
+	"github.com/boundedinfinity/go-commoner/functional/optioner"
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
-func Test_Ethnicity_Validate(t *testing.T) {
-	tcs := []struct {
-		name  string
-		input string
-		err   error
-	}{
-		{name: "typical", input: "Hispanic or Latino"},
-		{name: "shortest", input: "abc"},
-		{name: "longest", input: strings.Repeat("a", 49)},
-		{name: "multibyte counts runes", input: strings.Repeat("é", 49)},
-		{name: "empty", input: "", err: person.ErrName},
-		{name: "too short", input: "ab", err: person.ErrName},
-		{name: "too long", input: strings.Repeat("a", 50), err: person.ErrName},
+func hispanicOMB() omb.OMBSPD15 {
+	for _, entry := range omb.OMBSPD15s {
+		if entry.Name == "Hispanic or Latino" {
+			return entry
+		}
 	}
 
-	validId := id.New()
+	panic("Hispanic or Latino is missing from OMB SPD 15")
+}
+
+func mexicanCDC() cdc.CDCRaceAndEthnicity {
+	for _, entry := range cdc.CDCRaceAndEthnicities {
+		if entry.Code == "2148-5" {
+			return entry
+		}
+	}
+
+	panic("2148-5 is missing from CDC Race and Ethnicity")
+}
+
+func indianONS() ons.ONSEthnicGroup2021 {
+	for _, entry := range ons.ONSEthnicGroup2021s {
+		if entry.Code == 3 {
+			return entry
+		}
+	}
+
+	panic("code 3 is missing from ONS Ethnic Group 2021")
+}
+
+func Test_Ethnicity_Validate(t *testing.T) {
+	valid := func(fn func(*person.Ethnicity)) person.Ethnicity {
+		e := person.Ethnicity{Id: id.MustParse(testId), Name: optioner.Some("Mexican")}
+		fn(&e)
+		return e
+	}
+
+	tcs := []struct {
+		name  string
+		input person.Ethnicity
+		errs  []error
+	}{
+		{name: "name only", input: valid(func(*person.Ethnicity) {})},
+		{name: "all fields", input: valid(func(e *person.Ethnicity) {
+			e.Description = optioner.Some(description.Description("Mexican."))
+			e.OMBSPD15 = optioner.Some(hispanicOMB())
+			e.CDCRaceAndEthnicity = optioner.Some(mexicanCDC())
+			e.ONSEthnicGroup2021 = optioner.Some(indianONS())
+		})},
+		{name: "standard only", input: valid(func(e *person.Ethnicity) {
+			e.Name = optioner.None[string]()
+			e.OMBSPD15 = optioner.Some(hispanicOMB())
+		})},
+		{name: "empty", input: valid(func(e *person.Ethnicity) { e.Name = optioner.None[string]() }), errs: []error{person.ErrInvalidEthnicity, person.ErrEthnicityRequired}},
+		{name: "name empty", input: valid(func(e *person.Ethnicity) { e.Name = optioner.Some("") }), errs: []error{person.ErrInvalidEthnicity, person.ErrEthnicityName}},
+		{name: "name too long", input: valid(func(e *person.Ethnicity) { e.Name = optioner.Some(strings.Repeat("a", 101)) }), errs: []error{person.ErrInvalidEthnicity, person.ErrEthnicityName}},
+		{name: "description empty", input: valid(func(e *person.Ethnicity) { e.Description = optioner.Some(description.Description("")) }), errs: []error{person.ErrInvalidEthnicity, person.ErrEthnicityDescription, description.ErrInvalid}},
+		{name: "omb invalid", input: valid(func(e *person.Ethnicity) { e.OMBSPD15 = optioner.Some(omb.OMBSPD15{Name: "Mexican"}) }), errs: []error{person.ErrInvalidEthnicity, person.ErrOMBSPD15, omb.ErrName}},
+		{name: "cdc invalid", input: valid(func(e *person.Ethnicity) { e.CDCRaceAndEthnicity = optioner.Some(cdc.CDCRaceAndEthnicity{Code: "x"}) }), errs: []error{person.ErrInvalidEthnicity, person.ErrCDCRaceAndEthnicity, cdc.ErrCode}},
+		{name: "ons invalid", input: valid(func(e *person.Ethnicity) { e.ONSEthnicGroup2021 = optioner.Some(ons.ONSEthnicGroup2021{Code: 99}) }), errs: []error{person.ErrInvalidEthnicity, person.ErrONSEthnicGroup2021, ons.ErrCode}},
+	}
 
 	for _, tc := range tcs {
 		t.Run(tc.name, func(tt *testing.T) {
-			err := person.Ethnicity{Id: validId, Name: tc.input}.Validate()
+			err := tc.input.Validate()
 
-			if tc.err == nil {
-				assert.NoError(tt, err)
+			if len(tc.errs) > 0 {
+				for _, e := range tc.errs {
+					assert.ErrorIs(tt, err, e)
+				}
 				return
 			}
 
-			assert.ErrorIs(tt, err, person.ErrInvalidEthnicity)
-			assert.ErrorIs(tt, err, tc.err)
+			assert.NoError(tt, err)
 		})
 	}
 }
 
-func Test_NewEthnicity(t *testing.T) {
-	actual, err := person.NewEthnicity("Hispanic or Latino")
+func Test_Ethnicity_JSON_and_DTO(t *testing.T) {
+	actual := person.MustNewEthnicity(
+		optioner.Some("Mexican"),
+		optioner.None[description.Description](),
+		optioner.Some(hispanicOMB()),
+		optioner.Some(mexicanCDC()),
+		optioner.Some(indianONS()),
+	)
+
+	raw, err := json.Marshal(actual)
 	assert.NoError(t, err)
-	assert.Equal(t, "Hispanic or Latino", actual.Name)
-	assert.False(t, actual.Id.IsZero(), "gets a new ID")
 
-	_, err = person.NewEthnicity("ab")
-	assert.ErrorIs(t, err, person.ErrName)
+	var decoded person.Ethnicity
+	assert.NoError(t, json.Unmarshal(raw, &decoded))
+	assert.Equal(t, actual, decoded)
 
-	assert.Panics(t, func() { person.MustNewEthnicity("") })
-}
+	dto := actual.ToDto()
+	assert.Equal(t, optioner.Some(hispanicOMB().Id), dto.OMBSPD15)
 
-func Test_Ethnicity_JSON(t *testing.T) {
-	expected := person.MustNewEthnicity("Hispanic or Latino")
+	ombs := resolver.Func[id.ID, omb.OMBSPD15](func(id.ID) (omb.OMBSPD15, error) { return hispanicOMB(), nil })
+	cdcs := resolver.Func[id.ID, cdc.CDCRaceAndEthnicity](func(id.ID) (cdc.CDCRaceAndEthnicity, error) { return mexicanCDC(), nil })
+	oness := resolver.Func[id.ID, ons.ONSEthnicGroup2021](func(id.ID) (ons.ONSEthnicGroup2021, error) { return indianONS(), nil })
 
-	data, err := json.Marshal(expected)
+	model, err := dto.ToModel(ombs, cdcs, oness)
 	assert.NoError(t, err)
-	assert.JSONEq(t, `{"id":"`+expected.Id.String()+`","name":"Hispanic or Latino"}`, string(data))
+	assert.Equal(t, actual, model)
 
-	var actual person.Ethnicity
-	assert.NoError(t, json.Unmarshal(data, &actual))
-	assert.Equal(t, expected, actual)
+	_, err = dto.ToModel(nil, cdcs, oness)
+	assert.ErrorIs(t, err, resolver.ErrResolve)
 
-	assert.ErrorIs(t, json.Unmarshal([]byte(`{"id":"`+expected.Id.String()+`","name":"ab"}`), &actual), person.ErrName)
-	assert.ErrorIs(t, json.Unmarshal([]byte(`{"id":"`+expected.Id.String()+`"}`), &actual), person.ErrName, "missing name")
-	assert.ErrorIs(t, json.Unmarshal([]byte(`{"name":"Hispanic or Latino"}`), &actual), person.ErrId, "missing id")
-	assert.Equal(t, expected, actual, "invalid JSON leaves the value unchanged")
-
-	assert.NoError(t, json.Unmarshal([]byte(`null`), &actual))
-	assert.Equal(t, expected, actual, "null leaves the value unchanged")
-}
-
-func Test_EthnicityDto(t *testing.T) {
-	model := person.MustNewEthnicity("Hispanic or Latino")
-	dto := model.ToDto()
-
-	assert.Equal(t, model.Id, dto.Id)
-	assert.Equal(t, model.Name, dto.Name)
-	assert.NoError(t, dto.Validate())
-
-	actual, err := dto.ToModel()
-	assert.NoError(t, err)
-	assert.Equal(t, model, actual)
-
-	data, err := json.Marshal(dto)
-	assert.NoError(t, err)
-	assert.JSONEq(t, `{"id":"`+model.Id.String()+`","name":"Hispanic or Latino"}`, string(data))
-
-	var decoded person.EthnicityDto
-	assert.NoError(t, json.Unmarshal(data, &decoded))
-	assert.Equal(t, dto, decoded)
-
-	assert.ErrorIs(t, json.Unmarshal([]byte(`{"id":"`+model.Id.String()+`","name":"ab"}`), &decoded), person.ErrName)
-	assert.Equal(t, dto, decoded, "invalid JSON leaves the DTO unchanged")
-
-	bad := person.EthnicityDto{Name: "ab"}
-	assert.ErrorIs(t, bad.Validate(), person.ErrName)
-	assert.ErrorIs(t, bad.Validate(), person.ErrId)
-
-	_, err = bad.ToModel()
-	assert.ErrorIs(t, err, person.ErrInvalidEthnicity)
+	require.NotEmpty(t, omb.OMBSPD15s)
 }

@@ -1,7 +1,7 @@
 package time
 
-// Source of truth: domain-model/measurement/time/hour-of-day-range.md,
-// domain-model/global-notes/dto.md
+// Source of truth: canonical-entities/docs/measurement/time/hour-of-day-range.md,
+// docs/global-notes/dto.md
 
 import (
 	"encoding/json"
@@ -9,52 +9,59 @@ import (
 	"github.com/boundedinfinity/canonical-go/lang/go/id"
 )
 
-// HourOfDayRangeDto is the data transfer object for HourOfDayRange.
-// HourOfDayRange holds no other Entities, so HourOfDayRangeDto has the same
-// fields.
+// HourOfDayRangeDto is the data transfer object for HourOfDayRange. The range
+// refers to no other entity, so the DTO has the same fields, and its Validate
+// reuses the model's.
 type HourOfDayRangeDto struct {
 	Id    id.ID     `json:"id"`
 	Start HourOfDay `json:"start"`
 	End   HourOfDay `json:"end"`
 }
 
-// Validate applies the HourOfDayRange rules; see HourOfDayRange.Validate.
+// Validate applies the HourOfDayRange rules.
 func (this HourOfDayRangeDto) Validate() error {
 	return HourOfDayRange(this).Validate()
 }
 
 // MarshalJSON implements json.Marshaler.
 func (this HourOfDayRangeDto) MarshalJSON() ([]byte, error) {
-	return json.Marshal(HourOfDayRange(this))
+	type alias HourOfDayRangeDto
+	return json.Marshal(alias(this))
 }
 
-// UnmarshalJSON implements json.Unmarshaler and validates the decoded
-// HourOfDayRangeDto, with the same rules as HourOfDayRange.UnmarshalJSON.
-// A JSON null leaves the HourOfDayRangeDto unchanged.
+// UnmarshalJSON implements json.Unmarshaler and validates the decoded value.
+// The receiver is unchanged on error or JSON null.
 func (this *HourOfDayRangeDto) UnmarshalJSON(data []byte) error {
 	if string(data) == "null" {
 		return nil
 	}
 
-	var model HourOfDayRange
+	type alias HourOfDayRangeDto
+	var decoded alias
 
-	if err := json.Unmarshal(data, &model); err != nil {
+	if err := json.Unmarshal(data, &decoded); err != nil {
+		return errInvalidHourOfDayRangeFn("%w", err)
+	}
+
+	dto := HourOfDayRangeDto(decoded)
+
+	if err := dto.Validate(); err != nil {
 		return err
 	}
 
-	*this = HourOfDayRangeDto(model)
+	*this = dto
 	return nil
 }
 
-// ToModel returns the validated HourOfDayRange for this HourOfDayRangeDto.
+// ToModel returns the validated HourOfDayRange for this DTO.
 func (this HourOfDayRangeDto) ToModel() (HourOfDayRange, error) {
-	model := HourOfDayRange(this)
+	r := HourOfDayRange(this)
 
-	if err := model.Validate(); err != nil {
+	if err := r.Validate(); err != nil {
 		return HourOfDayRange{}, err
 	}
 
-	return model, nil
+	return r, nil
 }
 
 // ToDto returns the HourOfDayRangeDto for this HourOfDayRange.

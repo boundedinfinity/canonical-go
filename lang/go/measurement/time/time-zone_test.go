@@ -4,223 +4,94 @@ import (
 	"encoding/json"
 	"strings"
 	"testing"
-	gotime "time"
 
 	"github.com/boundedinfinity/canonical-go/lang/go/measurement/time"
 	"github.com/stretchr/testify/assert"
 )
 
-func validTimeZone() time.TimeZone {
-	return time.TimeZone{
-		Identifier:   "America/New_York",
-		Name:         "Eastern Standard Time",
-		Abbreviation: "EST",
-		UtcOffset:    "-05:00",
-	}
-}
-
-func Test_TimeZone_Validate(t *testing.T) {
+func Test_TimeZone_Parse(t *testing.T) {
 	tcs := []struct {
-		name   string
-		modify func(*time.TimeZone)
-		errs   []error
+		name  string
+		input string
+		valid bool
 	}{
-		{name: "valid", modify: func(*time.TimeZone) {}},
-		{name: "single part identifier", modify: func(tz *time.TimeZone) { tz.Identifier = "UTC" }},
-		{name: "three part identifier", modify: func(tz *time.TimeZone) { tz.Identifier = "America/Argentina/Buenos_Aires" }},
-		{name: "identifier with sign and digits", modify: func(tz *time.TimeZone) { tz.Identifier = "Etc/GMT+5" }},
-		{name: "positive offset with minutes", modify: func(tz *time.TimeZone) { tz.UtcOffset = "+05:45" }},
-		{name: "largest offset", modify: func(tz *time.TimeZone) { tz.UtcOffset = "+14:00" }},
-		{name: "six letter abbreviation", modify: func(tz *time.TimeZone) { tz.Abbreviation = "ABCDEF" }},
-		{
-			name:   "empty identifier",
-			modify: func(tz *time.TimeZone) { tz.Identifier = "" },
-			errs:   []error{time.ErrInvalidTimeZone, time.ErrIdentifier},
-		},
-		{
-			name:   "identifier with space",
-			modify: func(tz *time.TimeZone) { tz.Identifier = "America/New York" },
-			errs:   []error{time.ErrInvalidTimeZone, time.ErrIdentifier},
-		},
-		{
-			name:   "identifier with empty part",
-			modify: func(tz *time.TimeZone) { tz.Identifier = "America//New_York" },
-			errs:   []error{time.ErrInvalidTimeZone, time.ErrIdentifier},
-		},
-		{
-			name:   "identifier with trailing slash",
-			modify: func(tz *time.TimeZone) { tz.Identifier = "America/" },
-			errs:   []error{time.ErrInvalidTimeZone, time.ErrIdentifier},
-		},
-		{
-			name:   "identifier too long",
-			modify: func(tz *time.TimeZone) { tz.Identifier = strings.Repeat("a", 101) },
-			errs:   []error{time.ErrInvalidTimeZone, time.ErrIdentifier},
-		},
-		{
-			name:   "empty name",
-			modify: func(tz *time.TimeZone) { tz.Name = "" },
-			errs:   []error{time.ErrInvalidTimeZone, time.ErrName},
-		},
-		{
-			name:   "name too long",
-			modify: func(tz *time.TimeZone) { tz.Name = strings.Repeat("a", 101) },
-			errs:   []error{time.ErrInvalidTimeZone, time.ErrName},
-		},
-		{
-			name:   "lowercase abbreviation",
-			modify: func(tz *time.TimeZone) { tz.Abbreviation = "est" },
-			errs:   []error{time.ErrInvalidTimeZone, time.ErrAbbreviation},
-		},
-		{
-			name:   "abbreviation too short",
-			modify: func(tz *time.TimeZone) { tz.Abbreviation = "E" },
-			errs:   []error{time.ErrInvalidTimeZone, time.ErrAbbreviation},
-		},
-		{
-			name:   "abbreviation too long",
-			modify: func(tz *time.TimeZone) { tz.Abbreviation = "ABCDEFG" },
-			errs:   []error{time.ErrInvalidTimeZone, time.ErrAbbreviation},
-		},
-		{
-			name:   "numeric abbreviation",
-			modify: func(tz *time.TimeZone) { tz.Abbreviation = "+05" },
-			errs:   []error{time.ErrInvalidTimeZone, time.ErrAbbreviation},
-		},
-		{
-			name:   "offset without sign",
-			modify: func(tz *time.TimeZone) { tz.UtcOffset = "05:00" },
-			errs:   []error{time.ErrInvalidTimeZone, time.ErrUtcOffset},
-		},
-		{
-			name:   "offset hours out of range",
-			modify: func(tz *time.TimeZone) { tz.UtcOffset = "+15:00" },
-			errs:   []error{time.ErrInvalidTimeZone, time.ErrUtcOffset},
-		},
-		{
-			name:   "offset minutes not a quarter hour",
-			modify: func(tz *time.TimeZone) { tz.UtcOffset = "+05:20" },
-			errs:   []error{time.ErrInvalidTimeZone, time.ErrUtcOffset},
-		},
-		{
-			name:   "offset without colon",
-			modify: func(tz *time.TimeZone) { tz.UtcOffset = "-0500" },
-			errs:   []error{time.ErrInvalidTimeZone, time.ErrUtcOffset},
-		},
-		{
-			name:   "every failure is reported",
-			modify: func(tz *time.TimeZone) { *tz = time.TimeZone{} },
-			errs:   []error{time.ErrIdentifier, time.ErrName, time.ErrAbbreviation, time.ErrUtcOffset},
-		},
+		{"iana", "America/Chicago", true},
+		{"utc", "UTC", true},
+		{"starts with digit", "1America/Chicago", false},
+		{"bad characters", "America Chicago", false},
+		{"not in database", "Not/AZone", false},
 	}
 
 	for _, tc := range tcs {
 		t.Run(tc.name, func(tt *testing.T) {
-			tz := validTimeZone()
-			tc.modify(&tz)
-			err := tz.Validate()
+			tz, err := time.ParseTimeZone(tc.input)
 
-			if len(tc.errs) == 0 {
+			if tc.valid {
 				assert.NoError(tt, err)
-				return
-			}
-
-			for _, expected := range tc.errs {
-				assert.ErrorIs(tt, err, expected)
+				assert.Equal(tt, tc.input, tz.String())
+			} else {
+				assert.ErrorIs(tt, err, time.ErrInvalidTimeZone)
 			}
 		})
 	}
 }
 
-func Test_TimeZone_Location(t *testing.T) {
-	location, err := validTimeZone().Location()
+func Test_TimeZone_Name(t *testing.T) {
+	tz, err := time.NewTimeZone("America/Chicago", "Central Time")
 	assert.NoError(t, err)
-	assert.Equal(t, "America/New_York", location.String())
+	assert.Equal(t, "Central Time", tz.Name.Get())
 
-	winter := gotime.Date(2026, 1, 15, 12, 0, 0, 0, location)
-	name, offset := winter.Zone()
-	assert.Equal(t, "EST", name)
-	assert.Equal(t, -5*60*60, offset)
-
-	summer := gotime.Date(2026, 7, 15, 12, 0, 0, 0, location)
-	name, offset = summer.Zone()
-	assert.Equal(t, "EDT", name, "Location applies daylight saving time")
-	assert.Equal(t, -4*60*60, offset)
-
-	unknown := validTimeZone()
-	unknown.Identifier = "Mars/Olympus_Mons"
-	assert.NoError(t, unknown.Validate(), "well formed")
-
-	_, err = unknown.Location()
+	_, err = time.NewTimeZone("America/Chicago", strings.Repeat("a", 101))
 	assert.ErrorIs(t, err, time.ErrInvalidTimeZone)
-	assert.ErrorIs(t, err, time.ErrIdentifier)
 }
 
-func Test_NewTimeZone(t *testing.T) {
-	actual, err := time.NewTimeZone("Asia/Kolkata", "India Standard Time", "IST", "+05:30")
+func Test_TimeZone_At(t *testing.T) {
+	zone := time.MustParseTimeZone("America/Chicago")
+
+	offset, err := zone.OffsetAt(time.MustParseDateTime("2026-01-15T12:00:00Z"))
 	assert.NoError(t, err)
-	assert.Equal(t, "Asia/Kolkata", actual.Identifier)
+	assert.Equal(t, "-06:00", offset)
 
-	_, err = time.NewTimeZone("Asia/Kolkata", "India Standard Time", "IST", "5:30")
-	assert.ErrorIs(t, err, time.ErrUtcOffset)
+	abbreviation, err := zone.AbbreviationAt(time.MustParseDateTime("2026-01-15T12:00:00Z"))
+	assert.NoError(t, err)
+	assert.Equal(t, "CST", abbreviation)
 
-	assert.Panics(t, func() { time.MustNewTimeZone("", "", "", "") })
+	offset, err = zone.OffsetAt(time.MustParseDateTime("2026-07-15T12:00:00Z"))
+	assert.NoError(t, err)
+	assert.Equal(t, "-05:00", offset)
+
+	utcOffset, err := time.MustParseTimeZone("UTC").OffsetAt(time.MustParseDateTime("2026-07-15T12:00:00Z"))
+	assert.NoError(t, err)
+	assert.Equal(t, "Z", utcOffset)
 }
 
 func Test_TimeZone_JSON(t *testing.T) {
-	expected := validTimeZone()
+	original := time.MustParseTimeZone("America/Chicago")
 
-	data, err := json.Marshal(expected)
+	data, err := json.Marshal(original)
 	assert.NoError(t, err)
-	assert.JSONEq(t, `{"identifier":"America/New_York","name":"Eastern Standard Time","abbreviation":"EST","utc-offset":"-05:00"}`, string(data))
+	assert.Equal(t, `"America/Chicago"`, string(data))
 
-	var actual time.TimeZone
-	assert.NoError(t, json.Unmarshal(data, &actual))
-	assert.Equal(t, expected, actual)
+	var decoded time.TimeZone
+	assert.NoError(t, json.Unmarshal(data, &decoded))
+	assert.Equal(t, original.Identifier, decoded.Identifier)
+
+	assert.ErrorIs(t, json.Unmarshal([]byte(`"Not/AZone"`), &decoded), time.ErrInvalidTimeZone)
 }
 
-func Test_TimeZone_UnmarshalJSON(t *testing.T) {
-	valid := validTimeZone()
+func Test_TimeZones_Data(t *testing.T) {
+	assert.NotEmpty(t, time.TimeZones)
 
-	tcs := []struct {
-		name     string
-		input    string
-		start    time.TimeZone
-		expected time.TimeZone
-		err      error
-	}{
-		{
-			name:     "valid",
-			input:    `{"identifier":"America/New_York","name":"Eastern Standard Time","abbreviation":"EST","utc-offset":"-05:00"}`,
-			expected: valid,
-		},
-		{name: "null leaves value unchanged", input: `null`, start: valid, expected: valid},
-		{
-			name:     "invalid leaves value unchanged",
-			input:    `{"identifier":"America/New_York","name":"Eastern Standard Time","abbreviation":"EST","utc-offset":"-5"}`,
-			start:    valid,
-			expected: valid,
-			err:      time.ErrUtcOffset,
-		},
-		{
-			name:  "missing fields",
-			input: `{"identifier":"America/New_York"}`,
-			err:   time.ErrName,
-		},
+	seen := map[string]bool{}
+
+	for _, zone := range time.TimeZones {
+		assert.NoError(t, zone.Validate(), zone.Identifier)
+
+		assert.False(t, seen[zone.Identifier], zone.Identifier)
+		seen[zone.Identifier] = true
 	}
 
-	for _, tc := range tcs {
-		t.Run(tc.name, func(tt *testing.T) {
-			actual := tc.start
-			err := actual.UnmarshalJSON([]byte(tc.input))
-
-			if tc.err != nil {
-				assert.ErrorIs(tt, err, tc.err)
-			} else {
-				assert.NoError(tt, err)
-			}
-
-			assert.Equal(tt, tc.expected, actual)
-		})
-	}
+	zone, ok := time.GetTimeZone("America/Chicago")
+	assert.True(t, ok)
+	assert.Equal(t, "America/Chicago", zone.Identifier)
 }

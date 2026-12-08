@@ -1,7 +1,7 @@
 package label
 
-// Source of truth: domain-model/label/label-group.md,
-// domain-model/global-notes/dto.md
+// Source of truth: canonical-entities/docs/label/label_group.md,
+// docs/global-notes/dto.md
 
 import (
 	"encoding/json"
@@ -9,6 +9,7 @@ import (
 
 	"github.com/boundedinfinity/canonical-go/lang/go/id"
 	"github.com/boundedinfinity/canonical-go/lang/go/resolver"
+	"github.com/boundedinfinity/canonical-go/lang/go/util/description"
 	"github.com/boundedinfinity/canonical-go/lang/go/validation"
 	"github.com/boundedinfinity/go-commoner/errorer"
 	"github.com/boundedinfinity/go-commoner/functional/optioner"
@@ -17,18 +18,16 @@ import (
 var groupLabelIdsValidation = validation.Slice[id.ID]("labels").Min(1)
 
 // LabelGroupDto is the data transfer object for LabelGroup. Labels holds the
-// IDs of the Labels instead of the Labels themselves.
+// IDs of the Label records instead of the records.
 type LabelGroupDto struct {
-	Id          id.ID                    `json:"id"`
-	Name        string                   `json:"name"`
-	Acronym     optioner.Option[string]  `json:"acronym,omitzero"`
-	Description optioner.Option[string]  `json:"description,omitzero"`
-	Labels      optioner.Option[[]id.ID] `json:"labels,omitzero"`
+	Id          id.ID                                    `json:"id"`
+	Name        string                                   `json:"name"`
+	Acronyms    optioner.Option[[]string]                `json:"acronyms,omitzero"`
+	Description optioner.Option[description.Description] `json:"description,omitzero"`
+	Labels      optioner.Option[[]id.ID]                 `json:"labels,omitzero"`
 }
 
 // Validate applies the LabelGroup rules, with Labels checked as IDs.
-// Each failure wraps ErrInvalidLabelGroup and the field's sentinel (ErrName,
-// etc.).
 func (this LabelGroupDto) Validate() error {
 	var errs []error
 
@@ -40,26 +39,48 @@ func (this LabelGroupDto) Validate() error {
 		errs = append(errs, errGroupNameFn("%w", err))
 	}
 
-	if this.Acronym.Defined() {
-		if err := groupAcronymValidation.Validate(this.Acronym.Get()); err != nil {
-			errs = append(errs, errGroupAcronymFn("%w", err))
+	if this.Acronyms.Defined() {
+		acronyms := this.Acronyms.Get()
+
+		if err := groupAcronymsValidation.Validate(acronyms); err != nil {
+			errs = append(errs, errGroupAcronymsFn("%w", err))
+		}
+
+		seen := map[string]int{}
+
+		for i, acronym := range acronyms {
+			if j, ok := seen[acronym]; ok {
+				errs = append(errs, errGroupAcronymsFn("[%d] %q repeats [%d]", i, acronym, j))
+			} else {
+				seen[acronym] = i
+			}
 		}
 	}
 
 	if this.Description.Defined() {
-		if err := groupDescriptionValidation.Validate(this.Description.Get()); err != nil {
+		if err := this.Description.Get().Validate(); err != nil {
 			errs = append(errs, errGroupDescriptionFn("%w", err))
 		}
 	}
 
 	if this.Labels.Defined() {
-		if err := groupLabelIdsValidation.Validate(this.Labels.Get()); err != nil {
+		labels := this.Labels.Get()
+
+		if err := groupLabelIdsValidation.Validate(labels); err != nil {
 			errs = append(errs, errGroupLabelsFn("%w", err))
 		}
 
-		for i, label := range this.Labels.Get() {
-			if err := label.Validate(); err != nil {
+		seen := map[id.ID]int{}
+
+		for i, labelId := range labels {
+			if err := labelId.Validate(); err != nil {
 				errs = append(errs, errGroupLabelsFn("[%d] %w", i, err))
+			}
+
+			if j, ok := seen[labelId]; ok {
+				errs = append(errs, errGroupLabelsFn("[%d] repeats [%d]", i, j))
+			} else {
+				seen[labelId] = i
 			}
 		}
 	}
@@ -74,7 +95,7 @@ func (this LabelGroupDto) MarshalJSON() ([]byte, error) {
 }
 
 // UnmarshalJSON implements json.Unmarshaler and validates the decoded
-// LabelGroupDto. A JSON null leaves the LabelGroupDto unchanged.
+// LabelGroupDto. The receiver is unchanged on error or JSON null.
 func (this *LabelGroupDto) UnmarshalJSON(data []byte) error {
 	if string(data) == "null" {
 		return nil
@@ -97,10 +118,8 @@ func (this *LabelGroupDto) UnmarshalJSON(data []byte) error {
 	return nil
 }
 
-// ToModel resolves Labels and returns the validated LabelGroup.
-// Every resolution failure is reported and wraps resolver.ErrResolve.
-// The resolver is only called when Labels is present, so it may be nil
-// otherwise.
+// ToModel resolves Labels and returns the validated LabelGroup. A resolver is
+// only called when Labels is present, so it may be nil otherwise.
 func (this LabelGroupDto) ToModel(labels resolver.Resolver[id.ID, Label]) (LabelGroup, error) {
 	if err := this.Validate(); err != nil {
 		return LabelGroup{}, err
@@ -115,7 +134,7 @@ func (this LabelGroupDto) ToModel(labels resolver.Resolver[id.ID, Label]) (Label
 	group := LabelGroup{
 		Id:          this.Id,
 		Name:        this.Name,
-		Acronym:     this.Acronym,
+		Acronyms:    this.Acronyms,
 		Description: this.Description,
 		Labels:      resolved,
 	}
@@ -132,7 +151,7 @@ func (this LabelGroup) ToDto() LabelGroupDto {
 	return LabelGroupDto{
 		Id:          this.Id,
 		Name:        this.Name,
-		Acronym:     this.Acronym,
+		Acronyms:    this.Acronyms,
 		Description: this.Description,
 		Labels:      optioner.Map(this.Labels, labelIds),
 	}

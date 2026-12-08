@@ -1,13 +1,13 @@
-// Package country implements the Country entity and lookups over a set of
-// countries.
+// Package country implements the Country and CountrySubdivision entities.
 //
-// Source of truth: domain-model/location/country/country.md
+// Source of truth: canonical-entities/docs/location/country/country.md
 package country
 
 import (
 	"encoding/json"
 
 	"github.com/boundedinfinity/canonical-go/lang/go/id"
+	cc "github.com/boundedinfinity/canonical-go/lang/go/specification/commonwealth-sport/country-code"
 	iso3166 "github.com/boundedinfinity/canonical-go/lang/go/specification/iso/iso-3166"
 	"github.com/boundedinfinity/canonical-go/lang/go/validation"
 	"github.com/boundedinfinity/go-commoner/errorer"
@@ -15,36 +15,46 @@ import (
 )
 
 var (
-	nameValidation    = validation.String[string]("name").Min(1).Max(100)
-	aliasValidation   = validation.String[string]("").Min(1).Max(100)
-	aliasesValidation = validation.Slice[string]("aliases").Min(1).Each(aliasValidation)
+	countryNameValidation    = validation.String[string]("name").Min(1).Max(100)
+	countryAliasValidation   = validation.String[string]("").Min(1).Max(100)
+	countryAliasesValidation = validation.Slice[string]("aliases").Min(1).Each(countryAliasValidation)
 
 	// ErrInvalid is wrapped by every Country validation error.
 	ErrInvalid = errorer.New("invalid country")
 	ErrId      = id.ErrInvalid
-	ErrName    = errorer.New("name")
-	ErrAliases = errorer.New("aliases")
-	ErrIso3166 = errorer.New("iso-3166")
 
-	errIdFn      = errorer.Func(ErrInvalid, id.ErrInvalid)
-	errNameFn    = errorer.Func(ErrInvalid, ErrName)
-	errAliasesFn = errorer.Func(ErrInvalid, ErrAliases)
-	errIso3166Fn = errorer.Func(ErrInvalid, ErrIso3166)
+	// The field sentinels are shared with CountrySubdivision.
+	ErrName            = errorer.New("name")
+	ErrAliases         = errorer.New("aliases")
+	ErrISO3166         = errorer.New("iso-3166-1")
+	ErrCommonwealth    = errorer.New("commonwealth-sport-country-code")
+	ErrRequired        = errorer.New("required")
+	ErrCountry         = errorer.New("country")
+	ErrSubdivisionName = errorer.New("subdivision-name")
+	ErrISO31662        = errorer.New("iso-3166-2")
+
+	errIdFn           = errorer.Func(ErrInvalid, id.ErrInvalid)
+	errNameFn         = errorer.Func(ErrInvalid, ErrName)
+	errAliasesFn      = errorer.Func(ErrInvalid, ErrAliases)
+	errISO3166Fn      = errorer.Func(ErrInvalid, ErrISO3166)
+	errCommonwealthFn = errorer.Func(ErrInvalid, ErrCommonwealth)
+	errRequiredFn     = errorer.Func(ErrInvalid, ErrRequired)
 )
 
-// Country is a country, dependent territory, or special area of geographical
-// interest, with a readable name, the other names people use for it, and its
-// ISO 3166-1 codes.
+// Country is a country or territory, independent of any one coding standard.
+// It links to the entry for it in each standard that has one. The linked
+// records are not owned.
 type Country struct {
-	Id      id.ID                     `json:"id"`
-	Name    string                    `json:"name"`
-	Aliases optioner.Option[[]string] `json:"aliases,omitzero"`
-	Iso3166 iso3166.CountryCode       `json:"iso-3166"`
+	Id           id.ID                            `json:"id"`
+	Name         optioner.Option[string]          `json:"name,omitzero"`
+	Aliases      optioner.Option[[]string]        `json:"aliases,omitzero"`
+	ISO3166      optioner.Option[iso3166.ISO3166] `json:"iso-3166-1,omitzero"`
+	Commonwealth optioner.Option[cc.CountryCode]  `json:"commonwealth-sport-country-code,omitzero"`
 }
 
-// Validate checks every field and returns all failures joined together.
-// Each failure wraps ErrInvalid and the field's sentinel (ErrName, etc.).
-// Lengths are counted in characters (runes), not bytes.
+// Validate checks every field and returns all failures joined together. Each
+// failure wraps ErrInvalid and the field's sentinel. At least one field must be
+// present. Lengths are counted in characters (runes), not bytes.
 func (this Country) Validate() error {
 	var errs []error
 
@@ -52,18 +62,44 @@ func (this Country) Validate() error {
 		errs = append(errs, errIdFn("%w", err))
 	}
 
-	if err := nameValidation.Validate(this.Name); err != nil {
-		errs = append(errs, errNameFn("%w", err))
+	if this.Name.Empty() && this.Aliases.Empty() && this.ISO3166.Empty() && this.Commonwealth.Empty() {
+		errs = append(errs, errRequiredFn(""))
 	}
 
-	if this.Aliases.Defined() {
-		if err := aliasesValidation.Validate(this.Aliases.Get()); err != nil {
-			errs = append(errs, errAliasesFn("%w", err))
+	if this.Name.Defined() {
+		if err := countryNameValidation.Validate(this.Name.Get()); err != nil {
+			errs = append(errs, errNameFn("%w", err))
 		}
 	}
 
-	if err := this.Iso3166.Validate(); err != nil {
-		errs = append(errs, errIso3166Fn("%w", err))
+	if this.Aliases.Defined() {
+		aliases := this.Aliases.Get()
+
+		if err := countryAliasesValidation.Validate(aliases); err != nil {
+			errs = append(errs, errAliasesFn("%w", err))
+		}
+
+		seen := map[string]int{}
+
+		for i, alias := range aliases {
+			if j, ok := seen[alias]; ok {
+				errs = append(errs, errAliasesFn("[%d] %q repeats [%d]", i, alias, j))
+			} else {
+				seen[alias] = i
+			}
+		}
+	}
+
+	if this.ISO3166.Defined() {
+		if err := this.ISO3166.Get().Validate(); err != nil {
+			errs = append(errs, errISO3166Fn("%w", err))
+		}
+	}
+
+	if this.Commonwealth.Defined() {
+		if err := this.Commonwealth.Get().Validate(); err != nil {
+			errs = append(errs, errCommonwealthFn("%w", err))
+		}
 	}
 
 	return errorer.Join(errs...)
@@ -75,8 +111,8 @@ func (this Country) MarshalJSON() ([]byte, error) {
 	return json.Marshal(alias(this))
 }
 
-// UnmarshalJSON implements json.Unmarshaler and validates the decoded
-// Country. A JSON null leaves the Country unchanged.
+// UnmarshalJSON implements json.Unmarshaler and validates the decoded Country.
+// The receiver is unchanged on error or JSON null.
 func (this *Country) UnmarshalJSON(data []byte) error {
 	if string(data) == "null" {
 		return nil
@@ -99,14 +135,20 @@ func (this *Country) UnmarshalJSON(data []byte) error {
 	return nil
 }
 
-// New returns a validated Country with a new ID.
-// A nil or empty aliases slice is treated as not present.
-func New(name string, aliases []string, iso iso3166.CountryCode) (Country, error) {
+// New returns a validated Country with a new ID. Pass optioner.None for any
+// part that is not present.
+func New(
+	name optioner.Option[string],
+	aliases optioner.Option[[]string],
+	iso optioner.Option[iso3166.ISO3166],
+	commonwealth optioner.Option[cc.CountryCode],
+) (Country, error) {
 	country := Country{
-		Id:      id.New(),
-		Name:    name,
-		Aliases: optioner.OfSlice(aliases),
-		Iso3166: iso,
+		Id:           id.Random(),
+		Name:         name,
+		Aliases:      aliases,
+		ISO3166:      iso,
+		Commonwealth: commonwealth,
 	}
 
 	if err := country.Validate(); err != nil {
@@ -117,8 +159,13 @@ func New(name string, aliases []string, iso iso3166.CountryCode) (Country, error
 }
 
 // MustNew is like New but panics if the Country is invalid.
-func MustNew(name string, aliases []string, iso iso3166.CountryCode) Country {
-	country, err := New(name, aliases, iso)
+func MustNew(
+	name optioner.Option[string],
+	aliases optioner.Option[[]string],
+	iso optioner.Option[iso3166.ISO3166],
+	commonwealth optioner.Option[cc.CountryCode],
+) Country {
+	country, err := New(name, aliases, iso, commonwealth)
 
 	if err != nil {
 		panic(err)

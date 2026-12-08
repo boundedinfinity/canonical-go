@@ -1,0 +1,6 @@
+[
+    { "name": "Male", "description": "Male.", "hl7-administrative-gender": "male", "iso-iec-5218": "1" },
+    { "name": "Female", "description": "Female.", "hl7-administrative-gender": "female", "iso-iec-5218": "2" },
+    { "name": "Other", "description": "Neither male nor female, e.g. intersex, or X on a passport.", "hl7-administrative-gender": "other" },
+    { "name": "Unknown", "description": "Not known or not stated.", "hl7-administrative-gender": "unknown", "iso-iec-5218": "0" }
+]

@@ -1,0 +1,47 @@
+[
+    {
+        "id": "97c88b29-5645-4c1d-9ffd-f85dbf387066",
+        "name": "Birth",
+        "description": "The day a person was born."
+    },
+    {
+        "id": "5b75f5b1-2894-4d7f-aada-36e1d563ad2d",
+        "name": "Death",
+        "description": "The day a person died."
+    },
+    {
+        "id": "55ab7164-7dfa-4cba-a8da-bc382d4c1fc5",
+        "name": "Marriage",
+        "description": "The day of a wedding or civil union."
+    },
+    {
+        "id": "ac264273-a880-434f-953f-26300a2e106d",
+        "name": "Divorce",
+        "description": "The day a marriage was legally ended."
+    },
+    {
+        "id": "7d5fa41b-a60c-412b-a6c5-2f44fef89c60",
+        "name": "Anniversary",
+        "description": "A date marked every year, such as the day a relationship started."
+    },
+    {
+        "id": "c57c5adc-5610-446f-9df4-76a6821d4323",
+        "name": "Graduation",
+        "description": "The day a person finished a course of study."
+    },
+    {
+        "id": "5da5da26-eb08-430a-b7ca-7a66712cfde1",
+        "name": "Hire",
+        "description": "The day a person started a job."
+    },
+    {
+        "id": "4afe14c3-87c4-4689-9768-c7678d2f817f",
+        "name": "Termination",
+        "description": "The day a person's job ended."
+    },
+    {
+        "id": "cb8e04a4-0efb-4412-8ea4-b63f35623d27",
+        "name": "Retirement",
+        "description": "The day a person retired."
+    }
+]

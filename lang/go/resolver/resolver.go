@@ -1,7 +1,7 @@
 // Package resolver looks up Entities by key (an id.ID, or a natural
 // key such as an ISO country code) when a DTO is converted back to its model.
 //
-// Source of truth: domain-model/global-notes/dto.md
+// Source of truth: canonical-entities/docs/global-notes/dto.md
 package resolver
 
 import (

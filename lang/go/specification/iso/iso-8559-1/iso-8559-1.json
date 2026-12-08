@@ -1,0 +1,17 @@
+[
+    {"id": "d6dd0c5e-3399-4b37-ad78-7176a9c161bc", "name": "Neck girth", "description": "Around the neck, just below the Adam's apple and over the base of the neck at the back."},
+    {"id": "e550530d-efd8-4f96-9940-de270b2465d3", "name": "Shoulder width", "description": "Across the back from one shoulder point to the other."},
+    {"id": "0ca368af-f640-464c-9ee9-2df9b04d23e5", "name": "Chest girth", "description": "Around the fullest part of the chest or bust, under the arms, with the tape level."},
+    {"id": "90cf24cf-e11f-4b9f-9518-ad95340fc5fa", "name": "Under bust girth", "description": "Around the ribcage directly under the bust."},
+    {"id": "3410d646-94af-46dd-ba64-969da6c3a456", "name": "Waist girth", "description": "Around the natural waist, the narrowest part of the torso between the ribs and the hips."},
+    {"id": "3c037cd1-a9dc-49d0-aef9-841dc0692128", "name": "Hip girth", "description": "Around the fullest part of the hips and buttocks, with the tape level."},
+    {"id": "86adc3be-c9dd-4073-b5e7-fd05ebe36ca1", "name": "Arm length", "description": "From the shoulder point, over the slightly bent elbow, to the wrist bone."},
+    {"id": "7df4e765-32d7-4ab5-bdef-9049d1bd5bba", "name": "Upper arm girth", "description": "Around the fullest part of the upper arm, between the shoulder and the elbow."},
+    {"id": "26b87716-55bf-46cc-b362-4c8eb20b5657", "name": "Wrist girth", "description": "Around the wrist, over the wrist bone."},
+    {"id": "f1e55636-a32b-4ada-bfdd-fc530154e679", "name": "Inside leg length", "description": "From the crotch to the floor along the inside of the leg, the inseam."},
+    {"id": "57317de9-c496-4727-a981-d9f820d95ed5", "name": "Outside leg length", "description": "From the waist to the floor along the side of the body."},
+    {"id": "0154a2ee-3d3e-4975-be8d-79e6169d80d2", "name": "Thigh girth", "description": "Around the fullest part of the upper thigh, just below the crotch."},
+    {"id": "49cec3e0-0448-48d9-8df7-60353fce5a48", "name": "Head girth", "description": "Around the head, above the eyebrows and ears and over the back of the head."},
+    {"id": "b28f1abe-0b2c-42a4-b410-d533a23584f8", "name": "Foot length", "description": "From the back of the heel to the tip of the longest toe, standing."},
+    {"id": "8e61b494-7353-44ed-afed-d15f075f902d", "name": "Hand girth", "description": "Around the hand over the knuckles, not including the thumb."}
+]

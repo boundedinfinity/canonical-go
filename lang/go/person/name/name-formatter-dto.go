@@ -1,23 +1,23 @@
 package name
 
-// Source of truth: domain-model/person/name/name-formatter.md,
-// domain-model/global-notes/dto.md
+// Source of truth: canonical-entities/name/name-formatter.md
 
 import (
 	"encoding/json"
 
 	"github.com/boundedinfinity/canonical-go/lang/go/id"
+	"github.com/boundedinfinity/canonical-go/lang/go/util/description"
 	"github.com/boundedinfinity/go-commoner/functional/optioner"
 )
 
 // NameFormatterDto is the data transfer object for NameFormatter.
-// NameFormatter holds no other Entities, so NameFormatterDto has the same
+// NameFormatter holds no other entities, so NameFormatterDto has the same
 // fields.
 type NameFormatterDto struct {
-	Id          id.ID                   `json:"id"`
-	Name        string                  `json:"name"`
-	Description optioner.Option[string] `json:"description,omitzero"`
-	Pattern     string                  `json:"pattern"`
+	Id          id.ID                                    `json:"id"`
+	Name        string                                   `json:"name"`
+	Description optioner.Option[description.Description] `json:"description,omitzero"`
+	Pattern     string                                   `json:"pattern"`
 }
 
 // Validate applies the NameFormatter rules; see NameFormatter.Validate.

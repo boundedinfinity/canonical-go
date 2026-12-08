@@ -1,7 +1,7 @@
 package affix
 
-// Source of truth: domain-model/person/affix/prefix.md,
-// domain-model/global-notes/dto.md
+// Source of truth: canonical-entities/docs/person/affix/prefix.md,
+// docs/global-notes/dto.md
 
 import (
 	"encoding/json"
@@ -9,24 +9,60 @@ import (
 
 	"github.com/boundedinfinity/canonical-go/lang/go/id"
 	"github.com/boundedinfinity/canonical-go/lang/go/resolver"
+	"github.com/boundedinfinity/canonical-go/lang/go/util/description"
 	"github.com/boundedinfinity/go-commoner/errorer"
+	"github.com/boundedinfinity/go-commoner/functional/optioner"
 )
 
 // PrefixDto is the data transfer object for Prefix. Category holds the ID of
-// the PrefixCategory instead of the category itself. JSON is flat:
-// {"id", "name", "description", "category"}.
+// the PrefixCategory instead of the category itself.
 type PrefixDto struct {
-	Affix
-	Category id.ID `json:"category"`
+	Id            id.ID                                    `json:"id"`
+	Name          string                                   `json:"name"`
+	Abbreviations optioner.Option[[]string]                `json:"abbreviations,omitzero"`
+	Description   optioner.Option[description.Description] `json:"description,omitzero"`
+	Category      id.ID                                    `json:"category"`
 }
 
-// Validate applies the Prefix rules, with Category checked as an ID.
-// Each failure wraps ErrInvalid and the field's sentinel (ErrName, etc.).
+// Validate applies the Prefix rules, with Category checked as an ID. Each
+// failure wraps ErrInvalidPrefix and the field's sentinel.
 func (this PrefixDto) Validate() error {
-	errs := []error{this.Affix.Validate()}
+	var errs []error
+
+	if err := this.Id.Validate(); err != nil {
+		errs = append(errs, errPrefixIdFn("%w", err))
+	}
+
+	if err := prefixNameValidation.Validate(this.Name); err != nil {
+		errs = append(errs, errPrefixNameFn("%w", err))
+	}
+
+	if this.Abbreviations.Defined() {
+		abbreviations := this.Abbreviations.Get()
+
+		if err := prefixAbbreviationsValidation.Validate(abbreviations); err != nil {
+			errs = append(errs, errPrefixAbbreviationsFn("%w", err))
+		}
+
+		seen := map[string]int{}
+
+		for i, abbreviation := range abbreviations {
+			if j, ok := seen[abbreviation]; ok {
+				errs = append(errs, errPrefixAbbreviationsFn("[%d] %q repeats [%d]", i, abbreviation, j))
+			} else {
+				seen[abbreviation] = i
+			}
+		}
+	}
+
+	if this.Description.Defined() {
+		if err := this.Description.Get().Validate(); err != nil {
+			errs = append(errs, errPrefixDescriptionFn("%w", err))
+		}
+	}
 
 	if err := this.Category.Validate(); err != nil {
-		errs = append(errs, errCategoryFn("%w", err))
+		errs = append(errs, errPrefixCategoryFn("%w", err))
 	}
 
 	return errorer.Join(errs...)
@@ -39,7 +75,7 @@ func (this PrefixDto) MarshalJSON() ([]byte, error) {
 }
 
 // UnmarshalJSON implements json.Unmarshaler and validates the decoded
-// PrefixDto. A JSON null leaves the PrefixDto unchanged.
+// PrefixDto. The receiver is unchanged on error or JSON null.
 func (this *PrefixDto) UnmarshalJSON(data []byte) error {
 	if string(data) == "null" {
 		return nil
@@ -62,8 +98,8 @@ func (this *PrefixDto) UnmarshalJSON(data []byte) error {
 	return nil
 }
 
-// ToModel resolves Category and returns the validated Prefix.
-// A resolution failure wraps resolver.ErrResolve.
+// ToModel resolves Category and returns the validated Prefix. A resolution
+// failure wraps resolver.ErrResolve.
 func (this PrefixDto) ToModel(categories resolver.Resolver[id.ID, PrefixCategory]) (Prefix, error) {
 	if err := this.Validate(); err != nil {
 		return Prefix{}, err
@@ -75,7 +111,13 @@ func (this PrefixDto) ToModel(categories resolver.Resolver[id.ID, PrefixCategory
 		return Prefix{}, fmt.Errorf("category %w", err)
 	}
 
-	prefix := Prefix{Affix: this.Affix, Category: category}
+	prefix := Prefix{
+		Id:            this.Id,
+		Name:          this.Name,
+		Abbreviations: this.Abbreviations,
+		Description:   this.Description,
+		Category:      category,
+	}
 
 	if err := prefix.Validate(); err != nil {
 		return Prefix{}, err
@@ -86,5 +128,11 @@ func (this PrefixDto) ToModel(categories resolver.Resolver[id.ID, PrefixCategory
 
 // ToDto returns the PrefixDto for this Prefix.
 func (this Prefix) ToDto() PrefixDto {
-	return PrefixDto{Affix: this.Affix, Category: this.Category.Id}
+	return PrefixDto{
+		Id:            this.Id,
+		Name:          this.Name,
+		Abbreviations: this.Abbreviations,
+		Description:   this.Description,
+		Category:      this.Category.Id,
+	}
 }

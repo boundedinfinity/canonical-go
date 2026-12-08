@@ -1,66 +1,71 @@
 package time
 
-// Source of truth: domain-model/measurement/time/year.md
+// Source of truth: canonical-entities/docs/measurement/time/year.md
 
 import (
 	"encoding/json"
 	"regexp"
 	"strconv"
-	"time"
 
 	"github.com/boundedinfinity/go-commoner/errorer"
 )
 
-// ErrInvalidYear is returned when a value is not a valid year.
-var ErrInvalidYear = errorer.New("invalid year")
-var errInvalidYearFn = errorer.Func(ErrInvalidYear)
+var (
+	// yearPattern is the spec's text validation rule.
+	yearPattern = regexp.MustCompile(`^-?(0|[1-9][0-9]*)$`)
 
-var yearText = regexp.MustCompile(`^-?[0-9]+$`)
+	// ErrInvalidYear is wrapped by every Year error.
+	ErrInvalidYear = errorer.New("invalid year")
+
+	errYearFn = errorer.Func(ErrInvalidYear)
+)
 
 // ZeroYear is the zero value, year 0 (1 BC). It is a valid Year.
-var ZeroYear = Year(0)
+var ZeroYear = Year{Year: 0}
 
-// Year is a year of the Gregorian calendar with no month or day, numbered by
-// ISO 8601: year 0 is 1 BC, and year -n is n + 1 BC.
+// Year is a year of the Gregorian calendar with no month or day, numbered as
+// ISO 8601 numbers years: year 0 is 1 BC and negative years are earlier still.
 //
-// It serializes as a JSON number, e.g. -1200.
-type Year int
+// It serializes as a JSON number; the text form is the decimal year.
+type Year struct {
+	Year int `json:"year"`
+}
 
 // Number returns the year number.
 func (this Year) Number() int {
-	return int(this)
+	return this.Year
+}
+
+// String returns the decimal year, e.g. 2026 or -2999.
+func (this Year) String() string {
+	return strconv.Itoa(this.Year)
 }
 
 // IsLeap reports whether the year is a leap year in the proleptic Gregorian
 // calendar. Year 0 is a leap year.
 func (this Year) IsLeap() bool {
-	if this%400 == 0 {
-		return true
+	return this.Year%4 == 0 && (this.Year%100 != 0 || this.Year%400 == 0)
+}
+
+// Compare returns -1, 0 or 1 as this Year is before, the same as or after
+// other.
+func (this Year) Compare(other Year) int {
+	switch {
+	case this.Year < other.Year:
+		return -1
+	case this.Year > other.Year:
+		return 1
+	default:
+		return 0
 	}
-
-	if this%100 == 0 {
-		return false
-	}
-
-	return this%4 == 0
 }
 
-// String returns the decimal year, e.g. "2026" or "-1200".
-func (this Year) String() string {
-	return strconv.Itoa(int(this))
-}
-
-// IsZero reports whether the Year is the zero value, year 0.
-func (this Year) IsZero() bool {
-	return this == ZeroYear
-}
-
-// Validate always returns nil: every Year, including year 0, is valid.
+// Validate returns nil: every whole number is a year.
 func (this Year) Validate() error {
 	return nil
 }
 
-// MarshalText implements encoding.TextMarshaler, so the Year can be a map key.
+// MarshalText implements encoding.TextMarshaler.
 func (this Year) MarshalText() ([]byte, error) {
 	return []byte(this.String()), nil
 }
@@ -79,49 +84,43 @@ func (this *Year) UnmarshalText(b []byte) error {
 
 // MarshalJSON implements json.Marshaler, encoding the Year as a JSON number.
 func (this Year) MarshalJSON() ([]byte, error) {
-	return json.Marshal(int(this))
+	return json.Marshal(this.Year)
 }
 
-// UnmarshalJSON implements json.Unmarshaler. It requires a JSON integer.
-// A JSON null leaves the Year unchanged.
+// UnmarshalJSON implements json.Unmarshaler. It requires a JSON number and
+// leaves the receiver unchanged on error or JSON null.
 func (this *Year) UnmarshalJSON(data []byte) error {
 	if string(data) == "null" {
 		return nil
 	}
 
-	var n int
+	var number int
 
-	if err := json.Unmarshal(data, &n); err != nil {
-		return errInvalidYearFn("%w", err)
+	if err := json.Unmarshal(data, &number); err != nil {
+		return errYearFn("%w", err)
 	}
 
-	*this = Year(n)
+	*this = Year{Year: number}
 	return nil
 }
 
-// NewYear returns the year of t, in t's own location.
-func NewYear(t time.Time) Year {
-	return Year(t.Year())
-}
-
-// ParseYear returns the Year represented by s, a decimal year with an
-// optional leading "-" ("2026", "-1200").
-// It returns an error wrapping ErrInvalidYear for anything else.
+// ParseYear returns the Year written in s: the decimal year with a leading -
+// for negative years and no leading zeros.
 func ParseYear(s string) (Year, error) {
-	if !yearText.MatchString(s) {
-		return ZeroYear, errInvalidYearFn("%q", s)
+	if !yearPattern.MatchString(s) {
+		return ZeroYear, errYearFn("%q is not a year", s)
 	}
 
-	n, err := strconv.Atoi(s)
+	number, err := strconv.Atoi(s)
 
 	if err != nil {
-		return ZeroYear, errInvalidYearFn("%q: %w", s, err)
+		return ZeroYear, errYearFn("%q: %w", s, err)
 	}
 
-	return Year(n), nil
+	return Year{Year: number}, nil
 }
 
-// MustParseYear is like ParseYear but panics if s is not a valid year.
+// MustParseYear is like ParseYear but panics on error.
 func MustParseYear(s string) Year {
 	y, err := ParseYear(s)
 
@@ -130,4 +129,9 @@ func MustParseYear(s string) Year {
 	}
 
 	return y
+}
+
+// NewYear returns a Year for the given number.
+func NewYear(number int) Year {
+	return Year{Year: number}
 }

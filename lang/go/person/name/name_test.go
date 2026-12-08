@@ -6,175 +6,131 @@ import (
 	"testing"
 
 	"github.com/boundedinfinity/canonical-go/lang/go/id"
+	"github.com/boundedinfinity/canonical-go/lang/go/label"
 	"github.com/boundedinfinity/canonical-go/lang/go/person/affix"
 	"github.com/boundedinfinity/canonical-go/lang/go/person/name"
 	"github.com/boundedinfinity/go-commoner/functional/optioner"
 	"github.com/stretchr/testify/assert"
 )
 
-func Test_New(t *testing.T) {
-	dr := affix.MustNewPrefix("Dr.", nil, "Doctor", affix.MustNewPrefixCategory("Honorific", ""))
-	jr := affix.MustNewSuffix("Jr.", nil, "Junior", affix.MustNewSuffixCategory("Generational", ""))
+const testId = "b5a5b96c-5955-44c4-8d53-2c7fd1090a02"
+
+func testPrefix() affix.Prefix {
+	return affix.MustNewPrefix("Mister", []string{"Mr."}, "", affix.MustNewPrefixCategory("Common", ""))
+}
+
+func testSuffix() affix.Suffix {
+	return affix.MustNewSuffix("Junior", []string{"Jr."}, "", affix.MustNewSuffixCategory("Generational", ""))
+}
+
+func testLabel() label.Label {
+	return label.MustNew("Legal", []string{"LG"}, "")
+}
+
+func validName(fn func(*name.Name)) name.Name {
+	n := name.Name{
+		Id:        id.MustParse(testId),
+		GivenName: optioner.Some("Mary"),
+	}
+	fn(&n)
+	return n
+}
+
+func Test_Name_Validate(t *testing.T) {
+	prefix := testPrefix()
+	suffix := testSuffix()
+	l := testLabel()
+	otherPrefix := affix.MustNewPrefix("Dame", nil, "", affix.MustNewPrefixCategory("Honorific", ""))
+	otherLabel := label.MustNew("Customer", []string{"CU"}, "")
 
 	tcs := []struct {
-		name   string
-		prefix []affix.Prefix
-		first  []string
-		middle []string
-		last   []string
-		suffix []affix.Suffix
-		errs   []error
+		name  string
+		input name.Name
+		errs  []error
 	}{
-		{name: "first only", first: []string{"Ada"}},
-		{name: "middle only", middle: []string{"Augusta"}},
-		{name: "last only", last: []string{"Lovelace"}},
-		{name: "all parts", first: []string{"Ada"}, middle: []string{"Augusta"}, last: []string{"King", "Lovelace"}},
-		{name: "with prefix", prefix: []affix.Prefix{dr}, last: []string{"Lovelace"}},
-		{name: "multiple prefixes", prefix: []affix.Prefix{dr, dr}, last: []string{"Lovelace"}},
-		{name: "with suffix", last: []string{"King"}, suffix: []affix.Suffix{jr}},
-		{name: "multiple suffixes", last: []string{"King"}, suffix: []affix.Suffix{jr, jr}},
-		{name: "part min", first: []string{"A"}},
-		{name: "part max", first: []string{strings.Repeat("a", 30)}},
-		{name: "part max counts runes", first: []string{strings.Repeat("é", 30)}},
-		{name: "no parts", errs: []error{name.ErrRequired}},
-		{name: "affixes only", prefix: []affix.Prefix{dr}, suffix: []affix.Suffix{jr}, errs: []error{name.ErrRequired}},
-		{name: "empty prefix", prefix: []affix.Prefix{}, first: []string{"Ada"}},
-		{name: "empty suffix", first: []string{"Ada"}, suffix: []affix.Suffix{}},
-		{name: "zero prefix", prefix: []affix.Prefix{{}}, first: []string{"Ada"}, errs: []error{name.ErrPrefix, affix.ErrName, affix.ErrCategory, id.ErrInvalid}},
-		{name: "invalid suffix", first: []string{"Ada"}, suffix: []affix.Suffix{jr, {Id: id.New(), Name: "Jr.", Description: optioner.Some("a"), Category: jr.Category}}, errs: []error{name.ErrSuffix, affix.ErrDescription}},
-		{name: "empty first", first: []string{}, errs: []error{name.ErrRequired}},
-		{name: "empty string", first: []string{""}, errs: []error{name.ErrFirst}},
-		{name: "part too long", last: []string{strings.Repeat("a", 31)}, errs: []error{name.ErrLast}},
-		{name: "bad element after good", first: []string{"Ada", ""}, errs: []error{name.ErrFirst}},
-		{
-			name:   "reports every failure",
-			first:  []string{""},
-			middle: []string{},
-			last:   []string{strings.Repeat("a", 31)},
-			errs:   []error{name.ErrFirst, name.ErrLast},
-		},
+		{name: "given only", input: validName(func(*name.Name) {})},
+		{name: "family only", input: validName(func(n *name.Name) { n.GivenName = optioner.None[string](); n.FamilyName = optioner.Some("Smith") })},
+		{name: "all fields", input: validName(func(n *name.Name) {
+			n.Prefixes = optioner.Some([]affix.Prefix{prefix})
+			n.MiddleNames = optioner.Some([]string{"Jane", "Ann"})
+			n.FamilyName = optioner.Some("García Márquez")
+			n.Suffixes = optioner.Some([]affix.Suffix{suffix})
+			n.Labels = optioner.Some([]label.Label{l})
+		})},
+		{name: "nil id is valid", input: validName(func(n *name.Name) { n.Id = id.Zero() })},
+		{name: "given max counts runes", input: validName(func(n *name.Name) { n.GivenName = optioner.Some(strings.Repeat("é", 100)) })},
+		{name: "neither given nor family", input: validName(func(n *name.Name) { n.GivenName = optioner.None[string]() }), errs: []error{name.ErrRequired}},
+		{name: "given empty", input: validName(func(n *name.Name) { n.GivenName = optioner.Some("") }), errs: []error{name.ErrGivenName}},
+		{name: "given too long", input: validName(func(n *name.Name) { n.GivenName = optioner.Some(strings.Repeat("a", 101)) }), errs: []error{name.ErrGivenName}},
+		{name: "middle names empty", input: validName(func(n *name.Name) { n.MiddleNames = optioner.Some([]string{}) }), errs: []error{name.ErrMiddleNames}},
+		{name: "middle name empty", input: validName(func(n *name.Name) { n.MiddleNames = optioner.Some([]string{"Jane", ""}) }), errs: []error{name.ErrMiddleNames}},
+		{name: "middle name too long", input: validName(func(n *name.Name) { n.MiddleNames = optioner.Some([]string{strings.Repeat("a", 101)}) }), errs: []error{name.ErrMiddleNames}},
+		{name: "family too long", input: validName(func(n *name.Name) { n.FamilyName = optioner.Some(strings.Repeat("a", 101)) }), errs: []error{name.ErrFamilyName}},
+		{name: "prefixes empty", input: validName(func(n *name.Name) { n.Prefixes = optioner.Some([]affix.Prefix{}) }), errs: []error{name.ErrPrefixes}},
+		{name: "prefix repeated", input: validName(func(n *name.Name) { n.Prefixes = optioner.Some([]affix.Prefix{prefix, otherPrefix, prefix}) }), errs: []error{name.ErrPrefixes}},
+		{name: "prefix invalid", input: validName(func(n *name.Name) { n.Prefixes = optioner.Some([]affix.Prefix{{Id: id.Random()}}) }), errs: []error{name.ErrPrefixes, affix.ErrInvalidPrefix, affix.ErrName}},
+		{name: "suffixes empty", input: validName(func(n *name.Name) { n.Suffixes = optioner.Some([]affix.Suffix{}) }), errs: []error{name.ErrSuffixes}},
+		{name: "suffix repeated", input: validName(func(n *name.Name) { n.Suffixes = optioner.Some([]affix.Suffix{suffix, suffix}) }), errs: []error{name.ErrSuffixes}},
+		{name: "labels empty", input: validName(func(n *name.Name) { n.Labels = optioner.Some([]label.Label{}) }), errs: []error{name.ErrLabels}},
+		{name: "label repeated", input: validName(func(n *name.Name) { n.Labels = optioner.Some([]label.Label{l, otherLabel, l}) }), errs: []error{name.ErrLabels}},
+		{name: "label invalid", input: validName(func(n *name.Name) { n.Labels = optioner.Some([]label.Label{{Id: id.Random()}}) }), errs: []error{name.ErrLabels, label.ErrInvalid, label.ErrName}},
+		{name: "reports every failure", input: name.Name{MiddleNames: optioner.Some([]string{}), Labels: optioner.Some([]label.Label{})}, errs: []error{name.ErrRequired, name.ErrMiddleNames, name.ErrLabels}},
 	}
 
 	for _, tc := range tcs {
 		t.Run(tc.name, func(tt *testing.T) {
-			actual, err := name.New(tc.prefix, tc.first, tc.middle, tc.last, tc.suffix)
+			err := tc.input.Validate()
 
 			if len(tc.errs) > 0 {
 				assert.ErrorIs(tt, err, name.ErrInvalid)
 				for _, e := range tc.errs {
 					assert.ErrorIs(tt, err, e)
 				}
-				assert.Equal(tt, name.Name{}, actual)
 				return
 			}
 
 			assert.NoError(tt, err)
-			assert.False(tt, actual.Id.IsZero())
-			assert.Equal(tt, optioner.OfSlice(tc.prefix), actual.Prefix)
-			assert.Equal(tt, tc.first, actual.First.Get())
-			assert.Equal(tt, tc.middle, actual.Middle.Get())
-			assert.Equal(tt, tc.last, actual.Last.Get())
-			assert.Equal(tt, optioner.OfSlice(tc.suffix), actual.Suffix)
 		})
 	}
 }
 
-func Test_JSON(t *testing.T) {
-	const rawId = "b12e7628-35b0-4ae5-b2d9-0f34f4828229"
-	const rawPrefixId = "0b6f1c9e-2d4a-4f3b-9c8e-7a5d3e1f2b4c"
-	const rawSuffixId = "5c3a9e1d-7b2f-4e6a-8d0c-1f4b6a2e9c7d"
+func Test_NewName(t *testing.T) {
+	actual, err := name.New(nil, " Mary ", nil, "Smith", nil, nil)
+	assert.NoError(t, err)
+	assert.False(t, actual.Id.IsZero())
+	assert.Equal(t, optioner.Some(" Mary "), actual.GivenName)
+	assert.Equal(t, optioner.Some("Smith"), actual.FamilyName)
+	assert.False(t, actual.MiddleNames.Defined())
 
-	const rawCategoryId = "9a7e4c2b-1d3f-4b5a-8e6c-2f0d9b8a7c6e"
+	invalid, err := name.New(nil, "", nil, "", nil, nil)
+	assert.ErrorIs(t, err, name.ErrRequired)
+	assert.Equal(t, name.Name{}, invalid)
 
-	dr := affix.Prefix{
-		Id:          id.MustParse(rawPrefixId),
-		Name:        "Dr.",
-		Description: optioner.Some("Doctor"),
-		Category:    affix.PrefixCategory{Id: id.MustParse(rawCategoryId), Name: "Honorific"},
-	}
-	jr := affix.Suffix{
-		Id:          id.MustParse(rawSuffixId),
-		Name:        "Jr.",
-		Description: optioner.Some("Junior"),
-		Category:    affix.SuffixCategory{Id: id.MustParse(rawCategoryId), Name: "Generational"},
-	}
-
-	tcs := []struct {
-		name     string
-		input    name.Name
-		expected string
-	}{
-		{
-			name:     "absent parts are omitted",
-			input:    name.Name{Id: id.MustParse(rawId), First: optioner.OfSlice([]string{"Ada"})},
-			expected: `{"id":"` + rawId + `","first":["Ada"]}`,
-		},
-		{
-			name: "all parts",
-			input: name.MustCreate(
-				id.MustParse(rawId),
-				[]affix.Prefix{dr},
-				[]string{"Ada"},
-				[]string{"Augusta"},
-				[]string{"King", "Lovelace"},
-				[]affix.Suffix{jr},
-			),
-			expected: `{"id":"` + rawId + `",` +
-				`"prefix":[{"id":"` + rawPrefixId + `","name":"Dr.","description":"Doctor","category":{"id":"` + rawCategoryId + `","name":"Honorific"}}],` +
-				`"first":["Ada"],"middle":["Augusta"],"last":["King","Lovelace"],` +
-				`"suffix":[{"id":"` + rawSuffixId + `","name":"Jr.","description":"Junior","category":{"id":"` + rawCategoryId + `","name":"Generational"}}]}`,
-		},
-	}
-
-	for _, tc := range tcs {
-		t.Run(tc.name, func(tt *testing.T) {
-			data, err := json.Marshal(tc.input)
-			assert.NoError(tt, err)
-			assert.JSONEq(tt, tc.expected, string(data))
-
-			var actual name.Name
-			assert.NoError(tt, json.Unmarshal(data, &actual))
-			assert.Equal(tt, tc.input, actual)
-		})
-	}
+	assert.Panics(t, func() { name.MustNew(nil, "", nil, "", nil, nil) })
 }
 
-func Test_UnmarshalJSON_invalid(t *testing.T) {
-	const rawId = `"b12e7628-35b0-4ae5-b2d9-0f34f4828229"`
+func Test_Name_JSON(t *testing.T) {
+	prefix := testPrefix()
+	actual := name.Name{Id: id.MustParse(testId), GivenName: optioner.Some("Mary"), Prefixes: optioner.Some([]affix.Prefix{prefix})}
 
-	tcs := []struct {
-		name  string
-		input string
-		err   error
-	}{
-		{name: "missing id", input: `{"first":["Ada"]}`, err: name.ErrId},
-		{name: "bad id", input: `{"id":"nope","first":["Ada"]}`, err: id.ErrInvalid},
-		{name: "no parts", input: `{"id":` + rawId + `}`, err: name.ErrRequired},
-		{name: "null parts", input: `{"id":` + rawId + `,"first":null}`, err: name.ErrRequired},
-		{name: "empty array", input: `{"id":` + rawId + `,"first":[]}`, err: name.ErrFirst},
-		{name: "empty string", input: `{"id":` + rawId + `,"last":[""]}`, err: name.ErrLast},
-		{name: "empty prefix", input: `{"id":` + rawId + `,"prefix":[],"first":["Ada"]}`, err: name.ErrPrefix},
-		{name: "empty suffix", input: `{"id":` + rawId + `,"first":["Ada"],"suffix":[]}`, err: name.ErrSuffix},
-		{name: "invalid prefix", input: `{"id":` + rawId + `,"prefix":[{"id":` + rawId + `,"name":"","category":{"id":` + rawId + `,"name":"Honorific"}}],"first":["Ada"]}`, err: affix.ErrName},
-		{name: "prefix without category", input: `{"id":` + rawId + `,"prefix":[{"id":` + rawId + `,"name":"Dr."}],"first":["Ada"]}`, err: affix.ErrCategory},
-		{name: "invalid suffix", input: `{"id":` + rawId + `,"first":["Ada"],"suffix":[{"id":"nope"}]}`, err: id.ErrInvalid},
-	}
+	raw, err := json.Marshal(actual)
+	assert.NoError(t, err)
+	assert.JSONEq(t, `{"id":"`+testId+`","given-name":"Mary","prefixes":[`+mustJSON(t, prefix)+`]}`, string(raw))
 
-	for _, tc := range tcs {
-		t.Run(tc.name, func(tt *testing.T) {
-			var actual name.Name
-			err := json.Unmarshal([]byte(tc.input), &actual)
+	var decoded name.Name
+	assert.NoError(t, json.Unmarshal(raw, &decoded))
+	assert.Equal(t, actual, decoded)
 
-			assert.ErrorIs(tt, err, tc.err)
-			assert.Equal(tt, name.Name{}, actual)
-		})
-	}
+	var unchanged name.Name = actual
+	assert.NoError(t, json.Unmarshal([]byte(`null`), &unchanged))
+	assert.Equal(t, actual, unchanged)
+
+	assert.ErrorIs(t, json.Unmarshal([]byte(`{"id":"`+testId+`"}`), &decoded), name.ErrRequired)
 }
 
-func Test_UnmarshalJSON_null(t *testing.T) {
-	expected := name.MustNew(nil, []string{"Ada"}, nil, nil, nil)
-	actual := expected
-
-	assert.NoError(t, json.Unmarshal([]byte(`null`), &actual))
-	assert.Equal(t, expected, actual)
+func mustJSON(t *testing.T, v any) string {
+	t.Helper()
+	raw, err := json.Marshal(v)
+	assert.NoError(t, err)
+	return string(raw)
 }

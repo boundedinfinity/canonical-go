@@ -9,160 +9,133 @@ import (
 	"github.com/stretchr/testify/assert"
 )
 
-func Test_Week_Days(t *testing.T) {
-	tcs := []struct {
-		name     string
-		input    time.Week
-		first    time.DayOfWeek
-		last     time.DayOfWeek
-		expected []time.DayOfWeek
-	}{
-		{
-			name:     "zero value starts on Monday",
-			input:    time.Week{},
-			first:    time.Monday,
-			last:     time.Sunday,
-			expected: []time.DayOfWeek{time.Monday, time.Tuesday, time.Wednesday, time.Thursday, time.Friday, time.Saturday, time.Sunday},
-		},
-		{
-			name:     "default week",
-			input:    time.DefaultWeek,
-			first:    time.Monday,
-			last:     time.Sunday,
-			expected: time.DaysOfWeek,
-		},
-		{
-			name:     "sunday start",
-			input:    time.MustNewWeek(time.Sunday),
-			first:    time.Sunday,
-			last:     time.Saturday,
-			expected: []time.DayOfWeek{time.Sunday, time.Monday, time.Tuesday, time.Wednesday, time.Thursday, time.Friday, time.Saturday},
-		},
-		{
-			name:     "saturday start",
-			input:    time.MustNewWeek(time.Saturday),
-			first:    time.Saturday,
-			last:     time.Friday,
-			expected: []time.DayOfWeek{time.Saturday, time.Sunday, time.Monday, time.Tuesday, time.Wednesday, time.Thursday, time.Friday},
-		},
-		{
-			name:     "wednesday start",
-			input:    time.MustNewWeek(time.Wednesday),
-			first:    time.Wednesday,
-			last:     time.Tuesday,
-			expected: []time.DayOfWeek{time.Wednesday, time.Thursday, time.Friday, time.Saturday, time.Sunday, time.Monday, time.Tuesday},
-		},
-	}
+func Test_Week_Default(t *testing.T) {
+	week := time.Week{}
 
-	for _, tc := range tcs {
-		t.Run(tc.name, func(tt *testing.T) {
-			assert.Equal(tt, tc.first, tc.input.First())
-			assert.Equal(tt, tc.last, tc.input.Last())
-			assert.Equal(tt, tc.expected, tc.input.Days())
+	assert.Equal(t, time.Monday, week.First())
+	assert.Equal(t, time.Sunday, week.Last())
 
-			for i, d := range tc.expected {
-				assert.Equal(tt, i+1, tc.input.Position(d), "Position(%s)", d)
-			}
-		})
-	}
+	days := week.Days()
+	assert.Len(t, days, 7)
+	assert.Equal(t, time.Monday, days[0])
+	assert.Equal(t, time.Sunday, days[6])
+	assert.True(t, week.Equal(time.DefaultWeek))
 }
 
-func Test_Week_Position_Invalid(t *testing.T) {
-	assert.Equal(t, 0, time.DefaultWeek.Position(time.ZeroDayOfWeek))
-	assert.Equal(t, 0, time.DefaultWeek.Position(time.DayOfWeek(8)))
-}
+func Test_Week_CustomFirst(t *testing.T) {
+	week := time.MustNewWeek(optioner.Some(time.Wednesday))
 
-func Test_Week_Compare(t *testing.T) {
-	monday := time.DefaultWeek
-	sunday := time.MustNewWeek(time.Sunday)
+	assert.Equal(t, time.Wednesday, week.First())
+	assert.Equal(t, time.Tuesday, week.Last())
 
-	assert.Equal(t, -1, monday.Compare(time.Monday, time.Sunday))
-	assert.Equal(t, 1, sunday.Compare(time.Monday, time.Sunday), "Sunday comes first in a Sunday week")
-	assert.Equal(t, 0, sunday.Compare(time.Friday, time.Friday))
-	assert.Equal(t, -1, sunday.Compare(time.Sunday, time.Saturday))
-	assert.Equal(t, 1, monday.Compare(time.Sunday, time.Saturday))
-}
+	days := week.Days()
+	assert.Equal(t, time.Wednesday, days[0])
+	assert.Equal(t, time.Tuesday, days[6])
 
-func Test_Week_Number_Unchanged(t *testing.T) {
-	sunday := time.MustNewWeek(time.Sunday)
+	assert.Equal(t, 1, week.Position(time.Wednesday))
+	assert.Equal(t, 7, week.Position(time.Tuesday))
+	assert.Equal(t, 0, week.Position(time.DayOfWeek{}))
+	assert.Equal(t, -1, week.Compare(time.Wednesday, time.Thursday))
+	assert.Equal(t, 1, week.Compare(time.Thursday, time.Wednesday))
 
-	assert.Equal(t, 7, sunday.First().Number(), "Number stays ISO 8601")
-	assert.Equal(t, 1, sunday.Position(time.Sunday))
-}
-
-func Test_Week_Validate(t *testing.T) {
-	assert.NoError(t, time.Week{}.Validate())
-	assert.NoError(t, time.DefaultWeek.Validate())
-	assert.NoError(t, time.MustNewWeek(time.Sunday).Validate())
-
-	err := time.Week{Start: optioner.Some(time.ZeroDayOfWeek)}.Validate()
-	assert.ErrorIs(t, err, time.ErrInvalidWeek)
-	assert.ErrorIs(t, err, time.ErrStart)
-	assert.ErrorIs(t, err, time.ErrInvalidDayOfWeek)
-}
-
-func Test_NewWeek(t *testing.T) {
-	actual, err := time.NewWeek(time.Sunday)
-	assert.NoError(t, err)
-	assert.Equal(t, time.Sunday, actual.First())
-
-	actual, err = time.NewWeek(time.ZeroDayOfWeek)
-	assert.NoError(t, err, "zero start is treated as not present")
-	assert.False(t, actual.Start.Defined())
-	assert.Equal(t, time.Monday, actual.First())
-
-	_, err = time.NewWeek(time.DayOfWeek(8))
-	assert.ErrorIs(t, err, time.ErrInvalidWeek)
-
-	assert.Panics(t, func() { time.MustNewWeek(time.DayOfWeek(8)) })
+	assert.False(t, week.Equal(time.Week{}))
 }
 
 func Test_Week_JSON(t *testing.T) {
-	data, err := json.Marshal(time.MustNewWeek(time.Sunday))
+	week := time.MustNewWeek(optioner.Some(time.Wednesday))
+
+	data, err := json.Marshal(week)
 	assert.NoError(t, err)
-	assert.JSONEq(t, `{"start":"Sunday"}`, string(data))
 
-	data, err = json.Marshal(time.Week{})
-	assert.NoError(t, err)
-	assert.JSONEq(t, `{}`, string(data), "absent start is omitted")
+	var decoded time.Week
+	assert.NoError(t, json.Unmarshal(data, &decoded))
+	assert.True(t, week.Equal(decoded))
 
-	var actual time.Week
-	assert.NoError(t, json.Unmarshal([]byte(`{"start":"sun"}`), &actual))
-	assert.Equal(t, time.Sunday, actual.First())
-
-	actual = time.Week{}
-	assert.NoError(t, json.Unmarshal([]byte(`{}`), &actual))
-	assert.Equal(t, time.Monday, actual.First())
+	assert.NoError(t, json.Unmarshal([]byte(`{}`), &decoded))
+	assert.Equal(t, time.Monday, decoded.First())
 }
 
-func Test_Week_UnmarshalJSON(t *testing.T) {
-	sunday := time.MustNewWeek(time.Sunday)
-
+func Test_ClockFormat_FormatHour(t *testing.T) {
 	tcs := []struct {
 		name     string
-		input    string
-		start    time.Week
-		expected time.DayOfWeek
-		err      error
+		cycle    string
+		hour     int
+		expected string
 	}{
-		{name: "start", input: `{"start":"Saturday"}`, expected: time.Saturday},
-		{name: "no start", input: `{}`, expected: time.Monday},
-		{name: "null leaves value unchanged", input: `null`, start: sunday, expected: time.Sunday},
-		{name: "invalid start leaves value unchanged", input: `{"start":"Funday"}`, start: sunday, expected: time.Sunday, err: time.ErrInvalidDayOfWeek},
+		{"h12 midnight", "h12", 0, "12 AM"},
+		{"h12 noon", "h12", 12, "12 PM"},
+		{"h12 afternoon", "h12", 13, "1 PM"},
+		{"h11 midnight", "h11", 0, "0 AM"},
+		{"h11 noon", "h11", 12, "0 PM"},
+		{"h11 afternoon", "h11", 13, "1 PM"},
+		{"h23 midnight", "h23", 0, "00"},
+		{"h23 afternoon", "h23", 13, "13"},
+		{"h24 midnight", "h24", 0, "24"},
+		{"h24 afternoon", "h24", 13, "13"},
 	}
 
 	for _, tc := range tcs {
 		t.Run(tc.name, func(tt *testing.T) {
-			actual := tc.start
-			err := actual.UnmarshalJSON([]byte(tc.input))
-
-			if tc.err != nil {
-				assert.ErrorIs(tt, err, tc.err)
-			} else {
-				assert.NoError(tt, err)
+			name := "12-hour"
+			if tc.cycle == "h23" || tc.cycle == "h24" {
+				name = "24-hour"
 			}
 
-			assert.Equal(tt, tc.expected, actual.First())
+			format := time.MustNewClockFormat(name, tc.cycle)
+			text, err := format.FormatHour(time.HourOfDay{Hour: tc.hour})
+			assert.NoError(tt, err)
+			assert.Equal(tt, tc.expected, text)
+
+			back, err := format.ParseHour(text)
+			assert.NoError(tt, err)
+			assert.Equal(tt, tc.hour, back.Hour)
 		})
 	}
+}
+
+func Test_ClockFormat_ParseHour(t *testing.T) {
+	h12 := time.MustNewClockFormat("12-hour", "h12")
+	h24 := time.MustNewClockFormat("24-hour", "h24")
+
+	for _, input := range []string{"0 AM", "13 PM", "1PM", "nope"} {
+		_, err := h12.ParseHour(input)
+		assert.ErrorIs(t, err, time.ErrInvalidClockFormat, input)
+	}
+
+	for _, input := range []string{"0", "25", "nope"} {
+		_, err := h24.ParseHour(input)
+		assert.ErrorIs(t, err, time.ErrInvalidClockFormat, input)
+	}
+
+	hour, err := h24.ParseHour("24")
+	assert.NoError(t, err)
+	assert.Equal(t, 0, hour.Hour)
+
+	_, err = h12.FormatHour(time.HourOfDay{Hour: 24})
+	assert.ErrorIs(t, err, time.ErrInvalidClockFormat)
+}
+
+func Test_ClockFormat_Validate(t *testing.T) {
+	assert.NoError(t, time.MustNewClockFormat("24-hour", "h23").Validate())
+	assert.ErrorIs(t, time.ClockFormat{Name: "12-hour", HourCycle: "h23"}.Validate(), time.ErrInvalidClockFormat)
+	assert.ErrorIs(t, time.ClockFormat{Name: "24-hour", HourCycle: "h12"}.Validate(), time.ErrInvalidClockFormat)
+	assert.ErrorIs(t, time.ClockFormat{Name: "13-hour", HourCycle: "h23"}.Validate(), time.ErrInvalidClockFormat)
+	assert.ErrorIs(t, time.ClockFormat{Name: "24-hour", HourCycle: "h25"}.Validate(), time.ErrInvalidClockFormat)
+}
+
+func Test_HourOfDay(t *testing.T) {
+	assert.NoError(t, time.HourOfDay{Hour: 0}.Validate())
+	assert.NoError(t, time.HourOfDay{Hour: 23}.Validate())
+	assert.ErrorIs(t, time.HourOfDay{Hour: -1}.Validate(), time.ErrInvalidHourOfDay)
+	assert.ErrorIs(t, time.HourOfDay{Hour: 24}.Validate(), time.ErrInvalidHourOfDay)
+
+	data, err := json.Marshal(time.HourOfDay{Hour: 9})
+	assert.NoError(t, err)
+	assert.Equal(t, `{"hour":9}`, string(data))
+
+	var decoded time.HourOfDay
+	assert.NoError(t, json.Unmarshal(data, &decoded))
+	assert.Equal(t, 9, decoded.Hour)
+
+	assert.ErrorIs(t, json.Unmarshal([]byte(`{"hour":24}`), &decoded), time.ErrInvalidHourOfDay)
 }

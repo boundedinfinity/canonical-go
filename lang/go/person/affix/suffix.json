@@ -1,0 +1,146 @@
+[
+    {
+        "id": "d4033138-e658-4b34-a2fa-55aefeff1250",
+        "name": "Junior",
+        "abbreviations": [
+            "Jr."
+        ],
+        "category": "60224540-d919-44e5-92c1-92ab955fb6ae"
+    },
+    {
+        "id": "45a411d5-bf49-4693-92f5-2ac3d50bc177",
+        "name": "Senior",
+        "abbreviations": [
+            "Sr."
+        ],
+        "description": "Used after the name of a father who shares his name with his son.",
+        "category": "60224540-d919-44e5-92c1-92ab955fb6ae"
+    },
+    {
+        "id": "1c53273b-5176-4ffb-b235-40171aa49a1f",
+        "name": "the Second",
+        "abbreviations": [
+            "II"
+        ],
+        "description": "Used after the name of the second person in a family to have the same name.",
+        "category": "60224540-d919-44e5-92c1-92ab955fb6ae"
+    },
+    {
+        "id": "58acd83a-e384-4a70-ad31-b46d1ee9fbd6",
+        "name": "the Third",
+        "abbreviations": [
+            "III"
+        ],
+        "description": "Used after the name of the third person in a family to have the same name.",
+        "category": "60224540-d919-44e5-92c1-92ab955fb6ae"
+    },
+    {
+        "id": "0dd5e5a1-60e3-430c-95a2-20788dfc9801",
+        "name": "the Fourth",
+        "abbreviations": [
+            "IV"
+        ],
+        "description": "Used after the name of the fourth person in a family to have the same name.",
+        "category": "60224540-d919-44e5-92c1-92ab955fb6ae"
+    },
+    {
+        "id": "2a0b00cd-6d52-4390-9c5f-c0c3742084c6",
+        "name": "Bachelor of Arts",
+        "abbreviations": [
+            "BA",
+            "AB"
+        ],
+        "description": "A degree from a university or other institution of higher learning awarded for an undergraduate program in the arts or other disciplines.",
+        "category": "87b50ae5-6623-4a9e-877e-d50350c2be57"
+    },
+    {
+        "id": "762aa3e5-a6cc-4ce0-bf08-da1cdb2dbbfe",
+        "name": "Bachelor of Science",
+        "abbreviations": [
+            "BS",
+            "B.Sc.",
+            "SB",
+            "ScB"
+        ],
+        "description": "A degree from a university or other institution of higher learning awarded for an undergraduate program in the sciences.",
+        "category": "87b50ae5-6623-4a9e-877e-d50350c2be57"
+    },
+    {
+        "id": "db62081e-82e4-491e-b070-cf89bab1eaa2",
+        "name": "Master of Arts",
+        "abbreviations": [
+            "MA"
+        ],
+        "description": "A degree from a university or other institution of higher learning awarded for a graduate program in the arts, humanities or social sciences.",
+        "category": "87b50ae5-6623-4a9e-877e-d50350c2be57"
+    },
+    {
+        "id": "9037ba72-86c2-4387-97ca-4c377e77fa6f",
+        "name": "Master of Science",
+        "abbreviations": [
+            "MS",
+            "M.Sc.",
+            "MSc"
+        ],
+        "description": "A degree from a university or other institution of higher learning awarded for a graduate program in the sciences.",
+        "category": "87b50ae5-6623-4a9e-877e-d50350c2be57"
+    },
+    {
+        "id": "ef9877ba-d385-4ba6-b828-e62c77e24b6a",
+        "name": "Master of Business Administration",
+        "abbreviations": [
+            "MBA"
+        ],
+        "category": "87b50ae5-6623-4a9e-877e-d50350c2be57"
+    },
+    {
+        "id": "17138bb7-8417-44fd-9833-33d64b55ee06",
+        "name": "Master of Economics",
+        "abbreviations": [
+            "MS",
+            "MEc",
+            "MEcon",
+            "MA"
+        ],
+        "category": "87b50ae5-6623-4a9e-877e-d50350c2be57"
+    },
+    {
+        "id": "2c223c49-6a90-4e90-9f43-a4ca58ae1ca4",
+        "name": "Doctor of Philosophy",
+        "abbreviations": [
+            "PhD",
+            "Ph.D."
+        ],
+        "description": "A doctoral research degree from a university or other institution of higher learning.",
+        "category": "87b50ae5-6623-4a9e-877e-d50350c2be57"
+    },
+    {
+        "id": "bb87720d-f4ba-4a31-a324-94927a6e3345",
+        "name": "Doctor of Medicine",
+        "abbreviations": [
+            "MD",
+            "M.D."
+        ],
+        "description": "A professional degree awarded to a person who has completed medical school.",
+        "category": "87b50ae5-6623-4a9e-877e-d50350c2be57"
+    },
+    {
+        "id": "75048261-2c21-45db-9d4e-1bff9b8e9c21",
+        "name": "Juris Doctor",
+        "abbreviations": [
+            "JD",
+            "J.D."
+        ],
+        "description": "A professional degree awarded to a person who has completed law school.",
+        "category": "87b50ae5-6623-4a9e-877e-d50350c2be57"
+    },
+    {
+        "id": "8caf4a05-75b0-498f-b0cc-c7018b4856c1",
+        "name": "Esquire",
+        "abbreviations": [
+            "Esq."
+        ],
+        "description": "Used after the name of a lawyer.",
+        "category": "1bf2dc49-427a-4e8e-9e27-449234f53872"
+    }
+]

@@ -3,28 +3,72 @@ package affix_test
 import (
 	"encoding/json"
 	"errors"
+	"strings"
 	"testing"
 
 	"github.com/boundedinfinity/canonical-go/lang/go/id"
 	"github.com/boundedinfinity/canonical-go/lang/go/person/affix"
 	"github.com/boundedinfinity/canonical-go/lang/go/resolver"
+	"github.com/boundedinfinity/canonical-go/lang/go/util/description"
 	"github.com/boundedinfinity/go-commoner/functional/optioner"
 	"github.com/stretchr/testify/assert"
 )
 
-func Test_SuffixDto_ToDto(t *testing.T) {
+func Test_Suffix_ToDto(t *testing.T) {
 	category := affix.MustNewSuffixCategory("Generational", "")
-	model := affix.MustNewSuffix("Jr.", nil, "Junior", category)
+	model := affix.MustNewSuffix("Junior", []string{"Jr."}, "A son with his father's name.", category)
 
-	dto := model.ToDto()
+	assert.Equal(t, affix.SuffixDto{
+		Id:            model.Id,
+		Name:          "Junior",
+		Abbreviations: optioner.Some([]string{"Jr."}),
+		Description:   optioner.Some(description.Description("A son with his father's name.")),
+		Category:      category.Id,
+	}, model.ToDto())
+}
 
-	assert.Equal(t, model.Affix, dto.Affix)
-	assert.Equal(t, category.Id, dto.Category)
+func Test_SuffixDto_Validate(t *testing.T) {
+	valid := affix.MustNewSuffix("Junior", []string{"Jr."}, "", affix.MustNewSuffixCategory("Generational", "")).ToDto()
+
+	modify := func(fn func(*affix.SuffixDto)) affix.SuffixDto {
+		d := valid
+		fn(&d)
+		return d
+	}
+
+	tcs := []struct {
+		name  string
+		input affix.SuffixDto
+		errs  []error
+	}{
+		{name: "valid", input: valid},
+		{name: "nil category id is valid", input: modify(func(d *affix.SuffixDto) { d.Category = id.Zero() })},
+		{name: "name empty", input: modify(func(d *affix.SuffixDto) { d.Name = "" }), errs: []error{affix.ErrName}},
+		{name: "abbreviation too long", input: modify(func(d *affix.SuffixDto) { d.Abbreviations = optioner.Some([]string{strings.Repeat("a", 11)}) }), errs: []error{affix.ErrAbbreviations}},
+		{name: "abbreviation repeated", input: modify(func(d *affix.SuffixDto) { d.Abbreviations = optioner.Some([]string{"Jr.", "Jr."}) }), errs: []error{affix.ErrAbbreviations}},
+		{name: "description empty", input: modify(func(d *affix.SuffixDto) { d.Description = optioner.Some(description.Description("")) }), errs: []error{affix.ErrDescription}},
+	}
+
+	for _, tc := range tcs {
+		t.Run(tc.name, func(tt *testing.T) {
+			err := tc.input.Validate()
+
+			if len(tc.errs) > 0 {
+				assert.ErrorIs(tt, err, affix.ErrInvalidSuffix)
+				for _, e := range tc.errs {
+					assert.ErrorIs(tt, err, e)
+				}
+				return
+			}
+
+			assert.NoError(tt, err)
+		})
+	}
 }
 
 func Test_SuffixDto_ToModel(t *testing.T) {
 	category := affix.MustNewSuffixCategory("Generational", "")
-	invalidCategory := affix.SuffixCategory{Id: id.New(), Name: ""}
+	invalidCategory := affix.SuffixCategory{Id: id.Random()}
 	errNotFound := errors.New("not found")
 
 	categories := resolver.Func[id.ID, affix.SuffixCategory](func(i id.ID) (affix.SuffixCategory, error) {
@@ -38,45 +82,29 @@ func Test_SuffixDto_ToModel(t *testing.T) {
 		return affix.SuffixCategory{}, errNotFound
 	})
 
-	valid := affix.MustNewSuffix("Jr.", nil, "Junior", category)
+	model := affix.MustNewSuffix("Junior", []string{"Jr."}, "", category)
+
+	withCategory := func(c id.ID) affix.SuffixDto {
+		d := model.ToDto()
+		d.Category = c
+		return d
+	}
 
 	tcs := []struct {
-		name       string
-		input      affix.SuffixDto
-		categories resolver.Resolver[id.ID, affix.SuffixCategory]
-		expected   affix.Suffix
-		errs       []error
+		name     string
+		input    affix.SuffixDto
+		expected affix.Suffix
+		errs     []error
 	}{
-		{name: "round trip", input: valid.ToDto(), categories: categories, expected: valid},
-		{
-			name:       "invalid dto",
-			input:      affix.SuffixDto{Affix: affix.Affix{Id: id.New()}},
-			categories: categories,
-			errs:       []error{affix.ErrInvalid, affix.ErrName, affix.ErrCategory, id.ErrInvalid},
-		},
-		{
-			name:       "unknown category",
-			input:      affix.SuffixDto{Affix: valid.Affix, Category: id.New()},
-			categories: categories,
-			errs:       []error{resolver.ErrResolve, errNotFound},
-		},
-		{
-			name:       "nil resolver",
-			input:      valid.ToDto(),
-			categories: nil,
-			errs:       []error{resolver.ErrResolve, resolver.ErrNoResolver},
-		},
-		{
-			name:       "resolved category is invalid",
-			input:      affix.SuffixDto{Affix: valid.Affix, Category: invalidCategory.Id},
-			categories: categories,
-			errs:       []error{affix.ErrInvalid, affix.ErrCategory, affix.ErrInvalidCategory},
-		},
+		{name: "round trip", input: model.ToDto(), expected: model},
+		{name: "invalid dto", input: affix.SuffixDto{}, errs: []error{affix.ErrInvalidSuffix, affix.ErrName}},
+		{name: "unknown category", input: withCategory(id.Random()), errs: []error{resolver.ErrResolve, errNotFound}},
+		{name: "invalid resolved category", input: withCategory(invalidCategory.Id), errs: []error{affix.ErrInvalidSuffix, affix.ErrCategory, affix.ErrInvalidSuffixCategory}},
 	}
 
 	for _, tc := range tcs {
 		t.Run(tc.name, func(tt *testing.T) {
-			actual, err := tc.input.ToModel(tc.categories)
+			actual, err := tc.input.ToModel(categories)
 
 			if len(tc.errs) > 0 {
 				for _, e := range tc.errs {
@@ -93,74 +121,20 @@ func Test_SuffixDto_ToModel(t *testing.T) {
 }
 
 func Test_SuffixDto_JSON(t *testing.T) {
-	const rawId = "b12e7628-35b0-4ae5-b2d9-0f34f4828229"
-	const rawCategoryId = "0b6f1c9e-2d4a-4f3b-9c8e-7a5d3e1f2b4c"
+	category := affix.MustNewSuffixCategory("Generational", "")
+	dto := affix.MustNewSuffix("Junior", []string{"Jr."}, "", category).ToDto()
 
-	tcs := []struct {
-		name     string
-		input    affix.SuffixDto
-		expected string
-	}{
-		{
-			name:     "absent description is omitted",
-			input:    affix.SuffixDto{Id: id.MustParse(rawId), Name: "Jr.", Category: id.MustParse(rawCategoryId)},
-			expected: `{"id":"` + rawId + `","name":"Jr.","category":"` + rawCategoryId + `"}`,
-		},
-		{
-			name: "all fields",
-			input: affix.SuffixDto{
-				Id:          id.MustParse(rawId),
-				Name:        "Jr.",
-				Description: optioner.Some("Junior"),
-				Category:    id.MustParse(rawCategoryId),
-			},
-			expected: `{"id":"` + rawId + `","name":"Jr.","description":"Junior","category":"` + rawCategoryId + `"}`,
-		},
-	}
+	data, err := json.Marshal(dto)
+	assert.NoError(t, err)
+	assert.Contains(t, string(data), `"category":"`+category.Id.String()+`"`)
 
-	for _, tc := range tcs {
-		t.Run(tc.name, func(tt *testing.T) {
-			data, err := json.Marshal(tc.input)
-			assert.NoError(tt, err)
-			assert.JSONEq(tt, tc.expected, string(data))
+	var actual affix.SuffixDto
+	assert.NoError(t, json.Unmarshal(data, &actual))
+	assert.Equal(t, dto, actual)
 
-			var actual affix.SuffixDto
-			assert.NoError(tt, json.Unmarshal(data, &actual))
-			assert.Equal(tt, tc.input, actual)
-		})
-	}
-}
-
-func Test_SuffixDto_UnmarshalJSON_invalid(t *testing.T) {
-	const rawId = `"b12e7628-35b0-4ae5-b2d9-0f34f4828229"`
-
-	tcs := []struct {
-		name  string
-		input string
-		err   error
-	}{
-		{name: "missing id", input: `{"name":"Jr.","category":` + rawId + `}`, err: affix.ErrId},
-		{name: "missing name", input: `{"id":` + rawId + `,"category":` + rawId + `}`, err: affix.ErrName},
-		{name: "missing category", input: `{"id":` + rawId + `,"name":"Jr."}`, err: affix.ErrCategory},
-		{name: "bad category id", input: `{"id":` + rawId + `,"name":"Jr.","category":"nope"}`, err: id.ErrInvalid},
-		{name: "embedded category object", input: `{"id":` + rawId + `,"name":"Jr.","category":{"id":` + rawId + `}}`, err: id.ErrInvalid},
-	}
-
-	for _, tc := range tcs {
-		t.Run(tc.name, func(tt *testing.T) {
-			var actual affix.SuffixDto
-			err := json.Unmarshal([]byte(tc.input), &actual)
-
-			assert.ErrorIs(tt, err, tc.err)
-			assert.Equal(tt, affix.SuffixDto{}, actual)
-		})
-	}
-}
-
-func Test_SuffixDto_UnmarshalJSON_null(t *testing.T) {
-	expected := affix.MustNewSuffix("Jr.", nil, "", affix.MustNewSuffixCategory("Generational", "")).ToDto()
-	actual := expected
+	assert.ErrorIs(t, json.Unmarshal([]byte(`{"name":""}`), &actual), affix.ErrName)
+	assert.Equal(t, dto, actual, "unchanged on error")
 
 	assert.NoError(t, json.Unmarshal([]byte(`null`), &actual))
-	assert.Equal(t, expected, actual)
+	assert.Equal(t, dto, actual)
 }

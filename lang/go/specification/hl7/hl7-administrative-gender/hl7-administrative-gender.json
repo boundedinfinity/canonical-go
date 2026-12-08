@@ -1,0 +1,6 @@
+[
+    { "code": "male", "name": "Male", "description": "Male." },
+    { "code": "female", "name": "Female", "description": "Female." },
+    { "code": "other", "name": "Other", "description": "Neither male nor female." },
+    { "code": "unknown", "name": "Unknown", "description": "The gender isn't known." }
+]

@@ -1,0 +1,14 @@
+[
+    {
+        "id": "924ef6d6-3b99-4f6b-8d42-c8d269cb7e2c",
+        "name": "Western",
+        "description": "Given names, then middle names, then family names.",
+        "pattern": "{given} {middle} {family}"
+    },
+    {
+        "id": "d380326c-f807-4a9c-bb69-e00a0a7fced6",
+        "name": "Eastern",
+        "description": "Family names, then given names, then middle names.",
+        "pattern": "{family} {given} {middle}"
+    }
+]

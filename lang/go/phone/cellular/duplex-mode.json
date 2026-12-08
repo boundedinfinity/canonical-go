@@ -1,0 +1,22 @@
+[
+    {
+        "id": "5e80bd70-c510-4e76-9909-7db499b174e0",
+        "abbreviation": "FDD",
+        "name": "Frequency Division Duplex"
+    },
+    {
+        "id": "c4636979-d3b8-4fe5-8fc0-bfb56160073c",
+        "abbreviation": "TDD",
+        "name": "Time Division Duplex"
+    },
+    {
+        "id": "7df93c63-d43b-4d2a-810b-cdcfa50eb16f",
+        "abbreviation": "SDL",
+        "name": "Supplemental Downlink"
+    },
+    {
+        "id": "fb050edc-bf70-424e-b72d-28318df3e648",
+        "abbreviation": "SDO",
+        "name": "Standalone Downlink Only"
+    }
+]

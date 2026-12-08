@@ -1,0 +1,42 @@
+[
+    {
+        "id": "72314fef-da5f-47d0-9890-7b09c879e585",
+        "name": "Legal",
+        "description": "The name on a person's official documents, such as a birth certificate, passport or driver's license."
+    },
+    {
+        "id": "e33b23ff-ecae-4fea-aa14-2aa15e8f15d3",
+        "name": "Birth",
+        "description": "The name given to a person at birth."
+    },
+    {
+        "id": "52a1eb7f-6a6d-4186-a7de-072c68ae6729",
+        "name": "Previous",
+        "description": "A name a person used before, such as a maiden name or a name held before a legal change."
+    },
+    {
+        "id": "7156f692-2d3f-4977-a2c3-3dc5054a0971",
+        "name": "Nickname",
+        "description": "An informal name used by friends or family, often a shortened or playful form of the person's name."
+    },
+    {
+        "id": "2918dbf6-e4d3-41d1-aff7-ddb97d4354dc",
+        "name": "Pen Name",
+        "description": "A name a person uses as an author in place of their own."
+    },
+    {
+        "id": "2e3b0831-0c23-45e9-b8be-bfe646e9ddc1",
+        "name": "Stage Name",
+        "description": "A name a person uses as a performer, such as an actor, musician or entertainer."
+    },
+    {
+        "id": "0be4dbff-64da-478b-a832-e8bf746f1ace",
+        "name": "Alias",
+        "description": "Any other name a person is known by."
+    },
+    {
+        "id": "41362f94-a3a5-4afa-bde5-1d7003c34ef2",
+        "name": "Religious",
+        "description": "A name a person takes on entering a religious order or at a religious rite, such as a confirmation name."
+    }
+]

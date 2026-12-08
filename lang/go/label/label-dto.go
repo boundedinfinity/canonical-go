@@ -1,24 +1,26 @@
 package label
 
-// Source of truth: domain-model/label/label.md, domain-model/global-notes/dto.md
+// Source of truth: canonical-entities/docs/label/label.md,
+// docs/global-notes/dto.md
 
 import (
 	"encoding/json"
 
 	"github.com/boundedinfinity/canonical-go/lang/go/id"
+	"github.com/boundedinfinity/canonical-go/lang/go/util/description"
 	"github.com/boundedinfinity/go-commoner/functional/optioner"
 )
 
-// LabelDto is the data transfer object for Label. Label holds no other
-// Entities, so LabelDto has the same fields.
+// LabelDto is the data transfer object for Label. A Label refers to no other
+// entity, so the DTO has the same fields, and its Validate reuses the model's.
 type LabelDto struct {
-	Id          id.ID                     `json:"id"`
-	Name        string                    `json:"name"`
-	Acronyms    optioner.Option[[]string] `json:"acronyms,omitzero"`
-	Description optioner.Option[string]   `json:"description,omitzero"`
+	Id          id.ID                                    `json:"id"`
+	Name        string                                   `json:"name"`
+	Acronyms    optioner.Option[[]string]                `json:"acronyms,omitzero"`
+	Description optioner.Option[description.Description] `json:"description,omitzero"`
 }
 
-// Validate applies the Label rules; see Label.Validate.
+// Validate applies the Label rules.
 func (this LabelDto) Validate() error {
 	return Label(this).Validate()
 }
@@ -29,8 +31,8 @@ func (this LabelDto) MarshalJSON() ([]byte, error) {
 	return json.Marshal(alias(this))
 }
 
-// UnmarshalJSON implements json.Unmarshaler and validates the decoded LabelDto.
-// A JSON null leaves the LabelDto unchanged.
+// UnmarshalJSON implements json.Unmarshaler and validates the decoded
+// LabelDto. The receiver is unchanged on error or JSON null.
 func (this *LabelDto) UnmarshalJSON(data []byte) error {
 	if string(data) == "null" {
 		return nil

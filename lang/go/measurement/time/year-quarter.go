@@ -1,67 +1,55 @@
 package time
 
-// Source of truth: domain-model/measurement/time/year-quarter.md
+// Source of truth: canonical-entities/docs/measurement/time/year-quarter.md
 
 import (
-	"cmp"
 	"encoding/json"
-	"fmt"
-	"regexp"
-	"time"
+	"strings"
 
 	"github.com/boundedinfinity/go-commoner/errorer"
 )
 
 var (
-	yearQuarterText = regexp.MustCompile(`^(-?[0-9]+)-([Qq][0-9]+)$`)
-
-	// ErrInvalidYearQuarter is wrapped by every YearQuarter parse and
-	// validation error.
+	// ErrInvalidYearQuarter is wrapped by every YearQuarter error.
 	ErrInvalidYearQuarter = errorer.New("invalid year quarter")
-	ErrYear               = errorer.New("year")
-	ErrQuarter            = errorer.New("quarter")
+	ErrYearQuarterYear    = errorer.New("year")
+	ErrYearQuarterQuarter = errorer.New("quarter")
 
 	errInvalidYearQuarterFn = errorer.Func(ErrInvalidYearQuarter)
-	errYearQuarterYearFn    = errorer.Func(ErrInvalidYearQuarter, ErrYear)
-	errYearQuarterQuarterFn = errorer.Func(ErrInvalidYearQuarter, ErrQuarter)
+	errYearQuarterYearFn    = errorer.Func(ErrInvalidYearQuarter, ErrYearQuarterYear)
+	errYearQuarterQuarterFn = errorer.Func(ErrInvalidYearQuarter, ErrYearQuarterQuarter)
 )
 
-// ZeroYearQuarter is the zero value. It is not a valid YearQuarter, because
-// its Quarter is not set.
-var ZeroYearQuarter = YearQuarter{}
-
-// YearQuarter is a calendar quarter of a specific year, e.g. the second
-// quarter of 2026.
-//
-// It serializes as a string, e.g. "2026-Q2".
+// YearQuarter is a calendar quarter of a specific Year, e.g. the second
+// quarter of 2026, written 2026-Q2.
 type YearQuarter struct {
-	Year    Year
-	Quarter Quarter
+	Year    Year    `json:"year"`
+	Quarter Quarter `json:"quarter"`
 }
 
-// String returns the year and quarter, e.g. "2026-Q2".
+// String returns the written form, e.g. 2026-Q2.
 func (this YearQuarter) String() string {
-	return fmt.Sprintf("%s-%s", this.Year, this.Quarter)
+	return this.Year.String() + "-" + this.Quarter.String()
 }
 
-// IsZero reports whether the YearQuarter is the zero value.
-func (this YearQuarter) IsZero() bool {
-	return this == ZeroYearQuarter
-}
-
-// Compare returns -1, 0, or 1 as this comes before, is the same as, or comes
-// after other, comparing by Year and then by Quarter.
+// Compare returns -1, 0 or 1 as this YearQuarter comes before, is the same as
+// or comes after other, comparing by Year and then by Quarter.
 func (this YearQuarter) Compare(other YearQuarter) int {
-	if c := cmp.Compare(this.Year, other.Year); c != 0 {
+	if c := this.Year.Compare(other.Year); c != 0 {
 		return c
 	}
 
-	return cmp.Compare(this.Quarter, other.Quarter)
+	switch {
+	case this.Quarter.Number < other.Quarter.Number:
+		return -1
+	case this.Quarter.Number > other.Quarter.Number:
+		return 1
+	default:
+		return 0
+	}
 }
 
-// Validate checks every component and returns all failures joined together.
-// Each failure wraps ErrInvalidYearQuarter and the component's sentinel
-// (ErrYear or ErrQuarter), plus the component's own error.
+// Validate checks every field and returns all failures joined together.
 func (this YearQuarter) Validate() error {
 	var errs []error
 
@@ -76,9 +64,7 @@ func (this YearQuarter) Validate() error {
 	return errorer.Join(errs...)
 }
 
-// MarshalText implements encoding.TextMarshaler, so the YearQuarter
-// serializes as a string. It returns the validation error for an invalid
-// YearQuarter.
+// MarshalText implements encoding.TextMarshaler.
 func (this YearQuarter) MarshalText() ([]byte, error) {
 	if err := this.Validate(); err != nil {
 		return nil, err
@@ -89,31 +75,27 @@ func (this YearQuarter) MarshalText() ([]byte, error) {
 
 // UnmarshalText implements encoding.TextUnmarshaler and validates the input.
 func (this *YearQuarter) UnmarshalText(b []byte) error {
-	yq, err := ParseYearQuarter(string(b))
+	y, err := ParseYearQuarter(string(b))
 
 	if err != nil {
 		return err
 	}
 
-	*this = yq
+	*this = y
 	return nil
 }
 
-// MarshalJSON implements json.Marshaler, encoding the YearQuarter as a JSON
-// string. It returns the validation error for an invalid YearQuarter.
+// MarshalJSON implements json.Marshaler.
 func (this YearQuarter) MarshalJSON() ([]byte, error) {
-	text, err := this.MarshalText()
-
-	if err != nil {
+	if err := this.Validate(); err != nil {
 		return nil, err
 	}
 
-	return json.Marshal(string(text))
+	return json.Marshal(this.String())
 }
 
-// UnmarshalJSON implements json.Unmarshaler. It requires a JSON string
-// containing a valid year quarter. A JSON null leaves the YearQuarter
-// unchanged.
+// UnmarshalJSON implements json.Unmarshaler. The receiver is unchanged on
+// error or JSON null.
 func (this *YearQuarter) UnmarshalJSON(data []byte) error {
 	if string(data) == "null" {
 		return nil
@@ -128,70 +110,69 @@ func (this *YearQuarter) UnmarshalJSON(data []byte) error {
 	return this.UnmarshalText([]byte(s))
 }
 
-// NewYearQuarter returns a validated YearQuarter.
-func NewYearQuarter(year Year, quarter Quarter) (YearQuarter, error) {
-	yq := YearQuarter{
-		Year:    year,
-		Quarter: quarter,
-	}
-
-	if err := yq.Validate(); err != nil {
-		return ZeroYearQuarter, err
-	}
-
-	return yq, nil
-}
-
-// MustNewYearQuarter is like NewYearQuarter but panics if the YearQuarter is
-// invalid.
-func MustNewYearQuarter(year Year, quarter Quarter) YearQuarter {
-	yq, err := NewYearQuarter(year, quarter)
-
-	if err != nil {
-		panic(err)
-	}
-
-	return yq
-}
-
-// YearQuarterOf returns the year and quarter of t, in t's own location.
-func YearQuarterOf(t time.Time) YearQuarter {
-	return YearQuarter{Year: NewYear(t), Quarter: NewQuarter(t)}
-}
-
-// ParseYearQuarter returns the YearQuarter represented by s, written
-// "<year>-Q<quarter>" ("2026-Q2", "-500-q1").
-// It returns an error wrapping ErrInvalidYearQuarter for anything else.
+// ParseYearQuarter reads the written form, accepting a lowercase q, e.g.
+// 2026-q2.
 func ParseYearQuarter(s string) (YearQuarter, error) {
-	match := yearQuarterText.FindStringSubmatch(s)
+	i := strings.LastIndex(s, "-")
 
-	if match == nil {
-		return ZeroYearQuarter, errInvalidYearQuarterFn("%q", s)
+	if i < 0 {
+		return YearQuarter{}, errInvalidYearQuarterFn("%q is not a year quarter", s)
 	}
 
-	year, err := ParseYear(match[1])
+	year, err := ParseYear(s[:i])
 
 	if err != nil {
-		return ZeroYearQuarter, errYearQuarterYearFn("%q: %w", s, err)
+		return YearQuarter{}, errYearQuarterYearFn("%w", err)
 	}
 
-	quarter, err := ParseQuarter(match[2])
+	quarter, err := ParseQuarter(s[i+1:])
 
 	if err != nil {
-		return ZeroYearQuarter, errYearQuarterQuarterFn("%q: %w", s, err)
+		return YearQuarter{}, errYearQuarterQuarterFn("%w", err)
 	}
 
 	return YearQuarter{Year: year, Quarter: quarter}, nil
 }
 
-// MustParseYearQuarter is like ParseYearQuarter but panics if s is not a
-// valid year quarter.
+// MustParseYearQuarter is like ParseYearQuarter but panics on error.
 func MustParseYearQuarter(s string) YearQuarter {
-	yq, err := ParseYearQuarter(s)
+	y, err := ParseYearQuarter(s)
 
 	if err != nil {
 		panic(err)
 	}
 
-	return yq
+	return y
+}
+
+// NewYearQuarter returns a validated YearQuarter.
+func NewYearQuarter(year Year, quarter Quarter) (YearQuarter, error) {
+	yq := YearQuarter{Year: year, Quarter: quarter}
+
+	if err := yq.Validate(); err != nil {
+		return YearQuarter{}, err
+	}
+
+	return yq, nil
+}
+
+// MustNewYearQuarter is like NewYearQuarter but panics if the value is invalid.
+func MustNewYearQuarter(year Year, quarter Quarter) YearQuarter {
+	y, err := NewYearQuarter(year, quarter)
+
+	if err != nil {
+		panic(err)
+	}
+
+	return y
+}
+
+// next returns the following year quarter, after Q4 continuing at Q1 of the
+// next year.
+func (this YearQuarter) next() YearQuarter {
+	if this.Quarter.Number == 4 {
+		return YearQuarter{Year: Year{Year: this.Year.Year + 1}, Quarter: Q1}
+	}
+
+	return YearQuarter{Year: this.Year, Quarter: Quarter{Number: this.Quarter.Number + 1}}
 }

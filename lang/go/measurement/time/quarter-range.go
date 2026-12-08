@@ -1,66 +1,42 @@
 package time
 
-// Source of truth: domain-model/measurement/time/quarter-range.md
+// Source of truth: canonical-entities/docs/measurement/time/quarter-range.md
 
 import (
 	"encoding/json"
+	"strings"
 
-	"github.com/boundedinfinity/canonical-go/lang/go/id"
 	"github.com/boundedinfinity/go-commoner/errorer"
 )
 
 var (
-	// ErrInvalidQuarterRange is wrapped by every QuarterRange validation error.
-	// The field sentinels (ErrStart, ErrEnd, ErrOrder) are shared with
-	// DateTimeRange.
+	// ErrInvalidQuarterRange is wrapped by every QuarterRange error.
 	ErrInvalidQuarterRange = errorer.New("invalid quarter range")
+	ErrQuarterRangeStart   = errorer.New("start")
+	ErrQuarterRangeEnd     = errorer.New("end")
+	ErrQuarterRangeOrder   = errorer.New("start must not be after end")
 
-	errQuarterRangeStartFn = errorer.Func(ErrInvalidQuarterRange, ErrStart)
-	errQuarterRangeEndFn   = errorer.Func(ErrInvalidQuarterRange, ErrEnd)
-	errQuarterRangeOrderFn = errorer.Func(ErrInvalidQuarterRange, ErrOrder)
-	errQuarterRangeIdFn    = errorer.Func(ErrInvalidQuarterRange, id.ErrInvalid)
+	errInvalidQuarterRangeFn = errorer.Func(ErrInvalidQuarterRange)
+	errQuarterRangeStartFn   = errorer.Func(ErrInvalidQuarterRange, ErrQuarterRangeStart)
+	errQuarterRangeEndFn     = errorer.Func(ErrInvalidQuarterRange, ErrQuarterRangeEnd)
+	errQuarterRangeOrderFn   = errorer.Func(ErrInvalidQuarterRange, ErrQuarterRangeOrder)
 )
 
-// QuarterRange is the range of Quarters from Start to End, inclusive. It does
-// not wrap past Q4.
+// QuarterRange is a span of Quarters from a start to an end, both included,
+// written Q1/Q4. It does not wrap past Q4.
 type QuarterRange struct {
-	Id    id.ID   `json:"id"`
 	Start Quarter `json:"start"`
 	End   Quarter `json:"end"`
 }
 
-// Contains reports whether q is within the range, inclusive of Start and End.
-func (this QuarterRange) Contains(q Quarter) bool {
-	return !this.Before(q) && !this.After(q)
-}
-
-// Before reports whether q is strictly before Start.
-func (this QuarterRange) Before(q Quarter) bool {
-	return q < this.Start
-}
-
-// After reports whether q is strictly after End.
-func (this QuarterRange) After(q Quarter) bool {
-	return q > this.End
-}
-
-// Overlaps reports whether other shares at least one Quarter with the range.
-// Bounds are inclusive, so ranges that only touch at an endpoint overlap.
-func (this QuarterRange) Overlaps(other QuarterRange) bool {
-	return !this.Before(other.End) && !this.After(other.Start)
+// String returns the ISO 8601 interval, e.g. Q1/Q4.
+func (this QuarterRange) String() string {
+	return this.Start.String() + "/" + this.End.String()
 }
 
 // Validate checks every field and returns all failures joined together.
-// An invalid Id wraps ErrId.
-// Each failure wraps ErrInvalidQuarterRange and the field's sentinel
-// (ErrStart, ErrEnd, or ErrOrder). A Start or End failure also wraps
-// ErrInvalidQuarter.
 func (this QuarterRange) Validate() error {
 	var errs []error
-
-	if err := this.Id.Validate(); err != nil {
-		errs = append(errs, errQuarterRangeIdFn("%w", err))
-	}
 
 	if err := this.Start.Validate(); err != nil {
 		errs = append(errs, errQuarterRangeStartFn("%w", err))
@@ -70,36 +46,47 @@ func (this QuarterRange) Validate() error {
 		errs = append(errs, errQuarterRangeEndFn("%w", err))
 	}
 
-	if this.Start > this.End {
-		errs = append(errs, errQuarterRangeOrderFn("%s > %s", this.Start, this.End))
+	if this.Start.Validate() == nil && this.End.Validate() == nil && this.Start.Number > this.End.Number {
+		errs = append(errs, errQuarterRangeOrderFn("%s is after %s", this.Start, this.End))
 	}
 
 	return errorer.Join(errs...)
 }
 
-// MarshalJSON implements json.Marshaler.
-func (this QuarterRange) MarshalJSON() ([]byte, error) {
-	type alias QuarterRange
-	return json.Marshal(alias(this))
+// Before reports whether the quarter is strictly before Start.
+func (this QuarterRange) Before(q Quarter) bool {
+	return q.Number < this.Start.Number
 }
 
-// UnmarshalJSON implements json.Unmarshaler and validates the decoded
-// QuarterRange. A JSON null leaves the QuarterRange unchanged.
-func (this *QuarterRange) UnmarshalJSON(data []byte) error {
-	if string(data) == "null" {
-		return nil
+// Contains reports whether the quarter is between Start and End, both included.
+func (this QuarterRange) Contains(q Quarter) bool {
+	return !this.Before(q) && !this.After(q)
+}
+
+// After reports whether the quarter is strictly after End.
+func (this QuarterRange) After(q Quarter) bool {
+	return q.Number > this.End.Number
+}
+
+// Overlaps reports whether the two ranges share at least one quarter.
+func (this QuarterRange) Overlaps(other QuarterRange) bool {
+	return this.End.Number >= other.Start.Number && other.End.Number >= this.Start.Number
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (this QuarterRange) MarshalText() ([]byte, error) {
+	if err := this.Validate(); err != nil {
+		return nil, err
 	}
 
-	type alias QuarterRange
-	var decoded alias
+	return []byte(this.String()), nil
+}
 
-	if err := json.Unmarshal(data, &decoded); err != nil {
-		return err
-	}
+// UnmarshalText implements encoding.TextUnmarshaler and validates the input.
+func (this *QuarterRange) UnmarshalText(b []byte) error {
+	r, err := ParseQuarterRange(string(b))
 
-	r := QuarterRange(decoded)
-
-	if err := r.Validate(); err != nil {
+	if err != nil {
 		return err
 	}
 
@@ -107,13 +94,74 @@ func (this *QuarterRange) UnmarshalJSON(data []byte) error {
 	return nil
 }
 
-// NewQuarterRange returns a validated QuarterRange from start to end.
-func NewQuarterRange(start, end Quarter) (QuarterRange, error) {
-	r := QuarterRange{
-		Id:    id.New(),
-		Start: start,
-		End:   end,
+// MarshalJSON implements json.Marshaler.
+func (this QuarterRange) MarshalJSON() ([]byte, error) {
+	if err := this.Validate(); err != nil {
+		return nil, err
 	}
+
+	return json.Marshal(this.String())
+}
+
+// UnmarshalJSON implements json.Unmarshaler. The receiver is unchanged on
+// error or JSON null.
+func (this *QuarterRange) UnmarshalJSON(data []byte) error {
+	if string(data) == "null" {
+		return nil
+	}
+
+	var s string
+
+	if err := json.Unmarshal(data, &s); err != nil {
+		return errInvalidQuarterRangeFn("%w", err)
+	}
+
+	return this.UnmarshalText([]byte(s))
+}
+
+// ParseQuarterRange reads the written form in any case, e.g. q1/q4.
+func ParseQuarterRange(s string) (QuarterRange, error) {
+	parts := strings.Split(s, "/")
+
+	if len(parts) != 2 {
+		return QuarterRange{}, errInvalidQuarterRangeFn("%q is not a quarter range", s)
+	}
+
+	start, err := ParseQuarter(parts[0])
+
+	if err != nil {
+		return QuarterRange{}, errQuarterRangeStartFn("%w", err)
+	}
+
+	end, err := ParseQuarter(parts[1])
+
+	if err != nil {
+		return QuarterRange{}, errQuarterRangeEndFn("%w", err)
+	}
+
+	result := QuarterRange{Start: start, End: end}
+
+	if err := result.Validate(); err != nil {
+		return QuarterRange{}, err
+	}
+
+	return result, nil
+}
+
+// MustParseQuarterRange is like ParseQuarterRange but panics on error.
+func MustParseQuarterRange(s string) QuarterRange {
+	r, err := ParseQuarterRange(s)
+
+	if err != nil {
+		panic(err)
+	}
+
+	return r
+}
+
+// NewQuarterRange returns a validated QuarterRange.
+func NewQuarterRange(start, end Quarter) (QuarterRange, error) {
+	r := QuarterRange{Start: start, End: end}
 
 	if err := r.Validate(); err != nil {
 		return QuarterRange{}, err
@@ -122,8 +170,7 @@ func NewQuarterRange(start, end Quarter) (QuarterRange, error) {
 	return r, nil
 }
 
-// MustNewQuarterRange is like NewQuarterRange but panics if the QuarterRange
-// is invalid.
+// MustNewQuarterRange is like NewQuarterRange but panics if it is invalid.
 func MustNewQuarterRange(start, end Quarter) QuarterRange {
 	r, err := NewQuarterRange(start, end)
 

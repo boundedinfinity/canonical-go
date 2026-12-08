@@ -1,6 +1,6 @@
 package time
 
-// Source of truth: domain-model/measurement/time/hour-of-day-collection.md
+// Source of truth: canonical-entities/docs/measurement/time/hour-of-day-collection.md
 
 import (
 	"encoding/json"
@@ -12,120 +12,123 @@ import (
 
 var (
 	// ErrInvalidHourOfDayCollection is wrapped by every HourOfDayCollection
-	// validation error. The field sentinel ErrHours is shared with Duration.
-	ErrInvalidHourOfDayCollection = errorer.New("invalid hour of day collection")
-	ErrDuplicateHour              = errorer.New("duplicate hour")
+	// error.
+	ErrInvalidHourOfDayCollection   = errorer.New("invalid hour of day collection")
+	ErrHourOfDayCollectionHours     = errorer.New("hours")
+	ErrHourOfDayCollectionDuplicate = errorer.New("each hour must be unique")
 
-	errHourOfDayCollectionHoursFn     = errorer.Func(ErrInvalidHourOfDayCollection, ErrHours)
-	errHourOfDayCollectionDuplicateFn = errorer.Func(ErrInvalidHourOfDayCollection, ErrHours, ErrDuplicateHour)
+	errInvalidHourOfDayCollectionFn   = errorer.Func(ErrInvalidHourOfDayCollection)
 	errHourOfDayCollectionIdFn        = errorer.Func(ErrInvalidHourOfDayCollection, id.ErrInvalid)
+	errHourOfDayCollectionHoursFn     = errorer.Func(ErrInvalidHourOfDayCollection, ErrHourOfDayCollectionHours)
+	errHourOfDayCollectionDuplicateFn = errorer.Func(ErrInvalidHourOfDayCollection, ErrHourOfDayCollectionHours, ErrHourOfDayCollectionDuplicate)
 )
 
-// HourOfDayCollection is a set of hours of the day, e.g. the hours a service is
-// staffed. Hours are kept in order (0 first), each at most once.
+// HourOfDayCollection is a set of Hours of Day kept in ascending order from
+// midnight with each hour at most once.
 type HourOfDayCollection struct {
 	Id    id.ID       `json:"id"`
 	Hours []HourOfDay `json:"hours"`
 }
 
-// AddHour adds h to Hours, keeping order. Adding an hour that is already
-// present does nothing. It returns an error wrapping ErrInvalidHourOfDay if h
-// is invalid.
-func (this *HourOfDayCollection) AddHour(h HourOfDay) error {
-	if err := h.Validate(); err != nil {
-		return err
-	}
-
-	if slices.Contains(this.Hours, h) {
-		return nil
-	}
-
-	i := slices.IndexFunc(this.Hours, func(other HourOfDay) bool { return other > h })
-
-	if i < 0 {
-		i = len(this.Hours)
-	}
-
-	this.Hours = slices.Insert(this.Hours, i, h)
-	return nil
-}
-
-// AddRange adds every hour from start to end, inclusive. If start comes after
-// end, the range wraps past midnight: 22 to 1 adds 22, 23, 0, and 1. It
-// returns an error wrapping ErrInvalidHourOfDay, and adds nothing, if either
-// hour is invalid.
-func (this *HourOfDayCollection) AddRange(start, end HourOfDay) error {
-	if err := start.Validate(); err != nil {
-		return err
-	}
-
-	if err := end.Validate(); err != nil {
-		return err
-	}
-
-	for h := start; ; h = (h + 1) % 24 {
-		this.AddHour(h)
-
-		if h == end {
-			return nil
-		}
-	}
-}
-
-// Before reports whether h comes before every hour in Hours, i.e. before the
-// earliest one. It is false when Hours is empty or h is invalid.
-func (this HourOfDayCollection) Before(h HourOfDay) bool {
-	return h.Validate() == nil && len(this.Hours) > 0 && h < slices.Min(this.Hours)
-}
-
-// After reports whether h comes after every hour in Hours, i.e. after the
-// latest one. It is false when Hours is empty or h is invalid.
-func (this HourOfDayCollection) After(h HourOfDay) bool {
-	return h.Validate() == nil && len(this.Hours) > 0 && h > slices.Max(this.Hours)
-}
-
 // Validate checks every field and returns all failures joined together.
-// An invalid Id wraps ErrId.
-// Each failure wraps ErrInvalidHourOfDayCollection and ErrHours. An invalid
-// hour also wraps ErrInvalidHourOfDay, and a repeated hour ErrDuplicateHour.
 func (this HourOfDayCollection) Validate() error {
 	var errs []error
 
 	if err := this.Id.Validate(); err != nil {
 		errs = append(errs, errHourOfDayCollectionIdFn("%w", err))
 	}
-	var seen [24]bool
 
-	for _, h := range this.Hours {
-		if err := h.Validate(); err != nil {
-			errs = append(errs, errHourOfDayCollectionHoursFn("%w", err))
+	seen := map[int]int{}
+
+	for i, hour := range this.Hours {
+		if err := hour.Validate(); err != nil {
+			errs = append(errs, errHourOfDayCollectionHoursFn("[%d] %w", i, err))
 			continue
 		}
 
-		if seen[h] {
-			errs = append(errs, errHourOfDayCollectionDuplicateFn("%s", h))
+		if j, ok := seen[hour.Hour]; ok {
+			errs = append(errs, errHourOfDayCollectionDuplicateFn("%s repeats [%d]", hour, j))
+		} else {
+			seen[hour.Hour] = i
 		}
-
-		seen[h] = true
 	}
 
 	return errorer.Join(errs...)
 }
 
-// MarshalJSON implements json.Marshaler. An empty HourOfDayCollection encodes
-// its Hours as [] rather than null.
-func (this HourOfDayCollection) MarshalJSON() ([]byte, error) {
-	type alias HourOfDayCollection
-
-	if this.Hours == nil {
-		this.Hours = []HourOfDay{}
+// AddHour adds the hour to Hours, keeping ascending order.
+func (this *HourOfDayCollection) AddHour(h HourOfDay) error {
+	if err := h.Validate(); err != nil {
+		return err
 	}
 
+	if this.has(h.Hour) {
+		return nil
+	}
+
+	this.Hours = append(this.Hours, h)
+	slices.SortFunc(this.Hours, func(a, b HourOfDay) int { return a.Hour - b.Hour })
+
+	return nil
+}
+
+// AddRange adds every hour from start to end, both included. When start comes
+// after end the range wraps past midnight. It adds nothing if either hour is
+// invalid.
+func (this *HourOfDayCollection) AddRange(start, end HourOfDay) error {
+	if err := start.Validate(); err != nil {
+		return errHourOfDayCollectionHoursFn("%w", err)
+	}
+
+	if err := end.Validate(); err != nil {
+		return errHourOfDayCollectionHoursFn("%w", err)
+	}
+
+	number := start.Hour
+
+	for {
+		if err := this.AddHour(HourOfDay{Hour: number}); err != nil {
+			return err
+		}
+
+		if number == end.Hour {
+			return nil
+		}
+
+		number = (number + 1) % 24
+	}
+}
+
+// Before reports whether the hour comes before every hour in Hours.
+func (this HourOfDayCollection) Before(h HourOfDay) bool {
+	if len(this.Hours) == 0 || h.Validate() != nil {
+		return false
+	}
+
+	return h.Hour < this.Hours[0].Hour
+}
+
+// After reports whether the hour comes after every hour in Hours.
+func (this HourOfDayCollection) After(h HourOfDay) bool {
+	if len(this.Hours) == 0 || h.Validate() != nil {
+		return false
+	}
+
+	return h.Hour > this.Hours[len(this.Hours)-1].Hour
+}
+
+func (this HourOfDayCollection) has(number int) bool {
+	return slices.ContainsFunc(this.Hours, func(h HourOfDay) bool { return h.Hour == number })
+}
+
+// MarshalJSON implements json.Marshaler.
+func (this HourOfDayCollection) MarshalJSON() ([]byte, error) {
+	type alias HourOfDayCollection
 	return json.Marshal(alias(this))
 }
 
-// UnmarshalJSON implements json.Unmarshaler and validates the decoded
-// HourOfDayCollection. A JSON null leaves the HourOfDayCollection unchanged.
+// UnmarshalJSON implements json.Unmarshaler and validates the decoded value.
+// The receiver is unchanged on error or JSON null.
 func (this *HourOfDayCollection) UnmarshalJSON(data []byte) error {
 	if string(data) == "null" {
 		return nil
@@ -135,42 +138,40 @@ func (this *HourOfDayCollection) UnmarshalJSON(data []byte) error {
 	var decoded alias
 
 	if err := json.Unmarshal(data, &decoded); err != nil {
+		return errInvalidHourOfDayCollectionFn("%w", err)
+	}
+
+	collection := HourOfDayCollection(decoded)
+
+	if err := collection.Validate(); err != nil {
 		return err
 	}
 
-	c := HourOfDayCollection(decoded)
-
-	if err := c.Validate(); err != nil {
-		return err
-	}
-
-	*this = c
+	*this = collection
 	return nil
 }
 
-// NewHourOfDayCollection returns an HourOfDayCollection holding hours, in
-// order with repeats removed. It returns an error wrapping
-// ErrInvalidHourOfDay if any hour is invalid.
-func NewHourOfDayCollection(hours ...HourOfDay) (HourOfDayCollection, error) {
-	c := HourOfDayCollection{Id: id.New()}
+// NewHourOfDayCollection returns a validated collection with a new ID, in
+// ascending order.
+func NewHourOfDayCollection(hours []HourOfDay) (HourOfDayCollection, error) {
+	collection := HourOfDayCollection{Id: id.Random(), Hours: slices.Clone(hours)}
+	slices.SortFunc(collection.Hours, func(a, b HourOfDay) int { return a.Hour - b.Hour })
 
-	for _, h := range hours {
-		if err := c.AddHour(h); err != nil {
-			return HourOfDayCollection{}, err
-		}
+	if err := collection.Validate(); err != nil {
+		return HourOfDayCollection{}, err
 	}
 
-	return c, nil
+	return collection, nil
 }
 
-// MustNewHourOfDayCollection is like NewHourOfDayCollection but panics if any
-// hour is invalid.
-func MustNewHourOfDayCollection(hours ...HourOfDay) HourOfDayCollection {
-	c, err := NewHourOfDayCollection(hours...)
+// MustNewHourOfDayCollection is like NewHourOfDayCollection but panics if it
+// is invalid.
+func MustNewHourOfDayCollection(hours []HourOfDay) HourOfDayCollection {
+	collection, err := NewHourOfDayCollection(hours)
 
 	if err != nil {
 		panic(err)
 	}
 
-	return c
+	return collection
 }

@@ -3,120 +3,145 @@ package time_test
 import (
 	"encoding/json"
 	"testing"
-	gotime "time"
 
 	"github.com/boundedinfinity/canonical-go/lang/go/measurement/time"
 	"github.com/stretchr/testify/assert"
 )
 
-func Test_ParseYear(t *testing.T) {
+func Test_Year_Parse(t *testing.T) {
 	tcs := []struct {
-		name     string
-		input    string
-		expected time.Year
-		err      error
+		name  string
+		input string
+		valid bool
 	}{
-		{name: "modern", input: "2026", expected: 2026},
-		{name: "year 0", input: "0", expected: 0},
-		{name: "negative", input: "-1200", expected: -1200},
-		{name: "deep past", input: "-2500000", expected: -2500000},
-		{name: "leading zero", input: "0500", expected: 500},
-		{name: "empty", input: "", err: time.ErrInvalidYear},
-		{name: "minus only", input: "-", err: time.ErrInvalidYear},
-		{name: "plus sign", input: "+2026", err: time.ErrInvalidYear},
-		{name: "era suffix", input: "1200 BC", err: time.ErrInvalidYear},
-		{name: "surrounding space", input: " 2026", err: time.ErrInvalidYear},
-		{name: "fraction", input: "2026.5", err: time.ErrInvalidYear},
-		{name: "overflow", input: "99999999999999999999", err: time.ErrInvalidYear},
+		{"plain", "2026", true},
+		{"year zero", "0", true},
+		{"negative", "-2999", true},
+		{"leading zero", "02026", false},
+		{"leading zero zero", "00", false},
+		{"plus", "+2026", false},
+		{"empty", "", false},
 	}
 
 	for _, tc := range tcs {
 		t.Run(tc.name, func(tt *testing.T) {
-			actual, err := time.ParseYear(tc.input)
+			y, err := time.ParseYear(tc.input)
 
-			if tc.err != nil {
-				assert.ErrorIs(tt, err, tc.err)
-				assert.True(tt, actual.IsZero())
-				return
+			if tc.valid {
+				assert.NoError(tt, err)
+				assert.Equal(tt, tc.input, y.String())
+			} else {
+				assert.ErrorIs(tt, err, time.ErrInvalidYear)
 			}
-
-			assert.NoError(tt, err)
-			assert.Equal(tt, tc.expected, actual)
-			assert.NoError(tt, actual.Validate())
 		})
 	}
 }
 
 func Test_Year_IsLeap(t *testing.T) {
-	tcs := []struct {
-		year     time.Year
-		expected bool
-	}{
-		{year: 2024, expected: true},
-		{year: 2026},
-		{year: 2000, expected: true},
-		{year: 1900},
-		{year: 0, expected: true},
-		{year: -4, expected: true},
-		{year: -1},
-		{year: -100},
-		{year: -400, expected: true},
-	}
-
-	for _, tc := range tcs {
-		t.Run(tc.year.String(), func(tt *testing.T) {
-			assert.Equal(tt, tc.expected, tc.year.IsLeap())
-		})
-	}
-}
-
-func Test_Year_Values(t *testing.T) {
-	assert.Equal(t, 2026, time.Year(2026).Number())
-	assert.Equal(t, "-1200", time.Year(-1200).String())
-	assert.True(t, time.ZeroYear.IsZero())
-	assert.NoError(t, time.ZeroYear.Validate(), "year 0 is valid")
-}
-
-func Test_NewYear(t *testing.T) {
-	assert.Equal(t, time.Year(2026), time.NewYear(gotime.Date(2026, 11, 7, 12, 0, 0, 0, gotime.UTC)))
-
-	// 23:30 on Dec 31 in UTC-5 is already the next year in UTC; the year in
-	// t's own location is kept.
-	loc := gotime.FixedZone("", -5*60*60)
-	assert.Equal(t, time.Year(2026), time.NewYear(gotime.Date(2026, 12, 31, 23, 30, 0, 0, loc)))
+	assert.True(t, time.NewYear(2024).IsLeap())
+	assert.False(t, time.NewYear(2026).IsLeap())
+	assert.False(t, time.NewYear(1900).IsLeap())
+	assert.True(t, time.NewYear(2000).IsLeap())
+	assert.True(t, time.NewYear(0).IsLeap())
 }
 
 func Test_Year_JSON(t *testing.T) {
-	type wrapper struct {
-		In time.Year `json:"in"`
-	}
-
-	expected := wrapper{In: -1200}
-
-	data, err := json.Marshal(expected)
+	data, err := json.Marshal(time.NewYear(-1200))
 	assert.NoError(t, err)
-	assert.JSONEq(t, `{"in":-1200}`, string(data))
+	assert.Equal(t, `-1200`, string(data))
 
-	var actual wrapper
-	assert.NoError(t, json.Unmarshal(data, &actual))
-	assert.Equal(t, expected, actual)
+	var decoded time.Year
+	assert.NoError(t, json.Unmarshal([]byte(`2026`), &decoded))
+	assert.Equal(t, 2026, decoded.Number())
 
-	assert.ErrorIs(t, json.Unmarshal([]byte(`{"in":"2026"}`), &actual), time.ErrInvalidYear)
-	assert.ErrorIs(t, json.Unmarshal([]byte(`{"in":2026.5}`), &actual), time.ErrInvalidYear)
-	assert.Equal(t, expected, actual, "invalid JSON leaves the value unchanged")
-
-	assert.NoError(t, json.Unmarshal([]byte(`{"in":null}`), &actual))
-	assert.Equal(t, expected, actual, "null leaves the value unchanged")
+	assert.ErrorIs(t, json.Unmarshal([]byte(`"2026"`), &decoded), time.ErrInvalidYear)
 }
 
-func Test_Year_Text(t *testing.T) {
-	m := map[time.Year]string{-1200: "a", 2026: "b"}
+func Test_YearRange(t *testing.T) {
+	tcs := []struct {
+		name  string
+		input string
+		valid bool
+	}{
+		{"closed", "2026/2028", true},
+		{"open end", "2026/..", true},
+		{"open start", "../2026", true},
+		{"both open", "../..", false},
+		{"reversed", "2028/2026", false},
+		{"bad year", "2026/26", false},
+	}
 
-	data, err := json.Marshal(m)
+	for _, tc := range tcs {
+		t.Run(tc.name, func(tt *testing.T) {
+			r, err := time.ParseYearRange(tc.input)
+
+			if tc.valid {
+				assert.NoError(tt, err)
+				assert.Equal(tt, tc.input, r.String())
+			} else {
+				assert.ErrorIs(tt, err, time.ErrInvalidYearRange)
+			}
+		})
+	}
+
+	r := time.MustParseYearRange("2026/2028")
+	assert.True(t, r.Contains(time.NewYear(2026)))
+	assert.True(t, r.Contains(time.NewYear(2028)))
+	assert.False(t, r.Contains(time.NewYear(2029)))
+	assert.True(t, r.Before(time.NewYear(2025)))
+	assert.True(t, r.After(time.NewYear(2029)))
+
+	openEnd := time.MustParseYearRange("2026/..")
+	assert.True(t, openEnd.Contains(time.NewYear(99999)))
+	assert.False(t, openEnd.After(time.NewYear(99999)))
+	assert.True(t, openEnd.Before(time.NewYear(2025)))
+	assert.False(t, openEnd.Before(time.NewYear(2027)))
+
+	assert.True(t, openEnd.Overlaps(time.MustParseYearRange("2026/2026")))
+	assert.True(t, openEnd.Overlaps(time.MustParseYearRange("2026/..")))
+	assert.False(t, r.Overlaps(time.MustParseYearRange("2010/2020")))
+
+	data, err := json.Marshal(r)
 	assert.NoError(t, err)
-	assert.JSONEq(t, `{"-1200":"a","2026":"b"}`, string(data))
+	assert.Equal(t, `"2026/2028"`, string(data))
+}
 
-	var actual map[time.Year]string
-	assert.NoError(t, json.Unmarshal(data, &actual))
-	assert.Equal(t, m, actual)
+func Test_YearQuarter(t *testing.T) {
+	yq := time.MustParseYearQuarter("2026-q2")
+	assert.Equal(t, "2026-Q2", yq.String())
+	assert.Equal(t, 0, yq.Compare(time.MustParseYearQuarter("2026-Q2")))
+	assert.Equal(t, -1, yq.Compare(time.MustParseYearQuarter("2026-Q3")))
+	assert.Equal(t, 1, yq.Compare(time.MustParseYearQuarter("2025-Q4")))
+
+	for _, input := range []string{"2026Q2", "2026 Q2", "Q2-2026", "2026-Q5"} {
+		_, err := time.ParseYearQuarter(input)
+		assert.ErrorIs(t, err, time.ErrInvalidYearQuarter, input)
+	}
+
+	assert.ErrorIs(t, time.YearQuarter{Year: time.NewYear(2026)}.Validate(), time.ErrInvalidYearQuarter)
+
+	data, err := json.Marshal(yq)
+	assert.NoError(t, err)
+	assert.Equal(t, `"2026-Q2"`, string(data))
+}
+
+func Test_YearQuarterRange(t *testing.T) {
+	r := time.MustParseYearQuarterRange("2026-Q2/2028-Q1")
+
+	assert.True(t, r.Contains(time.MustParseYearQuarter("2027-Q1")))
+	assert.True(t, r.Contains(time.MustParseYearQuarter("2026-Q2")))
+	assert.False(t, r.Contains(time.MustParseYearQuarter("2026-Q1")))
+	assert.False(t, r.Contains(time.MustParseYearQuarter("2028-Q2")))
+	assert.True(t, r.Before(time.MustParseYearQuarter("2026-Q1")))
+	assert.True(t, r.After(time.MustParseYearQuarter("2028-Q2")))
+
+	assert.True(t, r.Overlaps(time.MustParseYearQuarterRange("2028-Q1/2028-Q2")))
+	assert.False(t, r.Overlaps(time.MustParseYearQuarterRange("2028-Q2/2028-Q3")))
+
+	_, err := time.ParseYearQuarterRange("2028-Q1/2026-Q2")
+	assert.ErrorIs(t, err, time.ErrInvalidYearQuarterRange)
+
+	data, err := json.Marshal(r)
+	assert.NoError(t, err)
+	assert.Equal(t, `"2026-Q2/2028-Q1"`, string(data))
 }

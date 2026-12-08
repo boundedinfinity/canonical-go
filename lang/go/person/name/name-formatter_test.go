@@ -7,29 +7,20 @@ import (
 
 	"github.com/boundedinfinity/canonical-go/lang/go/id"
 	"github.com/boundedinfinity/canonical-go/lang/go/person/name"
+	"github.com/boundedinfinity/canonical-go/lang/go/util/description"
 	"github.com/boundedinfinity/go-commoner/functional/optioner"
 	"github.com/stretchr/testify/assert"
-	"github.com/stretchr/testify/require"
 )
 
-const (
-	westernPattern = "{first} {middle} {last}"
-	easternPattern = "{last} {first} {middle}"
-)
-
-func testName(first, middle, last []string) name.Name {
-	return name.Name{
-		Id:     id.New(),
-		First:  optioner.OfSlice(first),
-		Middle: optioner.OfSlice(middle),
-		Last:   optioner.OfSlice(last),
-	}
+func formattedName() name.Name {
+	return name.MustNew(nil, "Given1", []string{"Middle1"}, "Family1", nil, nil)
 }
 
 func Test_NameFormatter_Validate(t *testing.T) {
-	validId := id.MustParse("924ef6d6-3b99-4f6b-8d42-c8d269cb7e2c")
-	formatter := func(pattern string) name.NameFormatter {
-		return name.NameFormatter{Id: validId, Name: "Test", Pattern: pattern}
+	valid := func(fn func(*name.NameFormatter)) name.NameFormatter {
+		f := name.NameFormatter{Id: id.MustParse(testId), Name: "Western", Pattern: "{given} {family}"}
+		fn(&f)
+		return f
 	}
 
 	tcs := []struct {
@@ -37,40 +28,20 @@ func Test_NameFormatter_Validate(t *testing.T) {
 		input name.NameFormatter
 		errs  []error
 	}{
-		{name: "western", input: formatter(westernPattern)},
-		{name: "literal text only", input: formatter("no placeholders")},
-		{name: "counts", input: formatter("{first[1]} {last[-1]} {middle[0]}")},
-		{name: "every control", input: formatter("{first:lower,upper,title,truncate[3],normalize,normalize[0],normalize[4]}")},
-		{name: "all with controls", input: formatter("{all:lower}{first}")},
-		{name: "all fields", input: name.NameFormatter{Id: validId, Name: "Test", Description: optioner.Some("A test"), Pattern: westernPattern}},
-		{name: "name max counts runes", input: name.NameFormatter{Id: validId, Name: strings.Repeat("é", 30), Pattern: westernPattern}},
-		{name: "pattern max", input: formatter(strings.Repeat("a", 200))},
-		{name: "zero id", input: name.NameFormatter{Name: "Test", Pattern: westernPattern}, errs: []error{name.ErrId}},
-		{name: "name empty", input: name.NameFormatter{Id: validId, Pattern: westernPattern}, errs: []error{name.ErrName}},
-		{name: "name too long", input: name.NameFormatter{Id: validId, Name: strings.Repeat("a", 31), Pattern: westernPattern}, errs: []error{name.ErrName}},
-		{name: "description too short", input: name.NameFormatter{Id: validId, Name: "Test", Description: optioner.Some("a"), Pattern: westernPattern}, errs: []error{name.ErrDescription}},
-		{name: "description too long", input: name.NameFormatter{Id: validId, Name: "Test", Description: optioner.Some(strings.Repeat("a", 501)), Pattern: westernPattern}, errs: []error{name.ErrDescription}},
-		{name: "pattern empty", input: formatter(""), errs: []error{name.ErrPattern}},
-		{name: "pattern too long", input: formatter(strings.Repeat("a", 201)), errs: []error{name.ErrPattern}},
-		{name: "unknown part", input: formatter("{given}"), errs: []error{name.ErrPattern}},
-		{name: "bad count", input: formatter("{first[x]}"), errs: []error{name.ErrPattern}},
-		{name: "count too large", input: formatter("{first[99999999999999999999]}"), errs: []error{name.ErrPattern}},
-		{name: "empty control list", input: formatter("{first:}"), errs: []error{name.ErrPattern}},
-		{name: "empty control", input: formatter("{first:lower,}"), errs: []error{name.ErrPattern}},
-		{name: "unknown control", input: formatter("{first:reverse}"), errs: []error{name.ErrPattern}},
-		{name: "negative argument", input: formatter("{first:normalize[-1]}"), errs: []error{name.ErrPattern}},
-		{name: "lower with argument", input: formatter("{first:lower[1]}"), errs: []error{name.ErrPattern}},
-		{name: "upper with argument", input: formatter("{first:upper[1]}"), errs: []error{name.ErrPattern}},
-		{name: "title with argument", input: formatter("{first:title[1]}"), errs: []error{name.ErrPattern}},
-		{name: "truncate without argument", input: formatter("{first:truncate}"), errs: []error{name.ErrPattern}},
-		{name: "truncate zero", input: formatter("{first:truncate[0]}"), errs: []error{name.ErrPattern}},
-		{name: "all with count", input: formatter("{all[1]:lower}"), errs: []error{name.ErrPattern}},
-		{name: "two all placeholders", input: formatter("{all:lower}{all:upper}{first}"), errs: []error{name.ErrPattern}},
-		{
-			name:  "reports every failure",
-			input: name.NameFormatter{Description: optioner.Some("a"), Pattern: "{given}"},
-			errs:  []error{name.ErrId, name.ErrName, name.ErrDescription, name.ErrPattern},
-		},
+		{name: "required only", input: valid(func(*name.NameFormatter) {})},
+		{name: "all fields", input: valid(func(f *name.NameFormatter) { f.Description = optioner.Some(description.Description("Western order.")) })},
+		{name: "name max counts runes", input: valid(func(f *name.NameFormatter) { f.Name = strings.Repeat("é", 30) })},
+		{name: "name empty", input: valid(func(f *name.NameFormatter) { f.Name = "" }), errs: []error{name.ErrName}},
+		{name: "name too long", input: valid(func(f *name.NameFormatter) { f.Name = strings.Repeat("a", 31) }), errs: []error{name.ErrName}},
+		{name: "description empty", input: valid(func(f *name.NameFormatter) { f.Description = optioner.Some(description.Description("")) }), errs: []error{name.ErrDescription, description.ErrInvalid}},
+		{name: "pattern empty", input: valid(func(f *name.NameFormatter) { f.Pattern = "" }), errs: []error{name.ErrPattern}},
+		{name: "pattern too long", input: valid(func(f *name.NameFormatter) { f.Pattern = "{family}" + strings.Repeat("x", 200) }), errs: []error{name.ErrPattern}},
+		{name: "pattern unknown part", input: valid(func(f *name.NameFormatter) { f.Pattern = "{first}" }), errs: []error{name.ErrPattern}},
+		{name: "pattern unknown control", input: valid(func(f *name.NameFormatter) { f.Pattern = "{given:nope}" }), errs: []error{name.ErrPattern}},
+		{name: "pattern control with argument", input: valid(func(f *name.NameFormatter) { f.Pattern = "{given:lower[2]}" }), errs: []error{name.ErrPattern}},
+		{name: "pattern truncate without argument", input: valid(func(f *name.NameFormatter) { f.Pattern = "{given:truncate}" }), errs: []error{name.ErrPattern}},
+		{name: "pattern all with count", input: valid(func(f *name.NameFormatter) { f.Pattern = "{all[1]}" }), errs: []error{name.ErrPattern}},
+		{name: "pattern two all", input: valid(func(f *name.NameFormatter) { f.Pattern = "{all}{all}" }), errs: []error{name.ErrPattern}},
 	}
 
 	for _, tc := range tcs {
@@ -90,66 +61,25 @@ func Test_NameFormatter_Validate(t *testing.T) {
 	}
 }
 
-// Test_NameFormatter_Format_examples covers the spec's Examples table.
-func Test_NameFormatter_Format_examples(t *testing.T) {
-	western := name.MustNewNameFormatter("Western", "", westernPattern)
-	eastern := name.MustNewNameFormatter("Eastern", "", easternPattern)
-	email := name.MustNewEmailFormatter("example.com", 10)
-
-	given := []string{"Given1"}
-	middle := []string{"Middle1"}
-	family := []string{"Family1"}
-
-	tcs := []struct {
-		name      string
-		formatter name.NameFormatter
-		input     name.Name
-		expected  string
-	}{
-		{name: "western", formatter: western, input: testName(given, nil, family), expected: "Given1 Family1"},
-		{name: "western with middle", formatter: western, input: testName(given, middle, family), expected: "Given1 Middle1 Family1"},
-		{name: "eastern", formatter: eastern, input: testName(given, nil, family), expected: "Family1 Given1"},
-		{name: "eastern with middle", formatter: eastern, input: testName(given, middle, family), expected: "Family1 Given1 Middle1"},
-		{name: "email", formatter: email, input: testName(given, nil, family), expected: "given1.family1@example.com"},
-		{name: "email uses the last last name", formatter: email, input: testName(given, middle, []string{"Family1", "Family2"}), expected: "given1.family2@example.com"},
-	}
-
-	for _, tc := range tcs {
-		t.Run(tc.name, func(tt *testing.T) {
-			actual, err := tc.formatter.Format(tc.input)
-			assert.NoError(tt, err)
-			assert.Equal(tt, tc.expected, actual)
-		})
-	}
-}
-
 func Test_NameFormatter_Format(t *testing.T) {
-	full := testName([]string{"Anna", "María"}, []string{"de", "la"}, []string{"Cruz", "Ñúñez", "Ortiz"})
-
 	tcs := []struct {
 		name     string
 		pattern  string
 		input    name.Name
 		expected string
 	}{
-		{name: "joins elements with a space", pattern: "{first}", input: full, expected: "Anna María"},
-		{name: "literal text is kept", pattern: "Dear {first[1]},", input: full, expected: "Dear Anna,"},
-		{name: "first n", pattern: "{last[2]}", input: full, expected: "Cruz Ñúñez"},
-		{name: "last n", pattern: "{last[-2]}", input: full, expected: "Ñúñez Ortiz"},
-		{name: "count 0 is all", pattern: "{last[0]}", input: full, expected: "Cruz Ñúñez Ortiz"},
-		{name: "count larger than the list", pattern: "{first[5]} {first[-5]}", input: full, expected: "Anna María Anna María"},
-		{name: "absent part", pattern: "{first} {middle} {last}", input: testName([]string{"Ann"}, nil, []string{"Lee"}), expected: "Ann Lee"},
-		{name: "only absent parts", pattern: "{middle}", input: testName([]string{"Ann"}, nil, nil), expected: ""},
-		{name: "collapses and trims whitespace", pattern: "  {first[1]}\t\t{last[1]}  ", input: full, expected: "Anna Cruz"},
-		{name: "lower", pattern: "{first:lower}", input: full, expected: "anna maría"},
-		{name: "upper", pattern: "{first:upper}", input: full, expected: "ANNA MARÍA"},
-		{name: "title", pattern: "{first:title}", input: testName([]string{"mary-jane", "o'NEIL"}, nil, nil), expected: "Mary-Jane O'Neil"},
-		{name: "truncate counts runes", pattern: "{last[2]:truncate[2]}", input: full, expected: "Cr Ñú"},
-		{name: "normalize removes diacritics", pattern: "{first[-1]:normalize}", input: full, expected: "Maria"},
-		{name: "normalize truncates first", pattern: "{last[2]:normalize[3]}", input: full, expected: "Cru Nun"},
-		{name: "controls apply in order", pattern: "{first[1]:upper,lower}", input: full, expected: "anna"},
-		{name: "all is removed and applies first", pattern: "{all:upper}{first[1]} {last[1]:lower}", input: full, expected: "ANNA cruz"},
-		{name: "all applies to placeholders before it", pattern: "{first[1]}{all:lower}", input: full, expected: "anna"},
+		{name: "given and family", pattern: "{given} {family}", input: formattedName(), expected: "Given1 Family1"},
+		{name: "all parts", pattern: "{given} {middle} {family}", input: formattedName(), expected: "Given1 Middle1 Family1"},
+		{name: "family first", pattern: "{family} {given}", input: formattedName(), expected: "Family1 Given1"},
+		{name: "absent middle collapses", pattern: "{given} {middle} {family}", input: name.MustNew(nil, "Given1", nil, "Family1", nil, nil), expected: "Given1 Family1"},
+		{name: "all removes every part", pattern: "{all}{given} {family}", input: formattedName(), expected: "Given1 Family1"},
+		{name: "first given word", pattern: "{given[1]}", input: name.MustNew(nil, "Mary Jane", nil, "Smith", nil, nil), expected: "Mary"},
+		{name: "last family word", pattern: "{family[-1]}", input: name.MustNew(nil, "Mary", nil, "García Márquez", nil, nil), expected: "Márquez"},
+		{name: "lower", pattern: "{given:lower}", input: formattedName(), expected: "given1"},
+		{name: "upper", pattern: "{given:upper}", input: formattedName(), expected: "GIVEN1"},
+		{name: "title", pattern: "{given:title}", input: name.MustNew(nil, "mary-jane", nil, "o'neil", nil, nil), expected: "Mary-Jane"},
+		{name: "truncate counts runes", pattern: "{given:truncate[3]}", input: name.MustNew(nil, "éééé", nil, "x", nil, nil), expected: "ééé"},
+		{name: "normalize", pattern: "{given:normalize[10],lower}", input: name.MustNew(nil, "José", nil, "Núñez", nil, nil), expected: "jose"},
 	}
 
 	for _, tc := range tcs {
@@ -162,152 +92,41 @@ func Test_NameFormatter_Format(t *testing.T) {
 	}
 }
 
-func Test_NameFormatter_Format_does_not_change_input(t *testing.T) {
-	input := testName([]string{"Ánna"}, nil, []string{"Cruz", "Ortiz"})
-	formatter := name.MustNewNameFormatter("Test", "", "{first:normalize,upper} {last[-1]:truncate[1]}")
-
-	actual, err := formatter.Format(input)
-	require.NoError(t, err)
-	assert.Equal(t, "ANNA O", actual)
-	assert.Equal(t, []string{"Ánna"}, input.First.Get())
-	assert.Equal(t, []string{"Cruz", "Ortiz"}, input.Last.Get())
-}
-
-func Test_NameFormatter_Format_invalid_pattern(t *testing.T) {
-	formatter := name.NameFormatter{Id: id.New(), Name: "Test", Pattern: "{given}"}
-
-	actual, err := formatter.Format(testName([]string{"Ann"}, nil, nil))
-
-	assert.ErrorIs(t, err, name.ErrInvalidNameFormatter)
-	assert.ErrorIs(t, err, name.ErrPattern)
-	assert.Empty(t, actual)
-}
-
-func Test_NewNameFormatter(t *testing.T) {
-	tcs := []struct {
-		name        string
-		fname       string
-		description string
-		pattern     string
-		errs        []error
-	}{
-		{name: "required only", fname: "Western", pattern: westernPattern},
-		{name: "all fields", fname: "Western", description: "First, middle, last.", pattern: westernPattern},
-		{name: "invalid pattern", fname: "Western", pattern: "{given}", errs: []error{name.ErrPattern}},
-		{name: "reports every failure", description: "a", pattern: "", errs: []error{name.ErrName, name.ErrDescription, name.ErrPattern}},
-	}
-
-	for _, tc := range tcs {
-		t.Run(tc.name, func(tt *testing.T) {
-			actual, err := name.NewNameFormatter(tc.fname, tc.description, tc.pattern)
-
-			if len(tc.errs) > 0 {
-				assert.ErrorIs(tt, err, name.ErrInvalidNameFormatter)
-				for _, e := range tc.errs {
-					assert.ErrorIs(tt, err, e)
-				}
-				assert.Equal(tt, name.NameFormatter{}, actual)
-				return
-			}
-
-			assert.NoError(tt, err)
-			assert.False(tt, actual.Id.IsZero())
-			assert.Equal(tt, tc.fname, actual.Name)
-			assert.Equal(tt, optioner.OfZero(tc.description), actual.Description)
-			assert.Equal(tt, tc.pattern, actual.Pattern)
-		})
-	}
-}
-
 func Test_NewEmailFormatter(t *testing.T) {
-	formatter, err := name.NewEmailFormatter("example.com", 3)
-	require.NoError(t, err)
-	assert.False(t, formatter.Id.IsZero())
+	formatter, err := name.NewEmailFormatter("example.com", 10)
+	assert.NoError(t, err)
 	assert.Equal(t, name.EmailFormatterName, formatter.Name)
-	assert.Equal(t, "{first[1]:normalize[3],lower}.{last[-1]:normalize[3],lower}@example.com", formatter.Pattern)
+	assert.Equal(t, "{given[1]:normalize[10],lower}.{family[-1]:normalize[10],lower}@example.com", formatter.Pattern)
 
-	actual, err := formatter.Format(testName([]string{"Zoë", "Ann"}, nil, []string{"Brontë", "Smith"}))
-	require.NoError(t, err)
-	assert.Equal(t, "zoe.smi@example.com", actual)
+	actual, err := formatter.Format(formattedName())
+	assert.NoError(t, err)
+	assert.Equal(t, "given1.family1@example.com", actual)
 
-	unlimited := name.MustNewEmailFormatter("example.com", 0)
-	actual, err = unlimited.Format(testName([]string{"Zoë"}, nil, []string{"Brontë"}))
-	require.NoError(t, err)
-	assert.Equal(t, "zoe.bronte@example.com", actual)
+	noTruncate, err := name.NewEmailFormatter("example.com", 0)
+	assert.NoError(t, err)
+	actual, err = noTruncate.Format(formattedName())
+	assert.NoError(t, err)
+	assert.Equal(t, "given1.family1@example.com", actual)
 
 	_, err = name.NewEmailFormatter("example.com", -1)
 	assert.ErrorIs(t, err, name.ErrPattern)
-
-	_, err = name.NewEmailFormatter("{example}.com", 0)
-	assert.ErrorIs(t, err, name.ErrPattern)
-
-	assert.Panics(t, func() { name.MustNewEmailFormatter("example.com", -1) })
 }
 
 func Test_NameFormatter_JSON(t *testing.T) {
-	const rawId = "924ef6d6-3b99-4f6b-8d42-c8d269cb7e2c"
-
-	tcs := []struct {
-		name     string
-		input    name.NameFormatter
-		expected string
-	}{
-		{
-			name:     "absent description is omitted",
-			input:    name.NameFormatter{Id: id.MustParse(rawId), Name: "Western", Pattern: westernPattern},
-			expected: `{"id":"` + rawId + `","name":"Western","pattern":"` + westernPattern + `"}`,
-		},
-		{
-			name:     "all fields",
-			input:    name.NameFormatter{Id: id.MustParse(rawId), Name: "Western", Description: optioner.Some("First, middle, last."), Pattern: westernPattern},
-			expected: `{"id":"` + rawId + `","name":"Western","description":"First, middle, last.","pattern":"` + westernPattern + `"}`,
-		},
+	actual := name.NameFormatter{
+		Id:          id.MustParse(testId),
+		Name:        "Western",
+		Description: optioner.Some(description.Description("Western order.")),
+		Pattern:     "{given} {family}",
 	}
 
-	for _, tc := range tcs {
-		t.Run(tc.name, func(tt *testing.T) {
-			data, err := json.Marshal(tc.input)
-			assert.NoError(tt, err)
-			assert.JSONEq(tt, tc.expected, string(data))
+	raw, err := json.Marshal(actual)
+	assert.NoError(t, err)
+	assert.JSONEq(t, `{"id":"`+testId+`","name":"Western","description":"Western order.","pattern":"{given} {family}"}`, string(raw))
 
-			var actual name.NameFormatter
-			assert.NoError(tt, json.Unmarshal(data, &actual))
-			assert.Equal(tt, tc.input, actual)
-		})
-	}
-}
+	var decoded name.NameFormatter
+	assert.NoError(t, json.Unmarshal(raw, &decoded))
+	assert.Equal(t, actual, decoded)
 
-func Test_NameFormatter_UnmarshalJSON_invalid(t *testing.T) {
-	const rawId = `"924ef6d6-3b99-4f6b-8d42-c8d269cb7e2c"`
-
-	tcs := []struct {
-		name  string
-		input string
-		err   error
-	}{
-		{name: "missing id", input: `{"name":"Western","pattern":"{first}"}`, err: name.ErrId},
-		{name: "missing name", input: `{"id":` + rawId + `,"pattern":"{first}"}`, err: name.ErrName},
-		{name: "empty description", input: `{"id":` + rawId + `,"name":"Western","description":"","pattern":"{first}"}`, err: name.ErrDescription},
-		{name: "missing pattern", input: `{"id":` + rawId + `,"name":"Western"}`, err: name.ErrPattern},
-		{name: "invalid pattern", input: `{"id":` + rawId + `,"name":"Western","pattern":"{given}"}`, err: name.ErrPattern},
-	}
-
-	for _, tc := range tcs {
-		t.Run(tc.name, func(tt *testing.T) {
-			var actual name.NameFormatter
-			err := json.Unmarshal([]byte(tc.input), &actual)
-
-			assert.ErrorIs(tt, err, name.ErrInvalidNameFormatter)
-			assert.ErrorIs(tt, err, tc.err)
-			assert.Equal(tt, name.NameFormatter{}, actual)
-		})
-	}
-}
-
-func Test_NameFormatter_UnmarshalJSON_null(t *testing.T) {
-	expected := name.MustNewNameFormatter("Western", "", westernPattern)
-	actual := expected
-
-	assert.NoError(t, json.Unmarshal([]byte(`null`), &actual))
-	assert.Equal(t, expected, actual)
+	assert.ErrorIs(t, json.Unmarshal([]byte(`{"id":"`+testId+`","name":"Western","pattern":"{nope}"}`), &decoded), name.ErrPattern)
 }

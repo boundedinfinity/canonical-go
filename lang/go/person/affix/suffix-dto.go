@@ -1,7 +1,7 @@
 package affix
 
-// Source of truth: domain-model/person/affix/suffix.md,
-// domain-model/global-notes/dto.md
+// Source of truth: canonical-entities/docs/person/affix/suffix.md,
+// docs/global-notes/dto.md
 
 import (
 	"encoding/json"
@@ -9,24 +9,60 @@ import (
 
 	"github.com/boundedinfinity/canonical-go/lang/go/id"
 	"github.com/boundedinfinity/canonical-go/lang/go/resolver"
+	"github.com/boundedinfinity/canonical-go/lang/go/util/description"
 	"github.com/boundedinfinity/go-commoner/errorer"
+	"github.com/boundedinfinity/go-commoner/functional/optioner"
 )
 
 // SuffixDto is the data transfer object for Suffix. Category holds the ID of
-// the SuffixCategory instead of the category itself. JSON is flat:
-// {"id", "name", "description", "category"}.
+// the SuffixCategory instead of the category itself.
 type SuffixDto struct {
-	Affix
-	Category id.ID `json:"category"`
+	Id            id.ID                                    `json:"id"`
+	Name          string                                   `json:"name"`
+	Abbreviations optioner.Option[[]string]                `json:"abbreviations,omitzero"`
+	Description   optioner.Option[description.Description] `json:"description,omitzero"`
+	Category      id.ID                                    `json:"category"`
 }
 
-// Validate applies the Suffix rules, with Category checked as an ID.
-// Each failure wraps ErrInvalid and the field's sentinel (ErrName, etc.).
+// Validate applies the Suffix rules, with Category checked as an ID. Each
+// failure wraps ErrInvalidSuffix and the field's sentinel.
 func (this SuffixDto) Validate() error {
-	errs := []error{this.Affix.Validate()}
+	var errs []error
+
+	if err := this.Id.Validate(); err != nil {
+		errs = append(errs, errSuffixIdFn("%w", err))
+	}
+
+	if err := suffixNameValidation.Validate(this.Name); err != nil {
+		errs = append(errs, errSuffixNameFn("%w", err))
+	}
+
+	if this.Abbreviations.Defined() {
+		abbreviations := this.Abbreviations.Get()
+
+		if err := suffixAbbreviationsValidation.Validate(abbreviations); err != nil {
+			errs = append(errs, errSuffixAbbreviationsFn("%w", err))
+		}
+
+		seen := map[string]int{}
+
+		for i, abbreviation := range abbreviations {
+			if j, ok := seen[abbreviation]; ok {
+				errs = append(errs, errSuffixAbbreviationsFn("[%d] %q repeats [%d]", i, abbreviation, j))
+			} else {
+				seen[abbreviation] = i
+			}
+		}
+	}
+
+	if this.Description.Defined() {
+		if err := this.Description.Get().Validate(); err != nil {
+			errs = append(errs, errSuffixDescriptionFn("%w", err))
+		}
+	}
 
 	if err := this.Category.Validate(); err != nil {
-		errs = append(errs, errCategoryFn("%w", err))
+		errs = append(errs, errSuffixCategoryFn("%w", err))
 	}
 
 	return errorer.Join(errs...)
@@ -39,7 +75,7 @@ func (this SuffixDto) MarshalJSON() ([]byte, error) {
 }
 
 // UnmarshalJSON implements json.Unmarshaler and validates the decoded
-// SuffixDto. A JSON null leaves the SuffixDto unchanged.
+// SuffixDto. The receiver is unchanged on error or JSON null.
 func (this *SuffixDto) UnmarshalJSON(data []byte) error {
 	if string(data) == "null" {
 		return nil
@@ -62,8 +98,8 @@ func (this *SuffixDto) UnmarshalJSON(data []byte) error {
 	return nil
 }
 
-// ToModel resolves Category and returns the validated Suffix.
-// A resolution failure wraps resolver.ErrResolve.
+// ToModel resolves Category and returns the validated Suffix. A resolution
+// failure wraps resolver.ErrResolve.
 func (this SuffixDto) ToModel(categories resolver.Resolver[id.ID, SuffixCategory]) (Suffix, error) {
 	if err := this.Validate(); err != nil {
 		return Suffix{}, err
@@ -75,7 +111,13 @@ func (this SuffixDto) ToModel(categories resolver.Resolver[id.ID, SuffixCategory
 		return Suffix{}, fmt.Errorf("category %w", err)
 	}
 
-	suffix := Suffix{Affix: this.Affix, Category: category}
+	suffix := Suffix{
+		Id:            this.Id,
+		Name:          this.Name,
+		Abbreviations: this.Abbreviations,
+		Description:   this.Description,
+		Category:      category,
+	}
 
 	if err := suffix.Validate(); err != nil {
 		return Suffix{}, err
@@ -86,5 +128,11 @@ func (this SuffixDto) ToModel(categories resolver.Resolver[id.ID, SuffixCategory
 
 // ToDto returns the SuffixDto for this Suffix.
 func (this Suffix) ToDto() SuffixDto {
-	return SuffixDto{Affix: this.Affix, Category: this.Category.Id}
+	return SuffixDto{
+		Id:            this.Id,
+		Name:          this.Name,
+		Abbreviations: this.Abbreviations,
+		Description:   this.Description,
+		Category:      this.Category.Id,
+	}
 }

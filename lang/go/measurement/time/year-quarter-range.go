@@ -1,68 +1,43 @@
 package time
 
-// Source of truth: domain-model/measurement/time/year-quarter-range.md
+// Source of truth: canonical-entities/docs/measurement/time/year-quarter-range.md
 
 import (
 	"encoding/json"
+	"strings"
 
-	"github.com/boundedinfinity/canonical-go/lang/go/id"
 	"github.com/boundedinfinity/go-commoner/errorer"
 )
 
 var (
-	// ErrInvalidYearQuarterRange is wrapped by every YearQuarterRange
-	// validation error. The field sentinels (ErrStart, ErrEnd, ErrOrder) are
-	// shared with DateTimeRange.
+	// ErrInvalidYearQuarterRange is wrapped by every YearQuarterRange error.
 	ErrInvalidYearQuarterRange = errorer.New("invalid year quarter range")
+	ErrYearQuarterRangeStart   = errorer.New("start")
+	ErrYearQuarterRangeEnd     = errorer.New("end")
+	ErrYearQuarterRangeOrder   = errorer.New("start must not be after end")
 
-	errYearQuarterRangeStartFn = errorer.Func(ErrInvalidYearQuarterRange, ErrStart)
-	errYearQuarterRangeEndFn   = errorer.Func(ErrInvalidYearQuarterRange, ErrEnd)
-	errYearQuarterRangeOrderFn = errorer.Func(ErrInvalidYearQuarterRange, ErrOrder)
-	errYearQuarterRangeIdFn    = errorer.Func(ErrInvalidYearQuarterRange, id.ErrInvalid)
+	errInvalidYearQuarterRangeFn = errorer.Func(ErrInvalidYearQuarterRange)
+	errYearQuarterRangeStartFn   = errorer.Func(ErrInvalidYearQuarterRange, ErrYearQuarterRangeStart)
+	errYearQuarterRangeEndFn     = errorer.Func(ErrInvalidYearQuarterRange, ErrYearQuarterRangeEnd)
+	errYearQuarterRangeOrderFn   = errorer.Func(ErrInvalidYearQuarterRange, ErrYearQuarterRangeOrder)
 )
 
-// YearQuarterRange is the range of YearQuarters from Start to End, inclusive,
-// e.g. 2026-Q2 through 2028-Q1.
+// YearQuarterRange is a span of YearQuarters from a start to an end, both
+// included, written 2026-Q2/2028-Q1. A range covers every consecutive quarter
+// between its ends, across years.
 type YearQuarterRange struct {
-	Id    id.ID       `json:"id"`
 	Start YearQuarter `json:"start"`
 	End   YearQuarter `json:"end"`
 }
 
-// Contains reports whether yq is within the range, inclusive of Start and
-// End.
-func (this YearQuarterRange) Contains(yq YearQuarter) bool {
-	return !this.Before(yq) && !this.After(yq)
-}
-
-// Before reports whether yq is strictly before Start.
-func (this YearQuarterRange) Before(yq YearQuarter) bool {
-	return yq.Compare(this.Start) < 0
-}
-
-// After reports whether yq is strictly after End.
-func (this YearQuarterRange) After(yq YearQuarter) bool {
-	return yq.Compare(this.End) > 0
-}
-
-// Overlaps reports whether other shares at least one YearQuarter with the
-// range. Bounds are inclusive, so ranges that only touch at an endpoint
-// overlap.
-func (this YearQuarterRange) Overlaps(other YearQuarterRange) bool {
-	return !this.Before(other.End) && !this.After(other.Start)
+// String returns the ISO 8601 interval.
+func (this YearQuarterRange) String() string {
+	return this.Start.String() + "/" + this.End.String()
 }
 
 // Validate checks every field and returns all failures joined together.
-// An invalid Id wraps ErrId.
-// Each failure wraps ErrInvalidYearQuarterRange and the field's sentinel
-// (ErrStart, ErrEnd, or ErrOrder). A Start or End failure also wraps
-// ErrInvalidYearQuarter.
 func (this YearQuarterRange) Validate() error {
 	var errs []error
-
-	if err := this.Id.Validate(); err != nil {
-		errs = append(errs, errYearQuarterRangeIdFn("%w", err))
-	}
 
 	if err := this.Start.Validate(); err != nil {
 		errs = append(errs, errYearQuarterRangeStartFn("%w", err))
@@ -72,36 +47,48 @@ func (this YearQuarterRange) Validate() error {
 		errs = append(errs, errYearQuarterRangeEndFn("%w", err))
 	}
 
-	if this.Start.Compare(this.End) > 0 {
-		errs = append(errs, errYearQuarterRangeOrderFn("%s > %s", this.Start, this.End))
+	if this.Start.Validate() == nil && this.End.Validate() == nil && this.Start.Compare(this.End) > 0 {
+		errs = append(errs, errYearQuarterRangeOrderFn("%s is after %s", this.Start, this.End))
 	}
 
 	return errorer.Join(errs...)
 }
 
-// MarshalJSON implements json.Marshaler.
-func (this YearQuarterRange) MarshalJSON() ([]byte, error) {
-	type alias YearQuarterRange
-	return json.Marshal(alias(this))
+// Before reports whether the year quarter is strictly before Start.
+func (this YearQuarterRange) Before(yq YearQuarter) bool {
+	return yq.Compare(this.Start) < 0
 }
 
-// UnmarshalJSON implements json.Unmarshaler and validates the decoded
-// YearQuarterRange. A JSON null leaves the YearQuarterRange unchanged.
-func (this *YearQuarterRange) UnmarshalJSON(data []byte) error {
-	if string(data) == "null" {
-		return nil
+// Contains reports whether the year quarter is between Start and End, both
+// included.
+func (this YearQuarterRange) Contains(yq YearQuarter) bool {
+	return !this.Before(yq) && !this.After(yq)
+}
+
+// After reports whether the year quarter is strictly after End.
+func (this YearQuarterRange) After(yq YearQuarter) bool {
+	return yq.Compare(this.End) > 0
+}
+
+// Overlaps reports whether the two ranges share at least one year quarter.
+func (this YearQuarterRange) Overlaps(other YearQuarterRange) bool {
+	return this.End.Compare(other.Start) >= 0 && other.End.Compare(this.Start) >= 0
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (this YearQuarterRange) MarshalText() ([]byte, error) {
+	if err := this.Validate(); err != nil {
+		return nil, err
 	}
 
-	type alias YearQuarterRange
-	var decoded alias
+	return []byte(this.String()), nil
+}
 
-	if err := json.Unmarshal(data, &decoded); err != nil {
-		return err
-	}
+// UnmarshalText implements encoding.TextUnmarshaler and validates the input.
+func (this *YearQuarterRange) UnmarshalText(b []byte) error {
+	r, err := ParseYearQuarterRange(string(b))
 
-	r := YearQuarterRange(decoded)
-
-	if err := r.Validate(); err != nil {
+	if err != nil {
 		return err
 	}
 
@@ -109,13 +96,74 @@ func (this *YearQuarterRange) UnmarshalJSON(data []byte) error {
 	return nil
 }
 
-// NewYearQuarterRange returns a validated YearQuarterRange from start to end.
-func NewYearQuarterRange(start, end YearQuarter) (YearQuarterRange, error) {
-	r := YearQuarterRange{
-		Id:    id.New(),
-		Start: start,
-		End:   end,
+// MarshalJSON implements json.Marshaler.
+func (this YearQuarterRange) MarshalJSON() ([]byte, error) {
+	if err := this.Validate(); err != nil {
+		return nil, err
 	}
+
+	return json.Marshal(this.String())
+}
+
+// UnmarshalJSON implements json.Unmarshaler. The receiver is unchanged on
+// error or JSON null.
+func (this *YearQuarterRange) UnmarshalJSON(data []byte) error {
+	if string(data) == "null" {
+		return nil
+	}
+
+	var s string
+
+	if err := json.Unmarshal(data, &s); err != nil {
+		return errInvalidYearQuarterRangeFn("%w", err)
+	}
+
+	return this.UnmarshalText([]byte(s))
+}
+
+// ParseYearQuarterRange reads the written form, e.g. 2026-Q2/2028-Q1.
+func ParseYearQuarterRange(s string) (YearQuarterRange, error) {
+	parts := strings.Split(s, "/")
+
+	if len(parts) != 2 {
+		return YearQuarterRange{}, errInvalidYearQuarterRangeFn("%q is not a year quarter range", s)
+	}
+
+	start, err := ParseYearQuarter(parts[0])
+
+	if err != nil {
+		return YearQuarterRange{}, errYearQuarterRangeStartFn("%w", err)
+	}
+
+	end, err := ParseYearQuarter(parts[1])
+
+	if err != nil {
+		return YearQuarterRange{}, errYearQuarterRangeEndFn("%w", err)
+	}
+
+	result := YearQuarterRange{Start: start, End: end}
+
+	if err := result.Validate(); err != nil {
+		return YearQuarterRange{}, err
+	}
+
+	return result, nil
+}
+
+// MustParseYearQuarterRange is like ParseYearQuarterRange but panics on error.
+func MustParseYearQuarterRange(s string) YearQuarterRange {
+	r, err := ParseYearQuarterRange(s)
+
+	if err != nil {
+		panic(err)
+	}
+
+	return r
+}
+
+// NewYearQuarterRange returns a validated YearQuarterRange.
+func NewYearQuarterRange(start, end YearQuarter) (YearQuarterRange, error) {
+	r := YearQuarterRange{Start: start, End: end}
 
 	if err := r.Validate(); err != nil {
 		return YearQuarterRange{}, err
@@ -124,8 +172,7 @@ func NewYearQuarterRange(start, end YearQuarter) (YearQuarterRange, error) {
 	return r, nil
 }
 
-// MustNewYearQuarterRange is like NewYearQuarterRange but panics if the
-// YearQuarterRange is invalid.
+// MustNewYearQuarterRange is like NewYearQuarterRange but panics if invalid.
 func MustNewYearQuarterRange(start, end YearQuarter) YearQuarterRange {
 	r, err := NewYearQuarterRange(start, end)
 

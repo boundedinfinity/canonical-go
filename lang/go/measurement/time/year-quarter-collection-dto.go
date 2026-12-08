@@ -1,7 +1,7 @@
 package time
 
-// Source of truth: domain-model/measurement/time/year-quarter-collection.md,
-// domain-model/global-notes/dto.md
+// Source of truth: canonical-entities/docs/measurement/time/year-quarter-collection.md,
+// docs/global-notes/dto.md
 
 import (
 	"encoding/json"
@@ -10,56 +10,60 @@ import (
 )
 
 // YearQuarterCollectionDto is the data transfer object for
-// YearQuarterCollection. YearQuarterCollection holds no other Entities, so
-// YearQuarterCollectionDto has the same fields.
+// YearQuarterCollection. The collection refers to no other entity, so the DTO
+// has the same fields, and its Validate reuses the model's.
 type YearQuarterCollectionDto struct {
 	Id           id.ID         `json:"id"`
 	YearQuarters []YearQuarter `json:"year-quarters"`
 }
 
-// Validate applies the YearQuarterCollection rules; see
-// YearQuarterCollection.Validate.
+// Validate applies the YearQuarterCollection rules.
 func (this YearQuarterCollectionDto) Validate() error {
 	return YearQuarterCollection(this).Validate()
 }
 
 // MarshalJSON implements json.Marshaler.
 func (this YearQuarterCollectionDto) MarshalJSON() ([]byte, error) {
-	return json.Marshal(YearQuarterCollection(this))
+	type alias YearQuarterCollectionDto
+	return json.Marshal(alias(this))
 }
 
-// UnmarshalJSON implements json.Unmarshaler and validates the decoded
-// YearQuarterCollectionDto, with the same rules as
-// YearQuarterCollection.UnmarshalJSON. A JSON null leaves the
-// YearQuarterCollectionDto unchanged.
+// UnmarshalJSON implements json.Unmarshaler and validates the decoded value.
+// The receiver is unchanged on error or JSON null.
 func (this *YearQuarterCollectionDto) UnmarshalJSON(data []byte) error {
 	if string(data) == "null" {
 		return nil
 	}
 
-	var model YearQuarterCollection
+	type alias YearQuarterCollectionDto
+	var decoded alias
 
-	if err := json.Unmarshal(data, &model); err != nil {
+	if err := json.Unmarshal(data, &decoded); err != nil {
+		return errInvalidYearQuarterCollectionFn("%w", err)
+	}
+
+	dto := YearQuarterCollectionDto(decoded)
+
+	if err := dto.Validate(); err != nil {
 		return err
 	}
 
-	*this = YearQuarterCollectionDto(model)
+	*this = dto
 	return nil
 }
 
-// ToModel returns the validated YearQuarterCollection for this
-// YearQuarterCollectionDto.
+// ToModel returns the validated YearQuarterCollection for this DTO.
 func (this YearQuarterCollectionDto) ToModel() (YearQuarterCollection, error) {
-	model := YearQuarterCollection(this)
+	collection := YearQuarterCollection(this)
 
-	if err := model.Validate(); err != nil {
+	if err := collection.Validate(); err != nil {
 		return YearQuarterCollection{}, err
 	}
 
-	return model, nil
+	return collection, nil
 }
 
-// ToDto returns the YearQuarterCollectionDto for this YearQuarterCollection.
+// ToDto returns the YearQuarterCollectionDto for this collection.
 func (this YearQuarterCollection) ToDto() YearQuarterCollectionDto {
 	return YearQuarterCollectionDto(this)
 }

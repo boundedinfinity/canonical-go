@@ -4,50 +4,40 @@ import (
 	"encoding/json"
 	"testing"
 
-	"github.com/boundedinfinity/canonical-go/lang/go/id"
 	"github.com/boundedinfinity/canonical-go/lang/go/person/affix"
 	"github.com/stretchr/testify/assert"
 )
 
-func Test_PrefixCategoryDto_round_trip(t *testing.T) {
-	expected := affix.MustNewPrefixCategory("Honorific", "A description")
+func Test_PrefixCategoryDto(t *testing.T) {
+	model := affix.MustNewPrefixCategory("Common", "Everyday titles.")
+	dto := model.ToDto()
 
-	dto := expected.ToDto()
-	assert.Equal(t, expected.Category, dto.Category)
+	assert.Equal(t, affix.PrefixCategoryDto{Id: model.Id, Name: model.Name, Description: model.Description}, dto)
+	assert.NoError(t, dto.Validate())
 
 	actual, err := dto.ToModel()
 	assert.NoError(t, err)
-	assert.Equal(t, expected, actual)
-}
+	assert.Equal(t, model, actual)
 
-func Test_PrefixCategoryDto_ToModel_invalid(t *testing.T) {
-	actual, err := affix.PrefixCategoryDto{Name: "Honorific"}.ToModel()
-
-	assert.ErrorIs(t, err, affix.ErrInvalidCategory)
-	assert.ErrorIs(t, err, affix.ErrId)
-	assert.Equal(t, affix.PrefixCategory{}, actual)
+	invalid, err := affix.PrefixCategoryDto{}.ToModel()
+	assert.ErrorIs(t, err, affix.ErrInvalidPrefixCategory)
+	assert.ErrorIs(t, err, affix.ErrName)
+	assert.Equal(t, affix.PrefixCategory{}, invalid)
 }
 
 func Test_PrefixCategoryDto_JSON(t *testing.T) {
-	const rawId = "b12e7628-35b0-4ae5-b2d9-0f34f4828229"
+	dto := affix.MustNewPrefixCategory("Common", "Everyday titles.").ToDto()
 
-	input := affix.PrefixCategoryDto{Id: id.MustParse(rawId), Name: "Honorific"}
-	expected := `{"id":"` + rawId + `","name":"Honorific"}`
-
-	data, err := json.Marshal(input)
+	data, err := json.Marshal(dto)
 	assert.NoError(t, err)
-	assert.JSONEq(t, expected, string(data))
 
 	var actual affix.PrefixCategoryDto
 	assert.NoError(t, json.Unmarshal(data, &actual))
-	assert.Equal(t, input, actual)
-}
+	assert.Equal(t, dto, actual)
 
-func Test_PrefixCategoryDto_UnmarshalJSON_invalid(t *testing.T) {
-	var actual affix.PrefixCategoryDto
-	err := json.Unmarshal([]byte(`{"id":"b12e7628-35b0-4ae5-b2d9-0f34f4828229","name":""}`), &actual)
+	assert.ErrorIs(t, json.Unmarshal([]byte(`{"name":""}`), &actual), affix.ErrName)
+	assert.Equal(t, dto, actual, "unchanged on error")
 
-	assert.ErrorIs(t, err, affix.ErrInvalidCategory)
-	assert.ErrorIs(t, err, affix.ErrName)
-	assert.Equal(t, affix.PrefixCategoryDto{}, actual)
+	assert.NoError(t, json.Unmarshal([]byte(`null`), &actual))
+	assert.Equal(t, dto, actual)
 }

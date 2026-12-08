@@ -4,216 +4,180 @@ import (
 	"encoding/json"
 	"testing"
 
+	"github.com/boundedinfinity/canonical-go/lang/go/address/email-address"
+	"github.com/boundedinfinity/canonical-go/lang/go/address/mailing-address"
 	"github.com/boundedinfinity/canonical-go/lang/go/id"
+	"github.com/boundedinfinity/canonical-go/lang/go/label"
+	"github.com/boundedinfinity/canonical-go/lang/go/language"
 	"github.com/boundedinfinity/canonical-go/lang/go/measurement/time"
 	"github.com/boundedinfinity/canonical-go/lang/go/person"
 	"github.com/boundedinfinity/canonical-go/lang/go/person/name"
+	"github.com/boundedinfinity/canonical-go/lang/go/resolver"
+	hl7administrativegender "github.com/boundedinfinity/canonical-go/lang/go/specification/hl7/hl7-administrative-gender"
+	hl7language "github.com/boundedinfinity/canonical-go/lang/go/specification/hl7/hl7-language"
+	iso639 "github.com/boundedinfinity/canonical-go/lang/go/specification/iso/iso-639"
+	isoiec5218 "github.com/boundedinfinity/canonical-go/lang/go/specification/iso/iso-iec-5218"
+	"github.com/boundedinfinity/canonical-go/lang/go/util/description"
 	"github.com/boundedinfinity/go-commoner/functional/optioner"
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
-var (
-	personId     = id.MustParse("9e1a3c5e-7b9d-4f1b-8d3f-5a7c9e1b3d4f")
-	legalRangeId = id.MustParse("1c3e5a7c-9e1b-4d3f-8b5d-7f9a1c3e5b6d")
-	legalNameId  = id.MustParse("5f7b9d1f-3a5c-4e7a-9a1c-1e3a5c7e9f0a")
-	birthNameId  = id.MustParse("3a5c7e9a-1b3d-4f5b-8d7f-9b1d3f5a7c8e")
-	birthRangeId = id.MustParse("6b8d0f2b-4c6e-4a8c-9e0a-2c4e6a8c0d1f")
-	birthDateId  = id.MustParse("8d0f2b4d-6e8a-4c0e-8a2c-4e6a8c0e2f3b")
-)
-
-func legalNameRange() name.NameRange {
-	return name.NameRange{
-		Id:   legalRangeId,
-		Name: name.MustCreate(legalNameId, nil, []string{"Ada"}, nil, []string{"Lovelace"}, nil),
-	}
+func legalName() name.CategorizedName {
+	category := name.MustNewNameCategory("Legal", "")
+	return name.MustNewCategorizedName(name.MustNew(nil, "Mary", nil, "Smith", nil, nil), category)
 }
 
-func birthNameRange() name.NameRange {
-	return name.NameRange{
-		Id:   birthRangeId,
-		Name: name.MustCreate(birthNameId, nil, []string{"Ada"}, nil, []string{"Byron"}, nil),
-		Range: optioner.Some(time.DateRange{
-			Id:    id.MustParse("0a2c4e6a-8c0e-4a2c-9e4a-6c8e0a2c4e5f"),
-			Start: time.MustParseDate("1815-12-10"),
-			End:   time.MustParseDate("1835-07-08"),
-		}),
-	}
+func birthDate() time.CategorizedDate {
+	return time.MustNewCategorizedDate(time.MustParseDate("1990-07-14"), time.MustNewDateCategory("Birth", ""))
 }
 
-func birthDate() time.NamedDate {
-	return time.NamedDate{
-		Id:           birthDateId,
-		Name:         "Date of Birth",
-		Abbreviation: optioner.Some("DOB"),
-		Date:         time.MustParseDate("1815-12-10"),
-	}
+func english() language.Language {
+	return language.MustNew(optioner.Some("English"), optioner.None[[]string](), optioner.None[iso639.ISO639](), optioner.None[hl7language.HL7Language]())
 }
 
-func validPerson() person.Person {
-	return person.Person{
-		Id:    personId,
-		Names: optioner.Some([]name.NameRange{legalNameRange(), birthNameRange()}),
-		Dates: optioner.Some([]time.NamedDate{birthDate()}),
-	}
+func postNameTest() emailaddress.EmailAddress {
+	return emailaddress.MustNew("mary@example.com", "", nil)
+}
+
+func customerLabel() label.Label {
+	return label.MustNew("Customer", []string{"CU"}, "")
+}
+
+func female() person.Sex {
+	return person.MustNewSex(optioner.Some("Female"), optioner.None[description.Description](), optioner.None[isoiec5218.ISOIEC5218](), optioner.None[hl7administrativegender.HL7AdministrativeGender]())
+}
+
+func minimalPerson(fn func(*person.Person)) person.Person {
+	p := person.Person{Id: id.MustParse(testId), Names: []name.CategorizedName{legalName()}}
+	fn(&p)
+	return p
 }
 
 func Test_Person_Validate(t *testing.T) {
+	other := name.MustNewCategorizedName(name.MustNew(nil, "Molly", nil, "", nil, nil), name.MustNewNameCategory("Nickname", ""))
+	otherEmail := emailaddress.MustNew("molly@example.com", "", nil)
+	duplicateEmail := postNameTest()
+	duplicateLang := english()
+	duplicateLabel := customerLabel()
+
 	tcs := []struct {
-		name   string
-		modify func(*person.Person)
-		errs   []error
+		name  string
+		input person.Person
+		errs  []error
 	}{
-		{name: "valid", modify: func(*person.Person) {}},
-		{name: "no names", modify: func(p *person.Person) { p.Names = optioner.None[[]name.NameRange]() }},
-		{name: "no dates", modify: func(p *person.Person) { p.Dates = optioner.None[[]time.NamedDate]() }},
-		{name: "id only", modify: func(p *person.Person) { *p = person.Person{Id: personId} }},
-		{
-			name:   "zero id",
-			modify: func(p *person.Person) { p.Id = id.Zero },
-			errs:   []error{person.ErrInvalid, person.ErrId},
-		},
-		{
-			name:   "present but empty names",
-			modify: func(p *person.Person) { p.Names = optioner.Some([]name.NameRange{}) },
-			errs:   []error{person.ErrInvalid, person.ErrNames},
-		},
-		{
-			name:   "invalid name range",
-			modify: func(p *person.Person) { p.Names = optioner.Some([]name.NameRange{{Id: legalRangeId}}) },
-			errs:   []error{person.ErrInvalid, person.ErrNames, name.ErrInvalidNameRange},
-		},
-		{
-			name:   "present but empty dates",
-			modify: func(p *person.Person) { p.Dates = optioner.Some([]time.NamedDate{}) },
-			errs:   []error{person.ErrInvalid, person.ErrDates},
-		},
-		{
-			name:   "invalid named date",
-			modify: func(p *person.Person) { p.Dates = optioner.Some([]time.NamedDate{{Id: birthDateId}}) },
-			errs:   []error{person.ErrInvalid, person.ErrDates, time.ErrInvalidNamedDate},
-		},
-		{
-			name: "every failure is reported",
-			modify: func(p *person.Person) {
-				*p = person.Person{Names: optioner.Some([]name.NameRange{}), Dates: optioner.Some([]time.NamedDate{})}
-			},
-			errs: []error{person.ErrId, person.ErrNames, person.ErrDates},
-		},
+		{name: "names only", input: minimalPerson(func(*person.Person) {})},
+		{name: "all fields", input: minimalPerson(func(p *person.Person) {
+			p.PreferredName = optioner.Some(0)
+			p.Sex = optioner.Some(female())
+			p.Dates = optioner.Some([]time.CategorizedDate{birthDate()})
+			p.Languages = optioner.Some([]language.Language{english()})
+			p.PreferredLanguage = optioner.Some(0)
+			p.EmailAddresses = optioner.Some([]emailaddress.EmailAddress{postNameTest()})
+			p.PreferredEmailAddress = optioner.Some(0)
+			p.Description = optioner.Some(description.Description("A person."))
+			p.Labels = optioner.Some([]label.Label{customerLabel()})
+		})},
+		{name: "no names", input: minimalPerson(func(p *person.Person) { p.Names = nil }), errs: []error{person.ErrNames}},
+		{name: "duplicate names", input: minimalPerson(func(p *person.Person) { n := legalName(); p.Names = []name.CategorizedName{n, n} }), errs: []error{person.ErrNames}},
+		{name: "invalid name", input: minimalPerson(func(p *person.Person) {
+			p.Names = []name.CategorizedName{{Id: id.Random(), Name: name.Name{Id: id.Random()}, Category: name.MustNewNameCategory("Legal", "")}}
+		}), errs: []error{person.ErrNames, name.ErrInvalid}},
+		{name: "preferred name too large", input: minimalPerson(func(p *person.Person) { p.PreferredName = optioner.Some(1) }), errs: []error{person.ErrPreferredName}},
+		{name: "preferred name negative", input: minimalPerson(func(p *person.Person) { p.PreferredName = optioner.Some(-1) }), errs: []error{person.ErrPreferredName}},
+		{name: "two birth dates", input: minimalPerson(func(p *person.Person) {
+			first := birthDate()
+			second := time.MustNewCategorizedDate(time.MustParseDate("2000-01-01"), time.MustNewDateCategory("Birth", ""))
+			p.Dates = optioner.Some([]time.CategorizedDate{first, second})
+		}), errs: []error{person.ErrDates}},
+		{name: "preferred language without languages", input: minimalPerson(func(p *person.Person) { p.PreferredLanguage = optioner.Some(0) }), errs: []error{person.ErrPreferredLanguage}},
+		{name: "preferred language too large", input: minimalPerson(func(p *person.Person) {
+			p.Languages = optioner.Some([]language.Language{english()})
+			p.PreferredLanguage = optioner.Some(1)
+		}), errs: []error{person.ErrPreferredLanguage}},
+		{name: "preferred email without addresses", input: minimalPerson(func(p *person.Person) { p.PreferredEmailAddress = optioner.Some(0) }), errs: []error{person.ErrPreferredEmailAddress}},
+		{name: "duplicate email addresses", input: minimalPerson(func(p *person.Person) {
+			p.EmailAddresses = optioner.Some([]emailaddress.EmailAddress{duplicateEmail, duplicateEmail})
+		}), errs: []error{person.ErrEmailAddresses}},
+		{name: "duplicate labels", input: minimalPerson(func(p *person.Person) { p.Labels = optioner.Some([]label.Label{duplicateLabel, duplicateLabel}) }), errs: []error{person.ErrLabels}},
+		{name: "description empty", input: minimalPerson(func(p *person.Person) { p.Description = optioner.Some(description.Description("")) }), errs: []error{person.ErrDescription, description.ErrInvalid}},
+		{name: "duplicate languages", input: minimalPerson(func(p *person.Person) { p.Languages = optioner.Some([]language.Language{duplicateLang, duplicateLang}) }), errs: []error{person.ErrLanguages}},
+		{name: "distinct names are valid", input: minimalPerson(func(p *person.Person) { p.Names = []name.CategorizedName{legalName(), other} })},
+		{name: "distinct emails are valid", input: minimalPerson(func(p *person.Person) {
+			p.EmailAddresses = optioner.Some([]emailaddress.EmailAddress{postNameTest(), otherEmail})
+			p.PreferredEmailAddress = optioner.Some(1)
+		})},
 	}
 
 	for _, tc := range tcs {
 		t.Run(tc.name, func(tt *testing.T) {
-			p := validPerson()
-			tc.modify(&p)
-			err := p.Validate()
+			err := tc.input.Validate()
 
-			if len(tc.errs) == 0 {
-				assert.NoError(tt, err)
+			if len(tc.errs) > 0 {
+				assert.ErrorIs(tt, err, person.ErrInvalid)
+				for _, e := range tc.errs {
+					assert.ErrorIs(tt, err, e)
+				}
 				return
 			}
 
-			for _, expected := range tc.errs {
-				assert.ErrorIs(tt, err, expected)
-			}
+			assert.NoError(tt, err)
 		})
 	}
 }
 
-func Test_Person_LegalName(t *testing.T) {
-	actual, ok := validPerson().LegalName()
-	assert.True(t, ok)
-	assert.Equal(t, legalNameRange().Name, actual, "the first of the Names")
+func Test_Person_JSON_and_DTO(t *testing.T) {
+	legal := legalName()
+	sex := female()
+	birth := birthDate()
+	lang := english()
+	email := postNameTest()
+	lbl := customerLabel()
+	desc := description.Description("A person.")
 
-	actual, ok = person.Person{Id: personId}.LegalName()
-	assert.False(t, ok, "no names")
-	assert.Equal(t, name.Name{}, actual)
+	actual := person.MustNew(
+		[]name.CategorizedName{legal},
+		optioner.Some(0),
+		optioner.Some(sex),
+		optioner.None[person.Ethnicity](),
+		optioner.Some([]time.CategorizedDate{birth}),
+		optioner.None[person.BodyMeasurement](),
+		optioner.Some([]language.Language{lang}),
+		optioner.Some(0),
+		optioner.Some([]emailaddress.EmailAddress{email}),
+		optioner.Some(0),
+		optioner.None[[]mailingaddress.MailingAddress](),
+		optioner.None[int](),
+		optioner.Some(desc),
+		optioner.Some([]label.Label{lbl}),
+	)
 
-	actual, ok = person.Person{Id: personId, Names: optioner.Some([]name.NameRange{})}.LegalName()
-	assert.False(t, ok, "present but empty names")
-	assert.Equal(t, name.Name{}, actual)
-}
+	raw, err := json.Marshal(actual)
+	require.NoError(t, err)
 
-func Test_New(t *testing.T) {
-	actual, err := person.New([]name.NameRange{legalNameRange()}, nil)
+	var decoded person.Person
+	require.NoError(t, json.Unmarshal(raw, &decoded))
+	assert.Equal(t, actual, decoded)
+
+	dto := actual.ToDto()
+	assert.Len(t, dto.Names, 1)
+	assert.Equal(t, optioner.Some(sex.Id), dto.Sex)
+
+	names := resolver.Func[id.ID, name.CategorizedName](func(id.ID) (name.CategorizedName, error) { return legal, nil })
+	sexes := resolver.Func[id.ID, person.Sex](func(id.ID) (person.Sex, error) { return sex, nil })
+	dates := resolver.Func[id.ID, time.CategorizedDate](func(id.ID) (time.CategorizedDate, error) { return birth, nil })
+	languages := resolver.Func[id.ID, language.Language](func(id.ID) (language.Language, error) { return lang, nil })
+	emails := resolver.Func[id.ID, emailaddress.EmailAddress](func(id.ID) (emailaddress.EmailAddress, error) { return email, nil })
+	labels := resolver.Func[id.ID, label.Label](func(id.ID) (label.Label, error) { return lbl, nil })
+
+	model, err := dto.ToModel(names, sexes, nil, dates, nil, nil, languages, emails, nil, labels)
 	assert.NoError(t, err)
-	assert.False(t, actual.Id.IsZero(), "gets a new ID")
-	assert.True(t, actual.Names.Defined())
-	assert.False(t, actual.Dates.Defined(), "nil dates are not present")
+	assert.Equal(t, actual, model)
+	assert.Equal(t, dto, model.ToDto())
 
-	actual, err = person.New([]name.NameRange{}, []time.NamedDate{})
-	assert.NoError(t, err, "empty slices are not present")
-	assert.False(t, actual.Names.Defined())
+	_, err = dto.ToModel(nil, sexes, nil, dates, nil, nil, languages, emails, nil, labels)
+	assert.ErrorIs(t, err, resolver.ErrResolve)
 
-	_, err = person.New([]name.NameRange{{Id: legalRangeId}}, nil)
-	assert.ErrorIs(t, err, person.ErrNames)
-
-	assert.Panics(t, func() { person.MustNew(nil, []time.NamedDate{{}}) })
-}
-
-func Test_Person_JSON(t *testing.T) {
-	expected := validPerson()
-	expected.Names = optioner.Some([]name.NameRange{legalNameRange()})
-
-	data, err := json.Marshal(expected)
-	assert.NoError(t, err)
-	assert.JSONEq(t, `{
-		"id": "9e1a3c5e-7b9d-4f1b-8d3f-5a7c9e1b3d4f",
-		"names": [{
-			"id": "1c3e5a7c-9e1b-4d3f-8b5d-7f9a1c3e5b6d",
-			"name": {"id": "5f7b9d1f-3a5c-4e7a-9a1c-1e3a5c7e9f0a", "first": ["Ada"], "last": ["Lovelace"]}
-		}],
-		"dates": [{
-			"id": "8d0f2b4d-6e8a-4c0e-8a2c-4e6a8c0e2f3b",
-			"name": "Date of Birth",
-			"abbreviation": "DOB",
-			"date": "1815-12-10"
-		}]
-	}`, string(data))
-
-	var actual person.Person
-	assert.NoError(t, json.Unmarshal(data, &actual))
-	assert.Equal(t, expected, actual)
-
-	data, err = json.Marshal(person.Person{Id: personId})
-	assert.NoError(t, err)
-	assert.JSONEq(t, `{"id":"9e1a3c5e-7b9d-4f1b-8d3f-5a7c9e1b3d4f"}`, string(data), "absent lists are omitted")
-}
-
-func Test_Person_UnmarshalJSON(t *testing.T) {
-	valid := person.Person{Id: personId}
-
-	tcs := []struct {
-		name     string
-		input    string
-		start    person.Person
-		expected person.Person
-		err      error
-	}{
-		{name: "id only", input: `{"id":"9e1a3c5e-7b9d-4f1b-8d3f-5a7c9e1b3d4f"}`, expected: valid},
-		{name: "null leaves value unchanged", input: `null`, start: valid, expected: valid},
-		{
-			name:     "empty names leaves value unchanged",
-			input:    `{"id":"9e1a3c5e-7b9d-4f1b-8d3f-5a7c9e1b3d4f","names":[]}`,
-			start:    valid,
-			expected: valid,
-			err:      person.ErrNames,
-		},
-		{name: "empty dates", input: `{"id":"9e1a3c5e-7b9d-4f1b-8d3f-5a7c9e1b3d4f","dates":[]}`, err: person.ErrDates},
-		{name: "missing id", input: `{}`, err: person.ErrId},
-	}
-
-	for _, tc := range tcs {
-		t.Run(tc.name, func(tt *testing.T) {
-			actual := tc.start
-			err := actual.UnmarshalJSON([]byte(tc.input))
-
-			if tc.err != nil {
-				assert.ErrorIs(tt, err, tc.err)
-			} else {
-				assert.NoError(tt, err)
-			}
-
-			assert.Equal(tt, tc.expected, actual)
-		})
-	}
+	bad := person.PersonDto{Id: id.MustParse(testId)}
+	assert.ErrorIs(t, bad.Validate(), person.ErrNames)
 }

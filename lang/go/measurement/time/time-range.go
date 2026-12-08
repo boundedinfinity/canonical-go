@@ -1,69 +1,42 @@
 package time
 
-// Source of truth: domain-model/measurement/time/time-range.md
+// Source of truth: canonical-entities/docs/measurement/time/time-range.md
 
 import (
 	"encoding/json"
+	"strings"
 
-	"github.com/boundedinfinity/canonical-go/lang/go/id"
 	"github.com/boundedinfinity/go-commoner/errorer"
 )
 
 var (
-	// ErrInvalidTimeRange is wrapped by every TimeRange validation error.
-	// The field sentinels (ErrStart, ErrEnd, ErrOrder) are shared with
-	// DateTimeRange.
+	// ErrInvalidTimeRange is wrapped by every TimeRange error.
 	ErrInvalidTimeRange = errorer.New("invalid time range")
+	ErrTimeRangeStart   = errorer.New("start")
+	ErrTimeRangeEnd     = errorer.New("end")
+	ErrTimeRangeOrder   = errorer.New("start must not be after end")
 
-	errTimeRangeStartFn = errorer.Func(ErrInvalidTimeRange, ErrStart)
-	errTimeRangeEndFn   = errorer.Func(ErrInvalidTimeRange, ErrEnd)
-	errTimeRangeOrderFn = errorer.Func(ErrInvalidTimeRange, ErrOrder)
-	errTimeRangeIdFn    = errorer.Func(ErrInvalidTimeRange, id.ErrInvalid)
+	errInvalidTimeRangeFn = errorer.Func(ErrInvalidTimeRange)
+	errTimeRangeStartFn   = errorer.Func(ErrInvalidTimeRange, ErrTimeRangeStart)
+	errTimeRangeEndFn     = errorer.Func(ErrInvalidTimeRange, ErrTimeRangeEnd)
+	errTimeRangeOrderFn   = errorer.Func(ErrInvalidTimeRange, ErrTimeRangeOrder)
 )
 
-// TimeRange is the range of Times from Start to End, inclusive. It does not
-// wrap past midnight.
-//
-// Comparisons use each Time's instant on 0001-01-01 with its offset applied,
-// so "18:00:00-05:00" is before "20:00:00-05:00".
+// TimeRange is a span of Times of day from a start to an end, both included,
+// e.g. 09:00:00-05:00/17:00:00-05:00. It does not wrap past midnight.
 type TimeRange struct {
-	Id    id.ID `json:"id"`
-	Start Time  `json:"start"`
-	End   Time  `json:"end"`
+	Start Time `json:"start"`
+	End   Time `json:"end"`
 }
 
-// Contains reports whether t is within the range, inclusive of Start and End.
-func (this TimeRange) Contains(t Time) bool {
-	return !this.Before(t) && !this.After(t)
-}
-
-// Before reports whether t is strictly before Start.
-func (this TimeRange) Before(t Time) bool {
-	return t.Time().Before(this.Start.Time())
-}
-
-// After reports whether t is strictly after End.
-func (this TimeRange) After(t Time) bool {
-	return t.Time().After(this.End.Time())
-}
-
-// Overlaps reports whether other shares at least one instant with the range.
-// Bounds are inclusive, so ranges that only touch at an endpoint overlap.
-func (this TimeRange) Overlaps(other TimeRange) bool {
-	return !this.Before(other.End) && !this.After(other.Start)
+// String returns the ISO 8601 interval.
+func (this TimeRange) String() string {
+	return this.Start.String() + "/" + this.End.String()
 }
 
 // Validate checks every field and returns all failures joined together.
-// An invalid Id wraps ErrId.
-// Each failure wraps ErrInvalidTimeRange and the field's sentinel (ErrStart,
-// ErrEnd, or ErrOrder). A Time is always valid, so in practice only ErrOrder
-// can occur.
 func (this TimeRange) Validate() error {
 	var errs []error
-
-	if err := this.Id.Validate(); err != nil {
-		errs = append(errs, errTimeRangeIdFn("%w", err))
-	}
 
 	if err := this.Start.Validate(); err != nil {
 		errs = append(errs, errTimeRangeStartFn("%w", err))
@@ -73,36 +46,47 @@ func (this TimeRange) Validate() error {
 		errs = append(errs, errTimeRangeEndFn("%w", err))
 	}
 
-	if this.Start.Time().After(this.End.Time()) {
-		errs = append(errs, errTimeRangeOrderFn("%s > %s", this.Start, this.End))
+	if this.Start.instant().After(this.End.instant()) {
+		errs = append(errs, errTimeRangeOrderFn("%s is after %s", this.Start, this.End))
 	}
 
 	return errorer.Join(errs...)
 }
 
-// MarshalJSON implements json.Marshaler.
-func (this TimeRange) MarshalJSON() ([]byte, error) {
-	type alias TimeRange
-	return json.Marshal(alias(this))
+// Before reports whether the time is strictly before Start.
+func (this TimeRange) Before(t Time) bool {
+	return t.instant().Before(this.Start.instant())
 }
 
-// UnmarshalJSON implements json.Unmarshaler and validates the decoded
-// TimeRange. A JSON null leaves the TimeRange unchanged.
-func (this *TimeRange) UnmarshalJSON(data []byte) error {
-	if string(data) == "null" {
-		return nil
+// Contains reports whether the time is between Start and End, both included.
+func (this TimeRange) Contains(t Time) bool {
+	return !this.Before(t) && !this.After(t)
+}
+
+// After reports whether the time is strictly after End.
+func (this TimeRange) After(t Time) bool {
+	return t.instant().After(this.End.instant())
+}
+
+// Overlaps reports whether the two ranges share at least one instant.
+func (this TimeRange) Overlaps(other TimeRange) bool {
+	return !this.End.instant().Before(other.Start.instant()) && !other.End.instant().Before(this.Start.instant())
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (this TimeRange) MarshalText() ([]byte, error) {
+	if err := this.Validate(); err != nil {
+		return nil, err
 	}
 
-	type alias TimeRange
-	var decoded alias
+	return []byte(this.String()), nil
+}
 
-	if err := json.Unmarshal(data, &decoded); err != nil {
-		return err
-	}
+// UnmarshalText implements encoding.TextUnmarshaler and validates the input.
+func (this *TimeRange) UnmarshalText(b []byte) error {
+	r, err := ParseTimeRange(string(b))
 
-	r := TimeRange(decoded)
-
-	if err := r.Validate(); err != nil {
+	if err != nil {
 		return err
 	}
 
@@ -110,13 +94,75 @@ func (this *TimeRange) UnmarshalJSON(data []byte) error {
 	return nil
 }
 
-// NewTimeRange returns a validated TimeRange from start to end.
-func NewTimeRange(start, end Time) (TimeRange, error) {
-	r := TimeRange{
-		Id:    id.New(),
-		Start: start,
-		End:   end,
+// MarshalJSON implements json.Marshaler.
+func (this TimeRange) MarshalJSON() ([]byte, error) {
+	if err := this.Validate(); err != nil {
+		return nil, err
 	}
+
+	return json.Marshal(this.String())
+}
+
+// UnmarshalJSON implements json.Unmarshaler. The receiver is unchanged on
+// error or JSON null.
+func (this *TimeRange) UnmarshalJSON(data []byte) error {
+	if data == nil || string(data) == "null" {
+		return nil
+	}
+
+	var s string
+
+	if err := json.Unmarshal(data, &s); err != nil {
+		return errInvalidTimeRangeFn("%w", err)
+	}
+
+	return this.UnmarshalText([]byte(s))
+}
+
+// ParseTimeRange reads the written form into a TimeRange. It fails if the
+// string does not match the format or the first time is after the second.
+func ParseTimeRange(s string) (TimeRange, error) {
+	parts := strings.Split(s, "/")
+
+	if len(parts) != 2 {
+		return TimeRange{}, errInvalidTimeRangeFn("%q is not a time range", s)
+	}
+
+	start, err := ParseTime(parts[0])
+
+	if err != nil {
+		return TimeRange{}, errTimeRangeStartFn("%w", err)
+	}
+
+	end, err := ParseTime(parts[1])
+
+	if err != nil {
+		return TimeRange{}, errTimeRangeEndFn("%w", err)
+	}
+
+	result := TimeRange{Start: start, End: end}
+
+	if err := result.Validate(); err != nil {
+		return TimeRange{}, err
+	}
+
+	return result, nil
+}
+
+// MustParseTimeRange is like ParseTimeRange but panics on error.
+func MustParseTimeRange(s string) TimeRange {
+	r, err := ParseTimeRange(s)
+
+	if err != nil {
+		panic(err)
+	}
+
+	return r
+}
+
+// NewTimeRange returns a validated TimeRange.
+func NewTimeRange(start, end Time) (TimeRange, error) {
+	r := TimeRange{Start: start, End: end}
 
 	if err := r.Validate(); err != nil {
 		return TimeRange{}, err
@@ -125,7 +171,7 @@ func NewTimeRange(start, end Time) (TimeRange, error) {
 	return r, nil
 }
 
-// MustNewTimeRange is like NewTimeRange but panics if the TimeRange is invalid.
+// MustNewTimeRange is like NewTimeRange but panics if it is invalid.
 func MustNewTimeRange(start, end Time) TimeRange {
 	r, err := NewTimeRange(start, end)
 

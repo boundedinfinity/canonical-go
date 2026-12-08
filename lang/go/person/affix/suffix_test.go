@@ -7,69 +7,97 @@ import (
 
 	"github.com/boundedinfinity/canonical-go/lang/go/id"
 	"github.com/boundedinfinity/canonical-go/lang/go/person/affix"
+	"github.com/boundedinfinity/canonical-go/lang/go/util/description"
 	"github.com/boundedinfinity/go-commoner/functional/optioner"
 	"github.com/stretchr/testify/assert"
 )
 
-func Test_NewSuffix(t *testing.T) {
+func Test_Suffix_Validate(t *testing.T) {
 	category := affix.MustNewSuffixCategory("Generational", "")
 
+	valid := func(fn func(*affix.Suffix)) affix.Suffix {
+		p := affix.Suffix{Id: id.MustParse("b5a5b96c-5955-44c4-8d53-2c7fd1090a02"), Name: "Junior", Category: category}
+		fn(&p)
+		return p
+	}
+
 	tcs := []struct {
-		name          string
-		aname         string
-		abbreviations []string
-		description   string
-		category      affix.SuffixCategory
-		errs          []error
+		name  string
+		input affix.Suffix
+		errs  []error
 	}{
-		{name: "name only", aname: "Jr.", category: category},
-		{name: "all fields", aname: "Jr.", description: "Junior", category: category},
-		{name: "with abbreviations", aname: "Jr.", abbreviations: []string{"a", "bb"}, category: category},
-		{name: "abbreviation empty", aname: "Jr.", abbreviations: []string{""}, category: category, errs: []error{affix.ErrAbbreviations}},
-		{name: "name empty", aname: "", category: category, errs: []error{affix.ErrName}},
-		{name: "name too long", aname: strings.Repeat("a", 51), category: category, errs: []error{affix.ErrName}},
-		{name: "description too short", aname: "Jr.", description: "a", category: category, errs: []error{affix.ErrDescription}},
-		{name: "missing category", aname: "Jr.", errs: []error{affix.ErrCategory, affix.ErrInvalidCategory, affix.ErrName, id.ErrInvalid}},
-		{
-			name:     "invalid category",
-			aname:    "Jr.",
-			category: affix.SuffixCategory{Id: id.New(), Name: "Generational", Description: optioner.Some("a")},
-			errs:     []error{affix.ErrCategory, affix.ErrInvalidCategory, affix.ErrDescription},
-		},
-		{
-			name:        "reports every failure",
-			aname:       "",
-			description: "a",
-			errs:        []error{affix.ErrName, affix.ErrDescription, affix.ErrCategory},
-		},
+		{name: "required only", input: valid(func(*affix.Suffix) {})},
+		{name: "all fields", input: valid(func(p *affix.Suffix) {
+			p.Abbreviations = optioner.Some([]string{"Jr.", "Jr"})
+			p.Description = optioner.Some(description.Description("A son with his father's name."))
+		})},
+		{name: "nil id is valid", input: valid(func(p *affix.Suffix) { p.Id = id.Zero() })},
+		{name: "name max counts runes", input: valid(func(p *affix.Suffix) { p.Name = strings.Repeat("é", 50) })},
+		{name: "abbreviation max counts runes", input: valid(func(p *affix.Suffix) { p.Abbreviations = optioner.Some([]string{strings.Repeat("é", 10)}) })},
+		{name: "abbreviations differing only by case are unique", input: valid(func(p *affix.Suffix) { p.Abbreviations = optioner.Some([]string{"Jr", "JR"}) })},
+		{name: "name empty", input: valid(func(p *affix.Suffix) { p.Name = "" }), errs: []error{affix.ErrName}},
+		{name: "name too long", input: valid(func(p *affix.Suffix) { p.Name = strings.Repeat("a", 51) }), errs: []error{affix.ErrName}},
+		{name: "abbreviations empty", input: valid(func(p *affix.Suffix) { p.Abbreviations = optioner.Some([]string{}) }), errs: []error{affix.ErrAbbreviations}},
+		{name: "abbreviation empty", input: valid(func(p *affix.Suffix) { p.Abbreviations = optioner.Some([]string{"Jr.", ""}) }), errs: []error{affix.ErrAbbreviations}},
+		{name: "abbreviation too long", input: valid(func(p *affix.Suffix) { p.Abbreviations = optioner.Some([]string{strings.Repeat("a", 11)}) }), errs: []error{affix.ErrAbbreviations}},
+		{name: "abbreviation repeated", input: valid(func(p *affix.Suffix) { p.Abbreviations = optioner.Some([]string{"Jr.", "Jr", "Jr."}) }), errs: []error{affix.ErrAbbreviations}},
+		{name: "description empty", input: valid(func(p *affix.Suffix) { p.Description = optioner.Some(description.Description("")) }), errs: []error{affix.ErrDescription, description.ErrInvalid}},
+		{name: "category missing", input: valid(func(p *affix.Suffix) { p.Category = affix.SuffixCategory{} }), errs: []error{affix.ErrCategory, affix.ErrInvalidSuffixCategory}},
+		{name: "category invalid", input: valid(func(p *affix.Suffix) { p.Category.Name = strings.Repeat("a", 31) }), errs: []error{affix.ErrCategory, affix.ErrName}},
+		{name: "reports every failure", input: affix.Suffix{Abbreviations: optioner.Some([]string{})}, errs: []error{affix.ErrName, affix.ErrAbbreviations, affix.ErrCategory}},
 	}
 
 	for _, tc := range tcs {
 		t.Run(tc.name, func(tt *testing.T) {
-			actual, err := affix.NewSuffix(tc.aname, tc.abbreviations, tc.description, tc.category)
+			err := tc.input.Validate()
 
 			if len(tc.errs) > 0 {
-				assert.ErrorIs(tt, err, affix.ErrInvalid)
+				assert.ErrorIs(tt, err, affix.ErrInvalidSuffix)
 				for _, e := range tc.errs {
 					assert.ErrorIs(tt, err, e)
 				}
-				assert.Equal(tt, affix.Suffix{}, actual)
 				return
 			}
 
 			assert.NoError(tt, err)
-			assert.False(tt, actual.Id.IsZero())
-			assert.Equal(tt, tc.aname, actual.Name)
-			assert.Equal(tt, optioner.OfSlice(tc.abbreviations), actual.Abbreviations)
-			assert.Equal(tt, optioner.OfZero(tc.description), actual.Description)
-			assert.Equal(tt, tc.category, actual.Category)
 		})
 	}
 }
 
+func Test_NewSuffix(t *testing.T) {
+	category := affix.MustNewSuffixCategory("Generational", "")
+
+	actual, err := affix.NewSuffix("Junior", []string{"Jr."}, " A son with his father's name. ", category)
+	assert.NoError(t, err)
+	assert.False(t, actual.Id.IsZero())
+	assert.Equal(t, "Junior", actual.Name)
+	assert.Equal(t, optioner.Some([]string{"Jr."}), actual.Abbreviations)
+	assert.Equal(t, optioner.Some(description.Description("A son with his father's name.")), actual.Description)
+	assert.Equal(t, category, actual.Category)
+
+	bare, err := affix.NewSuffix("Esquire", nil, "", category)
+	assert.NoError(t, err)
+	assert.False(t, bare.Abbreviations.Defined())
+	assert.False(t, bare.Description.Defined())
+
+	invalid, err := affix.NewSuffix("", nil, "", affix.SuffixCategory{})
+	assert.ErrorIs(t, err, affix.ErrName)
+	assert.ErrorIs(t, err, affix.ErrCategory)
+	assert.Equal(t, affix.Suffix{}, invalid)
+
+	assert.Panics(t, func() { affix.MustNewSuffix("", nil, "", category) })
+}
+
+func Test_Suffix_PrimaryAbbreviation(t *testing.T) {
+	category := affix.MustNewSuffixCategory("Generational", "")
+
+	assert.Equal(t, optioner.Some("Jr."), affix.MustNewSuffix("Junior", []string{"Jr.", "Jr"}, "", category).PrimaryAbbreviation())
+	assert.Equal(t, optioner.None[string](), affix.MustNewSuffix("Esquire", nil, "", category).PrimaryAbbreviation())
+}
+
 func Test_Suffix_JSON(t *testing.T) {
-	const rawId = "b12e7628-35b0-4ae5-b2d9-0f34f4828229"
-	const rawCategoryId = "0b6f1c9e-2d4a-4f3b-9c8e-7a5d3e1f2b4c"
+	const rawId = "b5a5b96c-5955-44c4-8d53-2c7fd1090a02"
+	const rawCategoryId = "0c8f550e-3a73-4191-b1b7-77caff469e97"
 
 	category := affix.SuffixCategory{Id: id.MustParse(rawCategoryId), Name: "Generational"}
 	categoryJSON := `{"id":"` + rawCategoryId + `","name":"Generational"}`
@@ -80,20 +108,20 @@ func Test_Suffix_JSON(t *testing.T) {
 		expected string
 	}{
 		{
-			name:     "absent description is omitted",
-			input:    affix.Suffix{Id: id.MustParse(rawId), Name: "Jr.", Category: category},
-			expected: `{"id":"` + rawId + `","name":"Jr.","category":` + categoryJSON + `}`,
+			name:     "absent fields are omitted",
+			input:    affix.Suffix{Id: id.MustParse(rawId), Name: "Esquire", Category: category},
+			expected: `{"id":"` + rawId + `","name":"Esquire","category":` + categoryJSON + `}`,
 		},
 		{
 			name: "all fields",
 			input: affix.Suffix{
 				Id:            id.MustParse(rawId),
-				Name:          "Jr.",
+				Name:          "Junior",
 				Abbreviations: optioner.Some([]string{"Jr."}),
-				Description:   optioner.Some("Junior"),
+				Description:   optioner.Some(description.Description("A son with his father's name.")),
 				Category:      category,
 			},
-			expected: `{"id":"` + rawId + `","name":"Jr.","abbreviations":["Jr."],"description":"Junior","category":` + categoryJSON + `}`,
+			expected: `{"id":"` + rawId + `","name":"Junior","abbreviations":["Jr."],"description":"A son with his father's name.","category":` + categoryJSON + `}`,
 		},
 	}
 
@@ -111,36 +139,35 @@ func Test_Suffix_JSON(t *testing.T) {
 }
 
 func Test_Suffix_UnmarshalJSON_invalid(t *testing.T) {
-	const rawId = `"b12e7628-35b0-4ae5-b2d9-0f34f4828229"`
-	const category = `{"id":` + rawId + `,"name":"Generational"}`
+	start := affix.MustNewSuffix("Start", nil, "", affix.MustNewSuffixCategory("Generational", ""))
+	const category = `"category":{"name":"Generational"}`
 
 	tcs := []struct {
 		name  string
 		input string
-		err   error
+		errs  []error
 	}{
-		{name: "missing id", input: `{"name":"Jr.","category":` + category + `}`, err: affix.ErrId},
-		{name: "missing name", input: `{"id":` + rawId + `,"category":` + category + `}`, err: affix.ErrName},
-		{name: "empty description", input: `{"id":` + rawId + `,"name":"Jr.","description":"","category":` + category + `}`, err: affix.ErrDescription},
-		{name: "missing category", input: `{"id":` + rawId + `,"name":"Jr."}`, err: affix.ErrCategory},
-		{name: "invalid category", input: `{"id":` + rawId + `,"name":"Jr.","category":{"id":` + rawId + `,"name":""}}`, err: affix.ErrInvalidCategory},
+		{name: "missing name", input: `{` + category + `}`, errs: []error{affix.ErrName}},
+		{name: "missing category", input: `{"name":"Junior"}`, errs: []error{affix.ErrCategory}},
+		{name: "invalid category", input: `{"name":"Junior","category":{"name":""}}`, errs: []error{affix.ErrInvalidSuffixCategory}},
+		{name: "empty abbreviations", input: `{"name":"Junior","abbreviations":[],` + category + `}`, errs: []error{affix.ErrAbbreviations}},
+		{name: "repeated abbreviation", input: `{"name":"Junior","abbreviations":["Jr.","Jr."],` + category + `}`, errs: []error{affix.ErrAbbreviations}},
+		{name: "empty description", input: `{"name":"Junior","description":"",` + category + `}`, errs: []error{description.ErrInvalid}},
 	}
 
 	for _, tc := range tcs {
 		t.Run(tc.name, func(tt *testing.T) {
-			var actual affix.Suffix
+			actual := start
 			err := json.Unmarshal([]byte(tc.input), &actual)
 
-			assert.ErrorIs(tt, err, tc.err)
-			assert.Equal(tt, affix.Suffix{}, actual)
+			for _, e := range tc.errs {
+				assert.ErrorIs(tt, err, e)
+			}
+			assert.Equal(tt, start, actual, "unchanged on error")
 		})
 	}
-}
 
-func Test_Suffix_UnmarshalJSON_null(t *testing.T) {
-	expected := affix.MustNewSuffix("Jr.", nil, "", affix.MustNewSuffixCategory("Generational", ""))
-	actual := expected
-
+	actual := start
 	assert.NoError(t, json.Unmarshal([]byte(`null`), &actual))
-	assert.Equal(t, expected, actual)
+	assert.Equal(t, start, actual)
 }

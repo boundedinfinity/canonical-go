@@ -1,136 +1,233 @@
 package time
 
-// Source of truth: domain-model/measurement/time/clock-format.md
+// Source of truth: canonical-entities/docs/measurement/time/clock-format.md
 
 import (
 	"encoding/json"
+	"fmt"
 	"strconv"
 	"strings"
 
+	"github.com/boundedinfinity/canonical-go/lang/go/validation"
 	"github.com/boundedinfinity/go-commoner/errorer"
 )
 
-// ErrInvalidClockFormat is returned when a value is not a valid clock format.
-var ErrInvalidClockFormat = errorer.New("invalid clock format")
-var errInvalidClockFormatFn = errorer.Func(ErrInvalidClockFormat)
+var (
+	clockFormatNameValidation      = validation.String[string]("name").OneOf("12-hour", "24-hour")
+	clockFormatHourCycleValidation = validation.String[string]("hour-cycle").OneOf("h11", "h12", "h23", "h24")
 
-// ClockFormat is how times of day are displayed: on a 12-hour clock (2 PM)
-// or a 24-hour clock (14:00).
-//
-// It serializes as its name, e.g. "24-hour".
-type ClockFormat int
+	// ErrInvalidClockFormat is wrapped by every ClockFormat error.
+	ErrInvalidClockFormat   = errorer.New("invalid clock format")
+	ErrClockFormatName      = errorer.New("name")
+	ErrClockFormatHourCycle = errorer.New("hour-cycle")
+	ErrClockFormatMismatch  = errorer.New("12-hour needs h11 or h12, 24-hour needs h23 or h24")
+	ErrClockFormatHour      = errorer.New("hour")
 
-const (
-	ClockFormat12Hour ClockFormat = iota + 1
-	ClockFormat24Hour
+	errInvalidClockFormatFn   = errorer.Func(ErrInvalidClockFormat)
+	errClockFormatNameFn      = errorer.Func(ErrInvalidClockFormat, ErrClockFormatName)
+	errClockFormatHourCycleFn = errorer.Func(ErrInvalidClockFormat, ErrClockFormatHourCycle)
+	errClockFormatMismatchFn  = errorer.Func(ErrInvalidClockFormat, ErrClockFormatMismatch)
+	errClockFormatHourFn      = errorer.Func(ErrInvalidClockFormat, ErrClockFormatHour)
 )
 
-// ZeroClockFormat is the zero value. It is not a valid ClockFormat.
-var ZeroClockFormat = ClockFormat(0)
-
-// ClockFormats lists every ClockFormat.
-var ClockFormats = []ClockFormat{ClockFormat12Hour, ClockFormat24Hour}
-
-var clockFormatNames = [...]string{"", "12-hour", "24-hour"}
-
-// String returns the format's name, e.g. "24-hour", or a placeholder such as
-// "ClockFormat(0)" for an invalid value.
-func (this ClockFormat) String() string {
-	if this.Validate() != nil {
-		return "ClockFormat(" + strconv.Itoa(int(this)) + ")"
-	}
-
-	return clockFormatNames[this]
+// ClockFormat is the way the hours of a day are counted and written on a
+// clock, such as the 12-hour clock with AM and PM or the 24-hour clock.
+type ClockFormat struct {
+	Name      string `json:"name"`
+	HourCycle string `json:"hour-cycle"`
 }
 
-// IsZero reports whether the ClockFormat is the zero value.
-func (this ClockFormat) IsZero() bool {
-	return this == ZeroClockFormat
-}
-
-// Validate returns an error wrapping ErrInvalidClockFormat if the
-// ClockFormat is not one of ClockFormats.
+// Validate checks every field and returns all failures joined together.
 func (this ClockFormat) Validate() error {
-	if this < ClockFormat12Hour || this > ClockFormat24Hour {
-		return errInvalidClockFormatFn("%d is not a clock format", int(this))
+	var errs []error
+
+	if err := clockFormatNameValidation.Validate(this.Name); err != nil {
+		errs = append(errs, errClockFormatNameFn("%w", err))
 	}
 
-	return nil
+	if err := clockFormatHourCycleValidation.Validate(this.HourCycle); err != nil {
+		errs = append(errs, errClockFormatHourCycleFn("%w", err))
+	}
+
+	twelveHour := this.HourCycle == "h11" || this.HourCycle == "h12"
+
+	if this.Name == "12-hour" && !twelveHour {
+		errs = append(errs, errClockFormatMismatchFn("12-hour goes with h11 or h12, not %q", this.HourCycle))
+	}
+
+	if this.Name == "24-hour" && (this.HourCycle == "h11" || this.HourCycle == "h12") {
+		errs = append(errs, errClockFormatMismatchFn("24-hour goes with h23 or h24, not %q", this.HourCycle))
+	}
+
+	return errorer.Join(errs...)
 }
 
-// MarshalText implements encoding.TextMarshaler, so the ClockFormat
-// serializes as its name. It returns the validation error for an invalid
-// ClockFormat.
-func (this ClockFormat) MarshalText() ([]byte, error) {
+// FormatHour writes the hour as this format shows it, e.g. 13 -> "1 PM" with
+// h12 or "13" with h23.
+func (this ClockFormat) FormatHour(h HourOfDay) (string, error) {
 	if err := this.Validate(); err != nil {
-		return nil, err
+		return "", err
 	}
 
-	return []byte(this.String()), nil
+	if err := h.Validate(); err != nil {
+		return "", errClockFormatHourFn("%w", err)
+	}
+
+	hour := h.Hour
+
+	switch this.HourCycle {
+	case "h11":
+		return fmt.Sprintf("%d %s", hour%12, clockFormatSuffix(hour)), nil
+	case "h12":
+		number := hour % 12
+
+		if number == 0 {
+			number = 12
+		}
+
+		return fmt.Sprintf("%d %s", number, clockFormatSuffix(hour)), nil
+	case "h24":
+		if hour == 0 {
+			return "24", nil
+		}
+
+		return fmt.Sprintf("%02d", hour), nil
+	default:
+		return fmt.Sprintf("%02d", hour), nil
+	}
 }
 
-// UnmarshalText implements encoding.TextUnmarshaler and validates the input.
-func (this *ClockFormat) UnmarshalText(b []byte) error {
-	c, err := ParseClockFormat(string(b))
+// ParseHour reads an hour written in this format back to 0-23, e.g. "12 AM" ->
+// 0 and "1 PM" -> 13.
+func (this ClockFormat) ParseHour(s string) (HourOfDay, error) {
+	if err := this.Validate(); err != nil {
+		return HourOfDay{}, err
+	}
+
+	switch this.HourCycle {
+	case "h11", "h12":
+		return this.parseHour12(s)
+	case "h24":
+		number, err := strconv.Atoi(strings.TrimSpace(s))
+
+		if err != nil || number < 1 || number > 24 {
+			return HourOfDay{}, errClockFormatHourFn("%q is not an hour in %q", s, this.HourCycle)
+		}
+
+		if number == 24 {
+			number = 0
+		}
+
+		return HourOfDay{Hour: number}, nil
+	default:
+		number, err := strconv.Atoi(strings.TrimSpace(s))
+
+		if err != nil || number < 0 || number > 23 {
+			return HourOfDay{}, errClockFormatHourFn("%q is not an hour in %q", s, this.HourCycle)
+		}
+
+		return HourOfDay{Hour: number}, nil
+	}
+}
+
+func (this ClockFormat) parseHour12(s string) (HourOfDay, error) {
+	fields := strings.Fields(strings.ToUpper(s))
+
+	if len(fields) != 2 || (fields[1] != "AM" && fields[1] != "PM") {
+		return HourOfDay{}, errClockFormatHourFn("%q is not an hour in %q", s, this.HourCycle)
+	}
+
+	number, err := strconv.Atoi(fields[0])
 
 	if err != nil {
-		return err
+		return HourOfDay{}, errClockFormatHourFn("%q is not an hour in %q", s, this.HourCycle)
 	}
 
-	*this = c
-	return nil
+	minimum := 0
+	maximum := 11
+
+	if this.HourCycle == "h12" {
+		minimum = 1
+		maximum = 12
+	}
+
+	if number < minimum || number > maximum {
+		return HourOfDay{}, errClockFormatHourFn("%d is not an hour in %q", number, this.HourCycle)
+	}
+
+	if this.HourCycle == "h11" {
+		if fields[1] == "PM" {
+			number += 12
+		}
+
+		return HourOfDay{Hour: number}, nil
+	}
+
+	number = number % 12
+
+	if fields[1] == "PM" {
+		number += 12
+	}
+
+	return HourOfDay{Hour: number}, nil
 }
 
-// MarshalJSON implements json.Marshaler, encoding the ClockFormat as a JSON
-// string. It returns the validation error for an invalid ClockFormat.
+// MarshalJSON implements json.Marshaler.
 func (this ClockFormat) MarshalJSON() ([]byte, error) {
-	text, err := this.MarshalText()
-
-	if err != nil {
-		return nil, err
-	}
-
-	return json.Marshal(string(text))
+	type alias ClockFormat
+	return json.Marshal(alias(this))
 }
 
-// UnmarshalJSON implements json.Unmarshaler. It requires a JSON string
-// containing a clock format name. A JSON null leaves the ClockFormat
-// unchanged.
+// UnmarshalJSON implements json.Unmarshaler and validates the decoded value.
+// The receiver is unchanged on error or JSON null.
 func (this *ClockFormat) UnmarshalJSON(data []byte) error {
 	if string(data) == "null" {
 		return nil
 	}
 
-	var s string
+	type alias ClockFormat
+	var decoded alias
 
-	if err := json.Unmarshal(data, &s); err != nil {
+	if err := json.Unmarshal(data, &decoded); err != nil {
 		return errInvalidClockFormatFn("%w", err)
 	}
 
-	return this.UnmarshalText([]byte(s))
-}
+	format := ClockFormat(decoded)
 
-// ParseClockFormat returns the ClockFormat named by s, ignoring case
-// ("24-hour", "24-HOUR"). It returns an error wrapping ErrInvalidClockFormat
-// for anything else.
-func ParseClockFormat(s string) (ClockFormat, error) {
-	for _, c := range ClockFormats {
-		if strings.EqualFold(s, c.String()) {
-			return c, nil
-		}
+	if err := format.Validate(); err != nil {
+		return err
 	}
 
-	return ZeroClockFormat, errInvalidClockFormatFn("%q", s)
+	*this = format
+	return nil
 }
 
-// MustParseClockFormat is like ParseClockFormat but panics if s is not a
-// clock format.
-func MustParseClockFormat(s string) ClockFormat {
-	c, err := ParseClockFormat(s)
+// NewClockFormat returns a validated ClockFormat.
+func NewClockFormat(name, hourCycle string) (ClockFormat, error) {
+	format := ClockFormat{Name: name, HourCycle: hourCycle}
+
+	if err := format.Validate(); err != nil {
+		return ClockFormat{}, err
+	}
+
+	return format, nil
+}
+
+// MustNewClockFormat is like NewClockFormat but panics if it is invalid.
+func MustNewClockFormat(name, hourCycle string) ClockFormat {
+	format, err := NewClockFormat(name, hourCycle)
 
 	if err != nil {
 		panic(err)
 	}
 
-	return c
+	return format
+}
+
+func clockFormatSuffix(hour int) string {
+	if hour < 12 {
+		return "AM"
+	}
+
+	return "PM"
 }

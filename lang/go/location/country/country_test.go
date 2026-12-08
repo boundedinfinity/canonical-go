@@ -7,134 +7,164 @@ import (
 
 	"github.com/boundedinfinity/canonical-go/lang/go/id"
 	"github.com/boundedinfinity/canonical-go/lang/go/location/country"
+	"github.com/boundedinfinity/canonical-go/lang/go/resolver"
+	cc "github.com/boundedinfinity/canonical-go/lang/go/specification/commonwealth-sport/country-code"
 	iso3166 "github.com/boundedinfinity/canonical-go/lang/go/specification/iso/iso-3166"
+	iso31662 "github.com/boundedinfinity/canonical-go/lang/go/specification/iso/iso-3166-2"
 	"github.com/boundedinfinity/go-commoner/functional/optioner"
 	"github.com/stretchr/testify/assert"
-	"github.com/stretchr/testify/require"
 )
 
-func korea(t *testing.T) iso3166.CountryCode {
-	t.Helper()
+const testId = "b5a5b96c-5955-44c4-8d53-2c7fd1090a02"
 
-	code, ok := iso3166.CountryCodes.Get("KR")
-	require.True(t, ok)
-	return code
+func usCode() iso3166.ISO3166 {
+	return iso3166.ISO3166{Alpha2Code: "US", Alpha3Code: "USA", NumericCode: "840", ShortName: "United States of America", Independent: true}
 }
 
-func Test_New(t *testing.T) {
-	kr := korea(t)
+func england() cc.CountryCode {
+	return cc.MustNew("ENG", "England")
+}
 
+func validCountry(fn func(*country.Country)) country.Country {
+	c := country.Country{Id: id.MustParse(testId), Name: optioner.Some("United States")}
+	fn(&c)
+	return c
+}
+
+func Test_Country_Validate(t *testing.T) {
 	tcs := []struct {
-		name    string
-		cname   string
-		aliases []string
-		iso     iso3166.CountryCode
-		errs    []error
+		name  string
+		input country.Country
+		errs  []error
 	}{
-		{name: "name only", cname: "Republic of Korea", iso: kr},
-		{name: "with aliases", cname: "Republic of Korea", aliases: []string{"South Korea", "ROK"}, iso: kr},
-		{name: "empty aliases is absent", cname: "n", aliases: []string{}, iso: kr},
-		{name: "name min", cname: "a", iso: kr},
-		{name: "name max counts runes", cname: strings.Repeat("é", 100), iso: kr},
-		{name: "name empty", cname: "", iso: kr, errs: []error{country.ErrName}},
-		{name: "name too long", cname: strings.Repeat("a", 101), iso: kr, errs: []error{country.ErrName}},
-		{name: "alias max counts runes", cname: "n", aliases: []string{strings.Repeat("é", 100)}, iso: kr},
-		{name: "alias empty", cname: "n", aliases: []string{""}, iso: kr, errs: []error{country.ErrAliases}},
-		{name: "alias too long", cname: "n", aliases: []string{strings.Repeat("a", 101)}, iso: kr, errs: []error{country.ErrAliases}},
-		{name: "bad alias after good", cname: "n", aliases: []string{"ok", ""}, iso: kr, errs: []error{country.ErrAliases}},
-		{name: "missing country code", cname: "n", errs: []error{country.ErrIso3166, iso3166.ErrInvalidCountryCode}},
-		{name: "reports every failure", cname: "", aliases: []string{""}, errs: []error{country.ErrName, country.ErrAliases, country.ErrIso3166}},
+		{name: "name only", input: validCountry(func(*country.Country) {})},
+		{name: "all fields", input: validCountry(func(c *country.Country) {
+			c.Aliases = optioner.Some([]string{"USA"})
+			c.ISO3166 = optioner.Some(usCode())
+			c.Commonwealth = optioner.Some(england())
+		})},
+		{name: "iso only", input: validCountry(func(c *country.Country) {
+			c.Name = optioner.None[string]()
+			c.ISO3166 = optioner.Some(usCode())
+		})},
+		{name: "empty", input: validCountry(func(c *country.Country) { c.Name = optioner.None[string]() }), errs: []error{country.ErrRequired}},
+		{name: "name empty", input: validCountry(func(c *country.Country) { c.Name = optioner.Some("") }), errs: []error{country.ErrName}},
+		{name: "name too long", input: validCountry(func(c *country.Country) { c.Name = optioner.Some(strings.Repeat("a", 101)) }), errs: []error{country.ErrName}},
+		{name: "aliases empty", input: validCountry(func(c *country.Country) { c.Aliases = optioner.Some([]string{}) }), errs: []error{country.ErrAliases}},
+		{name: "alias repeated", input: validCountry(func(c *country.Country) { c.Aliases = optioner.Some([]string{"USA", "USA"}) }), errs: []error{country.ErrAliases}},
+		{name: "iso invalid", input: validCountry(func(c *country.Country) { c.ISO3166 = optioner.Some(iso3166.ISO3166{Alpha2Code: "us"}) }), errs: []error{country.ErrISO3166}},
+		{name: "commonwealth invalid", input: validCountry(func(c *country.Country) { c.Commonwealth = optioner.Some(cc.CountryCode{Code: "eng"}) }), errs: []error{country.ErrCommonwealth, cc.ErrCode}},
 	}
 
 	for _, tc := range tcs {
 		t.Run(tc.name, func(tt *testing.T) {
-			actual, err := country.New(tc.cname, tc.aliases, tc.iso)
+			err := tc.input.Validate()
 
-			if len(tc.errs) == 0 {
-				require.NoError(tt, err)
-				assert.False(tt, actual.Id.IsZero())
-				assert.Equal(tt, tc.cname, actual.Name)
-				assert.Equal(tt, optioner.OfSlice(tc.aliases), actual.Aliases)
-				assert.Equal(tt, tc.iso, actual.Iso3166)
+			if len(tc.errs) > 0 {
+				assert.ErrorIs(tt, err, country.ErrInvalid)
+				for _, e := range tc.errs {
+					assert.ErrorIs(tt, err, e)
+				}
 				return
 			}
 
-			assert.ErrorIs(tt, err, country.ErrInvalid)
-
-			for _, expected := range tc.errs {
-				assert.ErrorIs(tt, err, expected)
-			}
-
-			assert.Panics(tt, func() { country.MustNew(tc.cname, tc.aliases, tc.iso) })
+			assert.NoError(tt, err)
 		})
 	}
 }
 
-func Test_Validate(t *testing.T) {
-	valid := country.MustNew("Republic of Korea", []string{"South Korea"}, korea(t))
+func Test_Country_JSON(t *testing.T) {
+	actual := validCountry(func(c *country.Country) { c.ISO3166 = optioner.Some(usCode()) })
 
-	tcs := []struct {
-		name   string
-		mutate func(*country.Country)
-		errs   []error
-	}{
-		{name: "valid", mutate: func(*country.Country) {}},
-		{name: "zero id", mutate: func(c *country.Country) { c.Id = id.ID{} }, errs: []error{country.ErrId}},
-		{name: "present but empty aliases", mutate: func(c *country.Country) { c.Aliases = optioner.Some([]string{}) }, errs: []error{country.ErrAliases}},
-		{name: "invalid country code", mutate: func(c *country.Country) { c.Iso3166.Alpha2 = "kr" }, errs: []error{country.ErrIso3166, iso3166.ErrAlpha2}},
-	}
-
-	for _, tc := range tcs {
-		t.Run(tc.name, func(tt *testing.T) {
-			c := valid
-			tc.mutate(&c)
-			err := c.Validate()
-
-			if len(tc.errs) == 0 {
-				assert.NoError(tt, err)
-				return
-			}
-
-			assert.ErrorIs(tt, err, country.ErrInvalid)
-
-			for _, expected := range tc.errs {
-				assert.ErrorIs(tt, err, expected)
-			}
-		})
-	}
-}
-
-func Test_JSON(t *testing.T) {
-	original := country.MustNew("Republic of Korea", []string{"South Korea"}, korea(t))
-
-	data, err := json.Marshal(original)
-	require.NoError(t, err)
-	assert.Contains(t, string(data), `"iso-3166":{"alpha-2":"KR"`)
+	raw, err := json.Marshal(actual)
+	assert.NoError(t, err)
 
 	var decoded country.Country
-	require.NoError(t, json.Unmarshal(data, &decoded))
-	assert.Equal(t, original, decoded)
+	assert.NoError(t, json.Unmarshal(raw, &decoded))
+	assert.Equal(t, actual, decoded)
 
-	noAliases := country.MustNew("Republic of Korea", nil, korea(t))
-	data, err = json.Marshal(noAliases)
-	require.NoError(t, err)
-	assert.NotContains(t, string(data), "aliases", "an absent option is omitted")
+	assert.ErrorIs(t, json.Unmarshal([]byte(`{"id":"`+testId+`"}`), &decoded), country.ErrRequired)
+}
 
-	t.Run("null is a no-op", func(tt *testing.T) {
-		kept := original
-		require.NoError(tt, json.Unmarshal([]byte("null"), &kept))
-		assert.Equal(tt, original, kept)
-	})
+func Test_CountryDto(t *testing.T) {
+	actual := validCountry(func(c *country.Country) { c.ISO3166 = optioner.Some(usCode()) })
+	dto := actual.ToDto()
+	assert.Equal(t, optioner.Some("US"), dto.ISO3166)
 
-	t.Run("invalid leaves the receiver untouched", func(tt *testing.T) {
-		kept := original
-		bad := strings.Replace(string(data), `"name":"Republic of Korea"`, `"name":""`, 1)
-		assert.ErrorIs(tt, json.Unmarshal([]byte(bad), &kept), country.ErrName)
-		assert.Equal(tt, original, kept)
-	})
+	codes := resolver.Func[string, iso3166.ISO3166](func(key string) (iso3166.ISO3166, error) { return usCode(), nil })
+	model, err := dto.ToModel(codes, nil)
+	assert.NoError(t, err)
+	assert.Equal(t, actual, model)
+	assert.Equal(t, dto, model.ToDto())
 
-	t.Run("malformed", func(tt *testing.T) {
-		var c country.Country
-		assert.Error(tt, json.Unmarshal([]byte(`{"name":1}`), &c))
-	})
+	_, err = dto.ToModel(nil, nil)
+	assert.ErrorIs(t, err, resolver.ErrResolve)
+}
+
+func Test_CountrySubdivision_Validate(t *testing.T) {
+	us := country.MustNew(optioner.Some("United States"), optioner.None[[]string](), optioner.Some(usCode()), optioner.None[cc.CountryCode]())
+	alabama := iso31662.ISO31662{Id: id.Random(), Code: "US-AL", Country: usCode(), Name: "Alabama"}
+
+	valid := func(fn func(*country.CountrySubdivision)) country.CountrySubdivision {
+		s := country.CountrySubdivision{Id: id.MustParse(testId), Name: optioner.Some("Alabama"), Country: us}
+		fn(&s)
+		return s
+	}
+
+	tcs := []struct {
+		name  string
+		input country.CountrySubdivision
+		errs  []error
+	}{
+		{name: "name and country", input: valid(func(*country.CountrySubdivision) {})},
+		{name: "all fields", input: valid(func(s *country.CountrySubdivision) {
+			s.Aliases = optioner.Some([]string{"AL"})
+			s.SubdivisionName = optioner.Some("State")
+			s.ISO31662 = optioner.Some(alabama)
+		})},
+		{name: "no name aliases or iso", input: valid(func(s *country.CountrySubdivision) {
+			s.Name = optioner.None[string]()
+		}), errs: []error{country.ErrInvalidCountrySubdivision, country.ErrRequired}},
+		{name: "country missing", input: valid(func(s *country.CountrySubdivision) { s.Country = country.Country{} }), errs: []error{country.ErrInvalidCountrySubdivision, country.ErrCountry}},
+		{name: "name empty", input: valid(func(s *country.CountrySubdivision) { s.Name = optioner.Some("") }), errs: []error{country.ErrInvalidCountrySubdivision, country.ErrName}},
+		{name: "aliases empty", input: valid(func(s *country.CountrySubdivision) { s.Aliases = optioner.Some([]string{}) }), errs: []error{country.ErrInvalidCountrySubdivision, country.ErrAliases}},
+		{name: "subdivision name too long", input: valid(func(s *country.CountrySubdivision) { s.SubdivisionName = optioner.Some(strings.Repeat("a", 51)) }), errs: []error{country.ErrInvalidCountrySubdivision, country.ErrSubdivisionName}},
+		{name: "iso country differs", input: valid(func(s *country.CountrySubdivision) {
+			other := iso31662.ISO31662{Id: id.Random(), Code: "DE-BY", Country: iso3166.ISO3166{Alpha2Code: "DE", Alpha3Code: "DEU", NumericCode: "276", ShortName: "Germany", Independent: true}, Name: "Bavaria"}
+			s.ISO31662 = optioner.Some(other)
+		}), errs: []error{country.ErrInvalidCountrySubdivision, country.ErrISO31662}},
+	}
+
+	for _, tc := range tcs {
+		t.Run(tc.name, func(tt *testing.T) {
+			err := tc.input.Validate()
+
+			if len(tc.errs) > 0 {
+				assert.ErrorIs(tt, err, country.ErrInvalidCountrySubdivision)
+				for _, e := range tc.errs {
+					assert.ErrorIs(tt, err, e)
+				}
+				return
+			}
+
+			assert.NoError(tt, err)
+		})
+	}
+}
+
+func Test_CountrySubdivisionDto(t *testing.T) {
+	us := country.MustNew(optioner.Some("United States"), optioner.None[[]string](), optioner.Some(usCode()), optioner.None[cc.CountryCode]())
+	alabama := iso31662.ISO31662{Id: id.Random(), Code: "US-AL", Country: usCode(), Name: "Alabama"}
+	actual := country.MustNewCountrySubdivision(optioner.Some("Alabama"), optioner.None[[]string](), optioner.None[string](), us, optioner.Some(alabama))
+
+	dto := actual.ToDto()
+	assert.Equal(t, us.Id, dto.Country)
+	assert.Equal(t, optioner.Some(alabama.Id), dto.ISO31662)
+
+	countries := resolver.Func[id.ID, country.Country](func(key id.ID) (country.Country, error) { return us, nil })
+	entries := resolver.Func[id.ID, iso31662.ISO31662](func(key id.ID) (iso31662.ISO31662, error) { return alabama, nil })
+
+	model, err := dto.ToModel(countries, entries)
+	assert.NoError(t, err)
+	assert.Equal(t, actual, model)
 }
