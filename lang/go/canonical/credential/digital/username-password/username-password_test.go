@@ -23,7 +23,7 @@ const testId = "b5a5b96c-5955-44c4-8d53-2c7fd1090a02"
 func testChallengeData() challengedata.ChallengeData {
 	return challengedata.MustNew([]challengequestion.ChallengeQuestion{
 		challengequestion.MustNew("What is your mother's maiden name?", "Smith"),
-	}, "", nil)
+	}, "")
 }
 
 func testEmail() emailaddress.EmailAddress {

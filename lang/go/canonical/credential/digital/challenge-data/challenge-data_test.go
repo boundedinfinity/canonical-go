@@ -7,7 +7,6 @@ import (
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/credential/digital/challenge-data"
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/credential/digital/challenge-question"
 	idpkg "github.com/boundedinfinity/canonical-go/lang/go/canonical/id"
-	"github.com/boundedinfinity/canonical-go/lang/go/canonical/label"
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/util/description"
 	"github.com/boundedinfinity/go-commoner/functional/optioner"
 	"github.com/stretchr/testify/assert"
@@ -26,7 +25,6 @@ func validChallenge(fn func(*challengedata.ChallengeData)) challengedata.Challen
 }
 
 func Test_ChallengeData_Validate(t *testing.T) {
-	l := label.MustNew("Account", []string{"AC"}, "")
 	pet := challengequestion.MustNew("What is your pet's name?", "Rex")
 
 	tcs := []struct {
@@ -39,7 +37,6 @@ func Test_ChallengeData_Validate(t *testing.T) {
 		{name: "all fields", input: validChallenge(func(c *challengedata.ChallengeData) {
 			c.Questions = []challengequestion.ChallengeQuestion{mother(), pet}
 			c.Description = optioner.Some(description.Description("Recovery questions."))
-			c.Labels = optioner.Some([]label.Label{l})
 		})},
 		{name: "nil id is valid", input: validChallenge(func(c *challengedata.ChallengeData) { c.Id = idpkg.Zero() })},
 		{name: "invalid question", input: validChallenge(func(c *challengedata.ChallengeData) {
@@ -51,11 +48,12 @@ func Test_ChallengeData_Validate(t *testing.T) {
 		{name: "duplicate question ignoring case", input: validChallenge(func(c *challengedata.ChallengeData) {
 			c.Questions = []challengequestion.ChallengeQuestion{mother(), challengequestion.MustNew("  what is your mother's maiden name?  ", "Jones")}
 		}), errs: []error{challengedata.ErrDuplicateQuestion}},
+		{name: "different questions are valid", input: validChallenge(func(c *challengedata.ChallengeData) {
+			c.Questions = []challengequestion.ChallengeQuestion{mother(), pet}
+		})},
 		{name: "description empty", input: validChallenge(func(c *challengedata.ChallengeData) {
 			c.Description = optioner.Some(description.Description(""))
 		}), errs: []error{challengedata.ErrDescription}},
-		{name: "labels empty", input: validChallenge(func(c *challengedata.ChallengeData) { c.Labels = optioner.Some([]label.Label{}) }), errs: []error{challengedata.ErrLabels}},
-		{name: "label repeated", input: validChallenge(func(c *challengedata.ChallengeData) { c.Labels = optioner.Some([]label.Label{l, l}) }), errs: []error{challengedata.ErrLabels}},
 	}
 
 	for _, tc := range tcs {
@@ -78,10 +76,8 @@ func Test_ChallengeData_Validate(t *testing.T) {
 }
 
 func Test_ChallengeData_JSON_and_DTO(t *testing.T) {
-	l := label.MustNew("Account", []string{"AC"}, "")
 	actual := validChallenge(func(c *challengedata.ChallengeData) {
 		c.Description = optioner.Some(description.Description("Recovery questions."))
-		c.Labels = optioner.Some([]label.Label{l})
 	})
 
 	raw, err := json.Marshal(actual)
@@ -91,7 +87,7 @@ func Test_ChallengeData_JSON_and_DTO(t *testing.T) {
 	assert.NoError(t, json.Unmarshal(raw, &fields))
 	assert.Contains(t, fields, "questions")
 	assert.Contains(t, fields, "description")
-	assert.Contains(t, fields, "labels")
+	assert.NotContains(t, fields, "labels")
 
 	var decoded challengedata.ChallengeData
 	assert.NoError(t, json.Unmarshal(raw, &decoded))
@@ -108,13 +104,7 @@ func Test_ChallengeData_JSON_and_DTO(t *testing.T) {
 	assert.Contains(t, fields, "questions")
 	assert.NotContains(t, fields, "description")
 
-	labels := challengedata.Func[idpkg.ID, label.Label](func(key idpkg.ID) (label.Label, error) { return l, nil })
-
-	model, err := actual.ToDto().ToModel(labels)
+	model, err := actual.ToDto().ToModel()
 	assert.NoError(t, err)
 	assert.Equal(t, actual, model)
-
-	model, err = bare.ToDto().ToModel(nil)
-	assert.NoError(t, err)
-	assert.Equal(t, bare, model)
 }

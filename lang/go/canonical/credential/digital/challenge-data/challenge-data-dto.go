@@ -5,31 +5,26 @@ package challengedata
 
 import (
 	"encoding/json"
-	"fmt"
 	"strings"
 
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/credential/digital/challenge-question"
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/id"
-	"github.com/boundedinfinity/canonical-go/lang/go/canonical/label"
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/util/description"
-	"github.com/boundedinfinity/canonical-go/lang/go/validation"
 	"github.com/boundedinfinity/go-commoner/errorer"
 	"github.com/boundedinfinity/go-commoner/functional/optioner"
 )
 
-var labelIdValidation = validation.Slice[id.ID]("labels").Min(1)
-
-// ChallengeDataDto is the data transfer object for ChallengeData. Labels holds
-// the IDs of the label.Label records instead of the records. Questions is a list
-// of ChallengeQuestion structs, which hold no references, so it is copied as-is.
+// ChallengeDataDto is the data transfer object for ChallengeData. ChallengeData
+// refers to no other entity, so the DTO has the same fields, and its Validate
+// reuses the model's. Questions is a list of ChallengeQuestion structs, which
+// hold no references, so it is copied as-is.
 type ChallengeDataDto struct {
 	Id          id.ID                                    `json:"id"`
 	Questions   []challengequestion.ChallengeQuestion    `json:"questions"`
 	Description optioner.Option[description.Description] `json:"description,omitzero"`
-	Labels      optioner.Option[[]id.ID]                 `json:"labels,omitzero"`
 }
 
-// Validate applies the ChallengeData rules, with Labels checked as IDs.
+// Validate applies the ChallengeData rules.
 func (this ChallengeDataDto) Validate() error {
 	var errs []error
 
@@ -56,28 +51,6 @@ func (this ChallengeDataDto) Validate() error {
 	if this.Description.Defined() {
 		if err := this.Description.Get().Validate(); err != nil {
 			errs = append(errs, errDescriptionFn("%w", err))
-		}
-	}
-
-	if this.Labels.Defined() {
-		labels := this.Labels.Get()
-
-		if err := labelIdValidation.Validate(labels); err != nil {
-			errs = append(errs, errLabelsFn("%w", err))
-		}
-
-		seen := map[id.ID]int{}
-
-		for i, labelId := range labels {
-			if err := labelId.Validate(); err != nil {
-				errs = append(errs, errLabelsFn("[%d] %w", i, err))
-			}
-
-			if j, ok := seen[labelId]; ok {
-				errs = append(errs, errLabelsFn("[%d] repeats [%d]", i, j))
-			} else {
-				seen[labelId] = i
-			}
 		}
 	}
 
@@ -114,24 +87,9 @@ func (this *ChallengeDataDto) UnmarshalJSON(data []byte) error {
 	return nil
 }
 
-// ToModel resolves Labels and returns the validated ChallengeData.
-func (this ChallengeDataDto) ToModel(labels Resolver[id.ID, label.Label]) (ChallengeData, error) {
-	if err := this.Validate(); err != nil {
-		return ChallengeData{}, err
-	}
-
-	resolved, err := resolveOptionAll(labels, this.Labels)
-
-	if err != nil {
-		return ChallengeData{}, fmt.Errorf("labels %w", err)
-	}
-
-	value := ChallengeData{
-		Id:          this.Id,
-		Questions:   this.Questions,
-		Description: this.Description,
-		Labels:      resolved,
-	}
+// ToModel returns the validated ChallengeData for this ChallengeDataDto.
+func (this ChallengeDataDto) ToModel() (ChallengeData, error) {
+	value := ChallengeData(this)
 
 	if err := value.Validate(); err != nil {
 		return ChallengeData{}, err
@@ -142,20 +100,5 @@ func (this ChallengeDataDto) ToModel(labels Resolver[id.ID, label.Label]) (Chall
 
 // ToDto returns the ChallengeDataDto for this ChallengeData.
 func (this ChallengeData) ToDto() ChallengeDataDto {
-	return ChallengeDataDto{
-		Id:          this.Id,
-		Questions:   this.Questions,
-		Description: this.Description,
-		Labels:      optioner.Map(this.Labels, func(l []label.Label) []id.ID { return labelIds(l) }),
-	}
-}
-
-func labelIds(labels []label.Label) []id.ID {
-	ids := make([]id.ID, len(labels))
-
-	for i, l := range labels {
-		ids[i] = l.Id
-	}
-
-	return ids
+	return ChallengeDataDto(this)
 }

@@ -8,29 +8,23 @@ import (
 
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/credential/digital/challenge-question"
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/id"
-	"github.com/boundedinfinity/canonical-go/lang/go/canonical/label"
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/util/description"
-	"github.com/boundedinfinity/canonical-go/lang/go/validation"
 	"github.com/boundedinfinity/go-commoner/errorer"
 	"github.com/boundedinfinity/go-commoner/functional/optioner"
 )
 
 var (
-	labelsValidation = validation.Slice[label.Label]("labels").Min(1)
-
 	// ErrInvalid is wrapped by every ChallengeData validation error.
 	ErrInvalid           = errorer.New("invalid challenge data")
 	ErrId                = id.ErrInvalid
 	ErrQuestions         = errorer.New("questions")
 	ErrDuplicateQuestion = errorer.New("duplicate question")
 	ErrDescription       = errorer.New("description")
-	ErrLabels            = errorer.New("labels")
 
 	errIdFn                = errorer.Func(ErrInvalid, id.ErrInvalid)
 	errQuestionsFn         = errorer.Func(ErrInvalid, ErrQuestions)
 	errDuplicateQuestionFn = errorer.Func(ErrInvalid, ErrDuplicateQuestion)
 	errDescriptionFn       = errorer.Func(ErrInvalid, ErrDescription)
-	errLabelsFn            = errorer.Func(ErrInvalid, ErrLabels)
 )
 
 // ChallengeData is a set of questions and answers used to challenge someone's
@@ -39,7 +33,6 @@ type ChallengeData struct {
 	Id          id.ID                                    `json:"id"`
 	Questions   []challengequestion.ChallengeQuestion    `json:"questions"`
 	Description optioner.Option[description.Description] `json:"description,omitzero"`
-	Labels      optioner.Option[[]label.Label]           `json:"labels,omitzero"`
 }
 
 // Validate checks every field and returns all failures joined together. The
@@ -70,28 +63,6 @@ func (this ChallengeData) Validate() error {
 	if this.Description.Defined() {
 		if err := this.Description.Get().Validate(); err != nil {
 			errs = append(errs, errDescriptionFn("%w", err))
-		}
-	}
-
-	if this.Labels.Defined() {
-		labels := this.Labels.Get()
-
-		if err := labelsValidation.Validate(labels); err != nil {
-			errs = append(errs, errLabelsFn("%w", err))
-		}
-
-		seenLabels := map[id.ID]int{}
-
-		for i, l := range labels {
-			if err := l.Validate(); err != nil {
-				errs = append(errs, errLabelsFn("[%d] %w", i, err))
-			}
-
-			if j, ok := seenLabels[l.Id]; ok {
-				errs = append(errs, errLabelsFn("[%d] repeats [%d]", i, j))
-			} else {
-				seenLabels[l.Id] = i
-			}
 		}
 	}
 
@@ -129,18 +100,17 @@ func (this *ChallengeData) UnmarshalJSON(data []byte) error {
 }
 
 // New returns a validated ChallengeData with a new ID.
-func New(questions []challengequestion.ChallengeQuestion, desc string, labels []label.Label) (ChallengeData, error) {
-	return Create(id.Random(), questions, desc, labels)
+func New(questions []challengequestion.ChallengeQuestion, desc string) (ChallengeData, error) {
+	return Create(id.Random(), questions, desc)
 }
 
 // Create returns a validated ChallengeData with the given ID. Pass nil for an
 // empty Questions list.
-func Create(identifier id.ID, questions []challengequestion.ChallengeQuestion, desc string, labels []label.Label) (ChallengeData, error) {
+func Create(identifier id.ID, questions []challengequestion.ChallengeQuestion, desc string) (ChallengeData, error) {
 	value := ChallengeData{
 		Id:          identifier,
 		Questions:   questions,
 		Description: optioner.OfZero(description.Description(strings.TrimSpace(desc))),
-		Labels:      optioner.OfSlice(labels),
 	}
 
 	if err := value.Validate(); err != nil {
@@ -151,8 +121,8 @@ func Create(identifier id.ID, questions []challengequestion.ChallengeQuestion, d
 }
 
 // MustNew is like New but panics if the ChallengeData is invalid.
-func MustNew(questions []challengequestion.ChallengeQuestion, desc string, labels []label.Label) ChallengeData {
-	value, err := New(questions, desc, labels)
+func MustNew(questions []challengequestion.ChallengeQuestion, desc string) ChallengeData {
+	value, err := New(questions, desc)
 
 	if err != nil {
 		panic(err)
@@ -162,8 +132,8 @@ func MustNew(questions []challengequestion.ChallengeQuestion, desc string, label
 }
 
 // MustCreate is like Create but panics if the ChallengeData is invalid.
-func MustCreate(identifier id.ID, questions []challengequestion.ChallengeQuestion, desc string, labels []label.Label) ChallengeData {
-	value, err := Create(identifier, questions, desc, labels)
+func MustCreate(identifier id.ID, questions []challengequestion.ChallengeQuestion, desc string) ChallengeData {
+	value, err := Create(identifier, questions, desc)
 
 	if err != nil {
 		panic(err)
