@@ -1,7 +1,7 @@
 package hl7language
 
 // Source of truth: canonical-entities/docs/specifications/hl7/hl7-language.md,
-// canonical-entities/docs/global-notes/dto.md
+// docs/global-notes/dto.md
 
 import (
 	"encoding/json"

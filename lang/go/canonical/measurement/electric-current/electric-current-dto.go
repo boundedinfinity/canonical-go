@@ -1,6 +1,6 @@
 package electriccurrent
 
-// Source of truth: canonical-entities/docs/measurement/current/current.md,
+// Source of truth: canonical-entities/docs/measurement/electric-current/electric-current.md,
 // docs/global-notes/dto.md
 
 import (

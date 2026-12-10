@@ -1,6 +1,6 @@
 // Package iata implements the ICAO Location Indicator entity.
 //
-// Source of truth: canonical-entities/docs/specifications/iata/location-indicator.md
+// Source of truth: canonical-entities/docs/specifications/icao/location-indicator.md
 package icao
 
 import (

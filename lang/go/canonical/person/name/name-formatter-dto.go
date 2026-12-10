@@ -1,6 +1,6 @@
 package name
 
-// Source of truth: canonical-entities/name/name-formatter.md
+// Source of truth: canonical-entities/docs/person/name/name-formatter.md
 
 import (
 	"encoding/json"

@@ -1,6 +1,6 @@
 package time
 
-// Source of truth: canonical-entities/docs/global-notes/dto.md
+// Source of truth: docs/global-notes/dto.md
 //
 // Resolution is per model: a repository that serves this model satisfies
 // Resolver, and the repository package is where the real lookups live.

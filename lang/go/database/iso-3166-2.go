@@ -1,6 +1,6 @@
 package database
 
-// Source of truth: canonical-entities/docs/specification/iso/iso-3166-2.md
+// Source of truth: canonical-entities/docs/specifications/iso/iso-3166-2.md
 
 import (
 	"context"

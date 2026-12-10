@@ -16,7 +16,7 @@ import (
 )
 
 // faceprintRepository is the Faceprint operations reachable through
-// Repository.Biometric().Faceprint().
+// Repository.Credential().Biometric().Faceprint().
 type faceprintRepository struct {
 	store
 }
@@ -195,7 +195,7 @@ func readFaceprint(ctx context.Context, q database.Querier, d database.Dialect, 
 }
 
 // fingerprintRepository is the Fingerprint operations reachable through
-// Repository.Biometric().Fingerprint().
+// Repository.Credential().Biometric().Fingerprint().
 type fingerprintRepository struct {
 	store
 }

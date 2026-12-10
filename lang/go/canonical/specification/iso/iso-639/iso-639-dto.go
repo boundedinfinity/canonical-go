@@ -1,7 +1,7 @@
 package iso639
 
 // Source of truth: canonical-entities/docs/specifications/iso/iso-639.md,
-// canonical-entities/docs/global-notes/dto.md
+// docs/global-notes/dto.md
 
 import (
 	"encoding/json"

@@ -1,6 +1,6 @@
 package icao
 
-// Source of truth: canonical-entities/docs/specifications/iata/location-indicator.md
+// Source of truth: canonical-entities/docs/specifications/icao/location-indicator.md
 
 import (
 	"encoding/json"
