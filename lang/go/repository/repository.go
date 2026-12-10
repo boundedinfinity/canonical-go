@@ -50,6 +50,9 @@ type Repository struct {
 	biometricOnce sync.Once
 	biometric     *biometricNode
 
+	credentialOnce sync.Once
+	credential     *credentialNode
+
 	identityOnce sync.Once
 	identity     *identityNode
 
@@ -101,6 +104,15 @@ func (this *Repository) Biometric() *biometricNode {
 	})
 
 	return this.biometric
+}
+
+// Credential returns the credential package namespace.
+func (this *Repository) Credential() *credentialNode {
+	this.credentialOnce.Do(func() {
+		this.credential = &credentialNode{store: this.store}
+	})
+
+	return this.credential
 }
 
 // Identity returns the identity package namespace.
@@ -650,6 +662,42 @@ func (this *Repository) ensureTables(ctx context.Context) error {
 
 	if !exists {
 		if err := database.CreateIdentityProviderTables(ctx, this.db, this.dialect); err != nil {
+			return err
+		}
+	}
+
+	exists, err = database.TableExists(ctx, this.db, this.dialect, "access_token")
+
+	if err != nil {
+		return err
+	}
+
+	if !exists {
+		if err := database.CreateAccessTokenTables(ctx, this.db, this.dialect); err != nil {
+			return err
+		}
+	}
+
+	exists, err = database.TableExists(ctx, this.db, this.dialect, "bearer_token")
+
+	if err != nil {
+		return err
+	}
+
+	if !exists {
+		if err := database.CreateBearerTokenTables(ctx, this.db, this.dialect); err != nil {
+			return err
+		}
+	}
+
+	exists, err = database.TableExists(ctx, this.db, this.dialect, "refresh_token")
+
+	if err != nil {
+		return err
+	}
+
+	if !exists {
+		if err := database.CreateRefreshTokenTables(ctx, this.db, this.dialect); err != nil {
 			return err
 		}
 	}

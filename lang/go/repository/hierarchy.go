@@ -77,6 +77,47 @@ func (this *biometricNode) Fingerprint() *fingerprintRepository {
 	return this.fingerprint
 }
 
+// credentialNode mirrors one directory of the canonical package tree.
+type credentialNode struct {
+	store
+
+	accessTokenOnce sync.Once
+	accessToken     *accessTokenRepository
+
+	bearerTokenOnce sync.Once
+	bearerToken     *bearerTokenRepository
+
+	refreshTokenOnce sync.Once
+	refreshToken     *refreshTokenRepository
+}
+
+// AccessToken returns the AccessToken operations.
+func (this *credentialNode) AccessToken() *accessTokenRepository {
+	this.accessTokenOnce.Do(func() {
+		this.accessToken = &accessTokenRepository{store: this.store}
+	})
+
+	return this.accessToken
+}
+
+// BearerToken returns the BearerToken operations.
+func (this *credentialNode) BearerToken() *bearerTokenRepository {
+	this.bearerTokenOnce.Do(func() {
+		this.bearerToken = &bearerTokenRepository{store: this.store}
+	})
+
+	return this.bearerToken
+}
+
+// RefreshToken returns the RefreshToken operations.
+func (this *credentialNode) RefreshToken() *refreshTokenRepository {
+	this.refreshTokenOnce.Do(func() {
+		this.refreshToken = &refreshTokenRepository{store: this.store}
+	})
+
+	return this.refreshToken
+}
+
 // identityNode mirrors one directory of the canonical package tree.
 type identityNode struct {
 	store
