@@ -1,0 +1,118 @@
+[
+    {
+        "id": "5e11bd3b-5ef5-4b58-83d6-eb266681e107",
+        "name": "Google",
+        "protocols": ["OAuth 2.0", "OIDC"],
+        "issuer": "https://accounts.google.com",
+        "metadata-url": "https://accounts.google.com/.well-known/openid-configuration"
+    },
+    {
+        "id": "32d3d81f-8c1a-493a-a09a-bf338f836c9c",
+        "name": "Microsoft",
+        "protocols": ["OAuth 2.0", "OIDC"],
+        "issuer": "https://login.microsoftonline.com/common/v2.0",
+        "metadata-url": "https://login.microsoftonline.com/common/v2.0/.well-known/openid-configuration"
+    },
+    {
+        "id": "bffe7a64-5911-4932-9d7f-295e19ddd642",
+        "name": "Apple",
+        "protocols": ["OAuth 2.0", "OIDC"],
+        "issuer": "https://appleid.apple.com",
+        "metadata-url": "https://appleid.apple.com/.well-known/openid-configuration"
+    },
+    {
+        "id": "f630246b-ff95-425a-8b04-7f6084ba4701",
+        "name": "GitHub",
+        "protocols": ["OAuth 2.0"]
+    },
+    {
+        "id": "c6370852-b525-413b-8962-9acb697a233a",
+        "name": "Facebook",
+        "protocols": ["OAuth 2.0", "OIDC"],
+        "issuer": "https://www.facebook.com",
+        "metadata-url": "https://www.facebook.com/.well-known/openid-configuration"
+    },
+    {
+        "id": "1226bb80-e9cf-483f-8313-ad716bdade79",
+        "name": "X",
+        "protocols": ["OAuth 1.0a", "OAuth 2.0"]
+    },
+    {
+        "id": "02407502-14a2-49c2-95b1-b2fca3b2f54e",
+        "name": "LinkedIn",
+        "protocols": ["OAuth 2.0", "OIDC"],
+        "issuer": "https://www.linkedin.com/oauth",
+        "metadata-url": "https://www.linkedin.com/oauth/.well-known/openid-configuration"
+    },
+    {
+        "id": "2ed38a02-8b1a-47d9-98e1-c4d6793da7f6",
+        "name": "Amazon",
+        "protocols": ["OAuth 2.0"]
+    },
+    {
+        "id": "620e4054-0ff3-4aaf-a0de-d2c466efed49",
+        "name": "Discord",
+        "protocols": ["OAuth 2.0"]
+    },
+    {
+        "id": "a5ae3bd5-a24f-44fe-a0e0-a4507f471047",
+        "name": "Spotify",
+        "protocols": ["OAuth 2.0"]
+    },
+    {
+        "id": "cdec02d4-d527-4364-b493-f43c05a29622",
+        "name": "Twitch",
+        "protocols": ["OAuth 2.0", "OIDC"],
+        "issuer": "https://id.twitch.tv/oauth2",
+        "metadata-url": "https://id.twitch.tv/oauth2/.well-known/openid-configuration"
+    },
+    {
+        "id": "84bc450b-a0bc-43ee-a1cb-84b6750fe095",
+        "name": "Reddit",
+        "protocols": ["OAuth 2.0"]
+    },
+    {
+        "id": "023e1813-866b-406d-8b89-aadd67a069de",
+        "name": "GitLab",
+        "protocols": ["OAuth 2.0", "OIDC"]
+    },
+    {
+        "id": "aa2f3dfa-35be-4e7b-8eaa-f1465559baf7",
+        "name": "Okta",
+        "protocols": ["OAuth 1.0a", "OAuth 2.0", "OIDC"]
+    },
+    {
+        "id": "2802e397-9513-4eb3-a402-8deb592107ce",
+        "name": "Salesforce",
+        "protocols": ["OAuth 1.0a", "OAuth 2.0", "OIDC"]
+    },
+    {
+        "id": "0349606f-cce6-472d-a395-dde41795df24",
+        "name": "PayPal",
+        "protocols": ["OAuth 2.0", "OIDC"],
+        "issuer": "https://www.paypal.com",
+        "metadata-url": "https://www.paypal.com/.well-known/openid-configuration"
+    },
+    {
+        "id": "ebc4cd94-5421-4daa-a429-7dd436cba73a",
+        "name": "Keycloak",
+        "protocols": ["OAuth 2.0", "OIDC"]
+    },
+    {
+        "id": "92fe89b6-3705-484b-81b1-a2ce8fb818f7",
+        "name": "Yahoo",
+        "protocols": ["OAuth 1.0a", "OAuth 2.0"]
+    },
+    {
+        "id": "210e28a0-ca2e-46a1-ac81-c4163386ab32",
+        "name": "Kakao",
+        "protocols": ["OAuth 2.0", "OIDC"],
+        "issuer": "https://kauth.kakao.com",
+        "metadata-url": "https://kauth.kakao.com/.well-known/openid-configuration"
+    },
+    {
+        "id": "e59bbe05-6c44-4f9c-bd70-5b6be32bf319",
+        "name": "Stripe",
+        "protocols": ["OAuth 2.0"]
+    }
+]

@@ -50,6 +50,9 @@ type Repository struct {
 	biometricOnce sync.Once
 	biometric     *biometricNode
 
+	identityOnce sync.Once
+	identity     *identityNode
+
 	labelOnce sync.Once
 	label     *labelNode
 
@@ -98,6 +101,15 @@ func (this *Repository) Biometric() *biometricNode {
 	})
 
 	return this.biometric
+}
+
+// Identity returns the identity package namespace.
+func (this *Repository) Identity() *identityNode {
+	this.identityOnce.Do(func() {
+		this.identity = &identityNode{store: this.store}
+	})
+
+	return this.identity
 }
 
 // Label returns the label package namespace, which proxies the Label model.
@@ -626,6 +638,18 @@ func (this *Repository) ensureTables(ctx context.Context) error {
 
 	if !exists {
 		if err := database.CreateFingerprintTables(ctx, this.db, this.dialect); err != nil {
+			return err
+		}
+	}
+
+	exists, err = database.TableExists(ctx, this.db, this.dialect, "identity_provider")
+
+	if err != nil {
+		return err
+	}
+
+	if !exists {
+		if err := database.CreateIdentityProviderTables(ctx, this.db, this.dialect); err != nil {
 			return err
 		}
 	}

@@ -77,6 +77,23 @@ func (this *biometricNode) Fingerprint() *fingerprintRepository {
 	return this.fingerprint
 }
 
+// identityNode mirrors one directory of the canonical package tree.
+type identityNode struct {
+	store
+
+	identityProviderOnce sync.Once
+	identityProvider     *identityProviderRepository
+}
+
+// IdentityProvider returns the IdentityProvider operations.
+func (this *identityNode) IdentityProvider() *identityProviderRepository {
+	this.identityProviderOnce.Do(func() {
+		this.identityProvider = &identityProviderRepository{store: this.store}
+	})
+
+	return this.identityProvider
+}
+
 // labelNode mirrors one directory of the canonical package tree.
 type labelNode struct {
 	store
