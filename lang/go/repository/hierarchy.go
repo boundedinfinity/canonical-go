@@ -48,6 +48,35 @@ func (this *addressNode) MailingAddress() *mailingAddressRepository {
 	return this.mailingAddress
 }
 
+// biometricNode mirrors one directory of the canonical package tree.
+type biometricNode struct {
+	store
+
+	faceprintOnce sync.Once
+	faceprint     *faceprintRepository
+
+	fingerprintOnce sync.Once
+	fingerprint     *fingerprintRepository
+}
+
+// Faceprint returns the Faceprint operations.
+func (this *biometricNode) Faceprint() *faceprintRepository {
+	this.faceprintOnce.Do(func() {
+		this.faceprint = &faceprintRepository{store: this.store}
+	})
+
+	return this.faceprint
+}
+
+// Fingerprint returns the Fingerprint operations.
+func (this *biometricNode) Fingerprint() *fingerprintRepository {
+	this.fingerprintOnce.Do(func() {
+		this.fingerprint = &fingerprintRepository{store: this.store}
+	})
+
+	return this.fingerprint
+}
+
 // labelNode mirrors one directory of the canonical package tree.
 type labelNode struct {
 	store

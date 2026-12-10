@@ -47,6 +47,9 @@ type Repository struct {
 	addressOnce sync.Once
 	address     *addressNode
 
+	biometricOnce sync.Once
+	biometric     *biometricNode
+
 	labelOnce sync.Once
 	label     *labelNode
 
@@ -86,6 +89,15 @@ func (this *Repository) Address() *addressNode {
 	})
 
 	return this.address
+}
+
+// Biometric returns the biometric package namespace.
+func (this *Repository) Biometric() *biometricNode {
+	this.biometricOnce.Do(func() {
+		this.biometric = &biometricNode{store: this.store}
+	})
+
+	return this.biometric
 }
 
 // Label returns the label package namespace, which proxies the Label model.
@@ -590,6 +602,30 @@ func (this *Repository) ensureTables(ctx context.Context) error {
 
 	if !exists {
 		if err := database.CreatePersonTables(ctx, this.db, this.dialect); err != nil {
+			return err
+		}
+	}
+
+	exists, err = database.TableExists(ctx, this.db, this.dialect, "faceprint")
+
+	if err != nil {
+		return err
+	}
+
+	if !exists {
+		if err := database.CreateFaceprintTables(ctx, this.db, this.dialect); err != nil {
+			return err
+		}
+	}
+
+	exists, err = database.TableExists(ctx, this.db, this.dialect, "fingerprint")
+
+	if err != nil {
+		return err
+	}
+
+	if !exists {
+		if err := database.CreateFingerprintTables(ctx, this.db, this.dialect); err != nil {
 			return err
 		}
 	}
