@@ -47,6 +47,9 @@ const (
 	ChildJoin ChildKind = "join"
 	// ChildStruct is a single struct value: rowid, owner_rowid, its columns.
 	ChildStruct ChildKind = "struct"
+	// ChildStructs is a list of struct values: rowid, owner_rowid, position, its
+	// columns.
+	ChildStructs ChildKind = "structs"
 )
 
 // Child is one child table of an entity or struct.
@@ -193,6 +196,27 @@ func createChildTable(ctx context.Context, q Querier, d Dialect, ownerTable stri
 			if err := createChildTable(ctx, q, d, name, nested); err != nil {
 				return err
 			}
+		}
+
+		return nil
+	case ChildStructs:
+		definitions, err := columnDefinitions(d, child.Columns)
+
+		if err != nil {
+			return err
+		}
+
+		parts := []string{internalKey, ownerKey, fmt.Sprintf(`"position" %s NOT NULL`, integerType)}
+		parts = append(parts, definitions...)
+		parts = append(parts, `UNIQUE ("owner_rowid", "position")`)
+
+		statement := fmt.Sprintf(
+			`CREATE TABLE IF NOT EXISTS %s (%s)`,
+			quotedName, strings.Join(parts, ", "),
+		)
+
+		if _, err := q.ExecContext(ctx, statement); err != nil {
+			return fmt.Errorf("creating %s: %w", name, err)
 		}
 
 		return nil

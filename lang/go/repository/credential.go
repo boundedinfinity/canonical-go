@@ -6,9 +6,12 @@ import (
 	"context"
 	"errors"
 
+	"github.com/boundedinfinity/canonical-go/lang/go/canonical/address/email-address"
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/credential/digital/access-token"
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/credential/digital/bearer-token"
+	"github.com/boundedinfinity/canonical-go/lang/go/canonical/credential/digital/challenge-data"
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/credential/digital/refresh-token"
+	"github.com/boundedinfinity/canonical-go/lang/go/canonical/credential/digital/username-password"
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/id"
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/label"
 	"github.com/boundedinfinity/canonical-go/lang/go/database"
@@ -469,4 +472,293 @@ func readLabels(ctx context.Context, q database.Querier, d database.Dialect, ids
 	}
 
 	return optioner.Some(values), nil
+}
+
+// challengeDataRepository is the ChallengeData operations reachable through
+// Repository.Credential().Digital().ChallengeData().
+type challengeDataRepository struct {
+	store
+}
+
+// Save validates the model, assigns an ID when it is Nil, and writes it.
+func (this *challengeDataRepository) Save(ctx context.Context, value challengedata.ChallengeData) (challengedata.ChallengeData, error) {
+	if value.Id.IsZero() {
+		return this.insert(ctx, value)
+	}
+
+	saved, err := this.update(ctx, value)
+
+	if errors.Is(err, ErrNotFound) {
+		return this.insert(ctx, value)
+	}
+
+	return saved, err
+}
+
+func (this *challengeDataRepository) insert(ctx context.Context, value challengedata.ChallengeData) (challengedata.ChallengeData, error) {
+	if value.Id.IsZero() {
+		value.Id = id.Random()
+	}
+
+	if err := value.Validate(); err != nil {
+		return challengedata.ChallengeData{}, err
+	}
+
+	err := this.withTx(ctx, func(q database.Querier) error {
+		return database.InsertChallengeData(ctx, q, this.dialect, value)
+	})
+
+	if err != nil {
+		return challengedata.ChallengeData{}, err
+	}
+
+	return value, nil
+}
+
+func (this *challengeDataRepository) update(ctx context.Context, value challengedata.ChallengeData) (challengedata.ChallengeData, error) {
+	if value.Id.IsZero() {
+		return challengedata.ChallengeData{}, errInvalidIdFn("ChallengeData id is not assigned")
+	}
+
+	if err := value.Validate(); err != nil {
+		return challengedata.ChallengeData{}, err
+	}
+
+	err := this.withTx(ctx, func(q database.Querier) error {
+		return database.UpdateChallengeData(ctx, q, this.dialect, value)
+	})
+
+	if errors.Is(err, database.ErrNotFound) {
+		return challengedata.ChallengeData{}, errNotFoundFn("ChallengeData %s", value.Id)
+	}
+
+	if err != nil {
+		return challengedata.ChallengeData{}, err
+	}
+
+	return value, nil
+}
+
+// Get reads a ChallengeData by ID and validates it.
+func (this *challengeDataRepository) Get(ctx context.Context, key id.ID) (challengedata.ChallengeData, error) {
+	return readChallengeData(ctx, this.db, this.dialect, key)
+}
+
+// Delete deletes a ChallengeData by ID.
+func (this *challengeDataRepository) Delete(ctx context.Context, key id.ID) error {
+	err := this.withTx(ctx, func(q database.Querier) error {
+		return database.DeleteChallengeData(ctx, q, this.dialect, key)
+	})
+
+	if errors.Is(err, database.ErrNotFound) {
+		return errNotFoundFn("ChallengeData %s", key)
+	}
+
+	return err
+}
+
+// readChallengeData reads a ChallengeData by ID and validates it.
+func readChallengeData(ctx context.Context, q database.Querier, d database.Dialect, key id.ID) (challengedata.ChallengeData, error) {
+	row, err := database.GetChallengeData(ctx, q, d, key)
+
+	if errors.Is(err, database.ErrNotFound) {
+		return challengedata.ChallengeData{}, errNotFoundFn("ChallengeData %s", key)
+	}
+
+	if err != nil {
+		return challengedata.ChallengeData{}, err
+	}
+
+	actual := challengedata.ChallengeData{
+		Id:          row.Id,
+		Questions:   row.Questions,
+		Description: row.Description,
+	}
+
+	if err := actual.Validate(); err != nil {
+		return challengedata.ChallengeData{}, errInvalidStoredFn("ChallengeData %s: %w", key, err)
+	}
+
+	return actual, nil
+}
+
+// usernamePasswordRepository is the UsernamePassword operations reachable
+// through Repository.Credential().Digital().UsernamePassword().
+type usernamePasswordRepository struct {
+	store
+}
+
+var _ usernamepassword.Resolver[id.ID, usernamepassword.UsernamePassword] = (*usernamePasswordRepository)(nil)
+
+// Save validates the model, assigns an ID when it is Nil, and writes it.
+func (this *usernamePasswordRepository) Save(ctx context.Context, value usernamepassword.UsernamePassword) (usernamepassword.UsernamePassword, error) {
+	if value.Id.IsZero() {
+		return this.insert(ctx, value)
+	}
+
+	saved, err := this.update(ctx, value)
+
+	if errors.Is(err, ErrNotFound) {
+		return this.insert(ctx, value)
+	}
+
+	return saved, err
+}
+
+func (this *usernamePasswordRepository) insert(ctx context.Context, value usernamepassword.UsernamePassword) (usernamepassword.UsernamePassword, error) {
+	if value.Id.IsZero() {
+		value.Id = id.Random()
+	}
+
+	if err := value.Validate(); err != nil {
+		return usernamepassword.UsernamePassword{}, err
+	}
+
+	err := this.withTx(ctx, func(q database.Querier) error {
+		if err := this.requireRefs(ctx, q, value); err != nil {
+			return err
+		}
+
+		return database.InsertUsernamePassword(ctx, q, this.dialect, value)
+	})
+
+	if err != nil {
+		return usernamepassword.UsernamePassword{}, err
+	}
+
+	return value, nil
+}
+
+func (this *usernamePasswordRepository) update(ctx context.Context, value usernamepassword.UsernamePassword) (usernamepassword.UsernamePassword, error) {
+	if value.Id.IsZero() {
+		return usernamepassword.UsernamePassword{}, errInvalidIdFn("UsernamePassword id is not assigned")
+	}
+
+	if err := value.Validate(); err != nil {
+		return usernamepassword.UsernamePassword{}, err
+	}
+
+	err := this.withTx(ctx, func(q database.Querier) error {
+		if err := this.requireRefs(ctx, q, value); err != nil {
+			return err
+		}
+
+		return database.UpdateUsernamePassword(ctx, q, this.dialect, value)
+	})
+
+	if errors.Is(err, database.ErrNotFound) {
+		return usernamepassword.UsernamePassword{}, errNotFoundFn("UsernamePassword %s", value.Id)
+	}
+
+	if err != nil {
+		return usernamepassword.UsernamePassword{}, err
+	}
+
+	return value, nil
+}
+
+// Get reads a UsernamePassword by ID, resolves its references, and validates it.
+func (this *usernamePasswordRepository) Get(ctx context.Context, key id.ID) (usernamepassword.UsernamePassword, error) {
+	return readUsernamePassword(ctx, this.db, this.dialect, key)
+}
+
+// Delete deletes a UsernamePassword by ID.
+func (this *usernamePasswordRepository) Delete(ctx context.Context, key id.ID) error {
+	err := this.withTx(ctx, func(q database.Querier) error {
+		return database.DeleteUsernamePassword(ctx, q, this.dialect, key)
+	})
+
+	if errors.Is(err, database.ErrNotFound) {
+		return errNotFoundFn("UsernamePassword %s", key)
+	}
+
+	return err
+}
+
+// Resolve implements the usernamepassword.Resolver interface.
+func (this *usernamePasswordRepository) Resolve(key id.ID) (usernamepassword.UsernamePassword, error) {
+	return this.Get(context.Background(), key)
+}
+
+func (this *usernamePasswordRepository) requireRefs(ctx context.Context, q database.Querier, value usernamepassword.UsernamePassword) error {
+	if value.ChallengeData.Defined() {
+		if _, err := database.GetChallengeData(ctx, q, this.dialect, value.ChallengeData.Get().Id); err != nil {
+			if errors.Is(err, database.ErrNotFound) {
+				return errNotFoundFn("ChallengeData %s", value.ChallengeData.Get().Id)
+			}
+
+			return err
+		}
+	}
+
+	if value.BackupEmail.Defined() {
+		if _, err := database.GetEmailAddress(ctx, q, this.dialect, value.BackupEmail.Get().Id); err != nil {
+			if errors.Is(err, database.ErrNotFound) {
+				return errNotFoundFn("EmailAddress %s", value.BackupEmail.Get().Id)
+			}
+
+			return err
+		}
+	}
+
+	return requireLabelRefs(ctx, q, this.dialect, value.Labels)
+}
+
+// readUsernamePassword reads a UsernamePassword by ID, resolves its references,
+// and validates it.
+func readUsernamePassword(ctx context.Context, q database.Querier, d database.Dialect, key id.ID) (usernamepassword.UsernamePassword, error) {
+	row, err := database.GetUsernamePassword(ctx, q, d, key)
+
+	if errors.Is(err, database.ErrNotFound) {
+		return usernamepassword.UsernamePassword{}, errNotFoundFn("UsernamePassword %s", key)
+	}
+
+	if err != nil {
+		return usernamepassword.UsernamePassword{}, err
+	}
+
+	actual := usernamepassword.UsernamePassword{
+		Id:            row.Id,
+		Username:      row.Username,
+		Password:      row.Password,
+		URL:           row.URL,
+		Description:   row.Description,
+		ChallengeData: optioner.None[challengedata.ChallengeData](),
+		BackupEmail:   optioner.None[emailaddress.EmailAddress](),
+		Labels:        optioner.None[[]label.Label](),
+	}
+
+	if row.ChallengeDataId.Defined() {
+		value, err := readChallengeData(ctx, q, d, row.ChallengeDataId.Get())
+
+		if err != nil {
+			return usernamepassword.UsernamePassword{}, err
+		}
+
+		actual.ChallengeData = optioner.Some(value)
+	}
+
+	if row.BackupEmailId.Defined() {
+		value, err := readEmailAddress(ctx, q, d, row.BackupEmailId.Get())
+
+		if err != nil {
+			return usernamepassword.UsernamePassword{}, err
+		}
+
+		actual.BackupEmail = optioner.Some(value)
+	}
+
+	labels, err := readLabels(ctx, q, d, row.LabelsIds)
+
+	if err != nil {
+		return usernamepassword.UsernamePassword{}, err
+	}
+
+	actual.Labels = labels
+
+	if err := actual.Validate(); err != nil {
+		return usernamepassword.UsernamePassword{}, errInvalidStoredFn("UsernamePassword %s: %w", key, err)
+	}
+
+	return actual, nil
 }

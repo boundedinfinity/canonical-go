@@ -118,6 +118,30 @@ type digitalNode struct {
 
 	refreshTokenOnce sync.Once
 	refreshToken     *refreshTokenRepository
+
+	challengeDataOnce sync.Once
+	challengeData     *challengeDataRepository
+
+	usernamePasswordOnce sync.Once
+	usernamePassword     *usernamePasswordRepository
+}
+
+// ChallengeData returns the ChallengeData operations.
+func (this *digitalNode) ChallengeData() *challengeDataRepository {
+	this.challengeDataOnce.Do(func() {
+		this.challengeData = &challengeDataRepository{store: this.store}
+	})
+
+	return this.challengeData
+}
+
+// UsernamePassword returns the UsernamePassword operations.
+func (this *digitalNode) UsernamePassword() *usernamePasswordRepository {
+	this.usernamePasswordOnce.Do(func() {
+		this.usernamePassword = &usernamePasswordRepository{store: this.store}
+	})
+
+	return this.usernamePassword
 }
 
 // AccessToken returns the AccessToken operations.
