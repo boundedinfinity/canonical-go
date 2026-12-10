@@ -5,8 +5,10 @@ package database
 import (
 	"context"
 	"database/sql"
+	"fmt"
 
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/id"
+	modeltime "github.com/boundedinfinity/canonical-go/lang/go/canonical/measurement/time"
 	"github.com/boundedinfinity/go-commoner/functional/optioner"
 
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/address/email-address"
@@ -21,6 +23,10 @@ func CreateEmailAddressTables(ctx context.Context, q Querier, d Dialect) error {
 		{Name: "name", Kind: TextColumn},
 	}, []Child{
 		{Name: "labels", Kind: ChildJoin, Target: "label"},
+		{Name: "active_period", Kind: ChildStruct, Columns: []Column{
+			{Name: "start", Kind: TextColumn},
+			{Name: "end", Kind: TextColumn},
+		}},
 	})
 }
 
@@ -55,7 +61,7 @@ func InsertEmailAddress(ctx context.Context, q Querier, d Dialect, value emailad
 		return err
 	}
 
-	return nil
+	return replaceEmailAddressActivePeriod(ctx, q, d, rowid, value.ActivePeriod)
 }
 
 // UpdateEmailAddress rewrites a EmailAddress by ID, replacing its child rows.
@@ -94,7 +100,7 @@ func UpdateEmailAddress(ctx context.Context, q Querier, d Dialect, value emailad
 		return err
 	}
 
-	return nil
+	return replaceEmailAddressActivePeriod(ctx, q, d, rowid, value.ActivePeriod)
 }
 
 // UpsertEmailAddress writes a EmailAddress by ID, inserting it when the row is missing.
@@ -127,16 +133,18 @@ func UpsertEmailAddress(ctx context.Context, q Querier, d Dialect, value emailad
 		return err
 	}
 
-	return nil
+	return replaceEmailAddressActivePeriod(ctx, q, d, rowid, value.ActivePeriod)
 }
 
 // EmailAddressRow is a EmailAddress as stored: its own values plus the IDs of its
-// references. The repository resolves those IDs into models.
+// references. The repository resolves those IDs into models. The Active Period
+// is stored in its own child row.
 type EmailAddressRow struct {
-	Id        id.ID
-	Address   string
-	Name      optioner.Option[string]
-	LabelsIds optioner.Option[[]id.ID]
+	Id           id.ID
+	Address      string
+	Name         optioner.Option[string]
+	LabelsIds    optioner.Option[[]id.ID]
+	ActivePeriod optioner.Option[modeltime.DateTimeRange]
 }
 
 // GetEmailAddress reads a EmailAddress's own values and reference IDs by ID.
@@ -172,7 +180,125 @@ func GetEmailAddress(ctx context.Context, q Querier, d Dialect, key id.ID) (Emai
 		actual.LabelsIds = optioner.None[[]id.ID]()
 	}
 
+	activePeriod, err := getEmailAddressActivePeriod(ctx, q, d, key)
+
+	if err != nil {
+		return EmailAddressRow{}, err
+	}
+
+	actual.ActivePeriod = activePeriod
+
 	return actual, nil
+}
+
+// replaceEmailAddressActivePeriod replaces the Active Period child row of an
+// EmailAddress. An absent option leaves no row.
+func replaceEmailAddressActivePeriod(ctx context.Context, q Querier, d Dialect, rowid int64, value optioner.Option[modeltime.DateTimeRange]) error {
+	quotedTable, err := d.Quote("email_address__active_period")
+
+	if err != nil {
+		return err
+	}
+
+	if err := deleteChildren(ctx, q, d, quotedTable, rowid); err != nil {
+		return fmt.Errorf("clearing email_address__active_period: %w", err)
+	}
+
+	if !value.Defined() {
+		return nil
+	}
+
+	p1, err := d.Placeholder(1)
+
+	if err != nil {
+		return err
+	}
+
+	p2, err := d.Placeholder(2)
+
+	if err != nil {
+		return err
+	}
+
+	p3, err := d.Placeholder(3)
+
+	if err != nil {
+		return err
+	}
+
+	if _, err := q.ExecContext(ctx,
+		fmt.Sprintf(
+			`INSERT INTO %s ("owner_rowid", "start", "end") VALUES (%s, %s, %s)`,
+			quotedTable, p1, p2, p3,
+		),
+		rowid, value.Get().Start.String(), value.Get().End.String(),
+	); err != nil {
+		return fmt.Errorf("inserting email_address__active_period: %w", err)
+	}
+
+	return nil
+}
+
+// getEmailAddressActivePeriod reads the Active Period child row of an
+// EmailAddress. No row means the option is absent.
+func getEmailAddressActivePeriod(ctx context.Context, q Querier, d Dialect, key id.ID) (optioner.Option[modeltime.DateTimeRange], error) {
+	none := optioner.None[modeltime.DateTimeRange]()
+
+	quotedTable, err := d.Quote("email_address__active_period")
+
+	if err != nil {
+		return none, err
+	}
+
+	quotedOwner, err := d.Quote("email_address")
+
+	if err != nil {
+		return none, err
+	}
+
+	p1, err := d.Placeholder(1)
+
+	if err != nil {
+		return none, err
+	}
+
+	var startRaw string
+	var endRaw string
+
+	err = q.QueryRowContext(ctx,
+		fmt.Sprintf(
+			`SELECT "start", "end" FROM %s WHERE "owner_rowid" = (SELECT "rowid" FROM %s WHERE "id" = %s)`,
+			quotedTable, quotedOwner, p1,
+		), key,
+	).Scan(&startRaw, &endRaw)
+
+	if err == sql.ErrNoRows {
+		return none, nil
+	}
+
+	if err != nil {
+		return none, err
+	}
+
+	start, err := modeltime.ParseDateTime(startRaw)
+
+	if err != nil {
+		return none, err
+	}
+
+	end, err := modeltime.ParseDateTime(endRaw)
+
+	if err != nil {
+		return none, err
+	}
+
+	period, err := modeltime.NewDateTimeRange(start, end)
+
+	if err != nil {
+		return none, err
+	}
+
+	return optioner.Some(period), nil
 }
 
 // DeleteEmailAddress deletes a EmailAddress by ID. Its children cascade.

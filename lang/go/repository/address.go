@@ -141,10 +141,11 @@ func readEmailAddress(ctx context.Context, q database.Querier, d database.Dialec
 	}
 
 	actual := emailaddress.EmailAddress{
-		Id:      row.Id,
-		Address: row.Address,
-		Name:    row.Name,
-		Labels:  optioner.None[[]label.Label](),
+		Id:           row.Id,
+		Address:      row.Address,
+		Name:         row.Name,
+		Labels:       optioner.None[[]label.Label](),
+		ActivePeriod: row.ActivePeriod,
 	}
 
 	if row.LabelsIds.Defined() && len(row.LabelsIds.Get()) > 0 {

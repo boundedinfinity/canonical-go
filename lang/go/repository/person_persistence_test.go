@@ -161,6 +161,35 @@ func Test_EmailAddress_Join(t *testing.T) {
 			read, err := repo.Address().EmailAddress().Get(ctx, saved.Id)
 			require.NoError(t, err)
 			assert.Equal(t, saved, read)
+			assert.False(t, read.ActivePeriod.Defined())
+
+			// The Active Period is a struct field stored in its own child
+			// table; saving one writes the row, reading rebuilds the range.
+			withPeriod := saved
+
+			withPeriod.ActivePeriod = optioner.Some(modeltime.MustNewDateTimeRange(
+				modeltime.MustParseDateTime("2018-01-01T00:00:00Z"),
+				modeltime.MustParseDateTime("2024-12-31T23:59:59Z"),
+			))
+
+			updated, err := repo.Address().EmailAddress().Save(ctx, withPeriod)
+			require.NoError(t, err)
+
+			read, err = repo.Address().EmailAddress().Get(ctx, updated.Id)
+			require.NoError(t, err)
+			assert.Equal(t, withPeriod.ActivePeriod, read.ActivePeriod)
+			assert.Equal(t, "2018-01-01T00:00:00Z/2024-12-31T23:59:59Z", read.ActivePeriod.Get().String())
+
+			// Saving it again with no Active Period removes the child row.
+			withoutPeriod := updated
+			withoutPeriod.ActivePeriod = optioner.None[modeltime.DateTimeRange]()
+
+			_, err = repo.Address().EmailAddress().Save(ctx, withoutPeriod)
+			require.NoError(t, err)
+
+			read, err = repo.Address().EmailAddress().Get(ctx, withoutPeriod.Id)
+			require.NoError(t, err)
+			assert.False(t, read.ActivePeriod.Defined())
 		})
 	}
 }

@@ -10,6 +10,7 @@ import (
 
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/id"
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/label"
+	"github.com/boundedinfinity/canonical-go/lang/go/canonical/measurement/time"
 	"github.com/boundedinfinity/canonical-go/lang/go/validation"
 	"github.com/boundedinfinity/go-commoner/errorer"
 	"github.com/boundedinfinity/go-commoner/functional/optioner"
@@ -31,20 +32,25 @@ var (
 	ErrName    = errorer.New("name")
 	ErrLabels  = errorer.New("labels")
 
-	errIdFn      = errorer.Func(ErrInvalid, id.ErrInvalid)
-	errAddressFn = errorer.Func(ErrInvalid, ErrAddress)
-	errNameFn    = errorer.Func(ErrInvalid, ErrName)
-	errLabelsFn  = errorer.Func(ErrInvalid, ErrLabels)
+	// ErrActivePeriod is the Active Period field of EmailAddress.
+	ErrActivePeriod = errorer.New("active-period")
+
+	errIdFn           = errorer.Func(ErrInvalid, id.ErrInvalid)
+	errAddressFn      = errorer.Func(ErrInvalid, ErrAddress)
+	errNameFn         = errorer.Func(ErrInvalid, ErrName)
+	errLabelsFn       = errorer.Func(ErrInvalid, ErrLabels)
+	errActivePeriodFn = errorer.Func(ErrInvalid, ErrActivePeriod)
 )
 
 // EmailAddress is an email address such as name@example.com, with an optional
 // display name. The part before @ may be case-sensitive, so it is kept as
 // entered; the domain is compared ignoring case.
 type EmailAddress struct {
-	Id      id.ID                          `json:"id"`
-	Address string                         `json:"address"`
-	Name    optioner.Option[string]        `json:"name,omitzero"`
-	Labels  optioner.Option[[]label.Label] `json:"labels,omitzero"`
+	Id           id.ID                               `json:"id"`
+	Address      string                              `json:"address"`
+	Name         optioner.Option[string]             `json:"name,omitzero"`
+	Labels       optioner.Option[[]label.Label]      `json:"labels,omitzero"`
+	ActivePeriod optioner.Option[time.DateTimeRange] `json:"active-period,omitzero"`
 }
 
 // Validate checks every field and returns all failures joined together. Each
@@ -91,6 +97,12 @@ func (this EmailAddress) Validate() error {
 		}
 	}
 
+	if this.ActivePeriod.Defined() {
+		if err := this.ActivePeriod.Get().Validate(); err != nil {
+			errs = append(errs, errActivePeriodFn("%w", err))
+		}
+	}
+
 	return errorer.Join(errs...)
 }
 
@@ -125,18 +137,19 @@ func (this *EmailAddress) UnmarshalJSON(data []byte) error {
 }
 
 // New returns a validated EmailAddress with a new ID. An empty name is
-// treated as not present.
-func New(address, name string, labels []label.Label) (EmailAddress, error) {
-	return Create(id.Random(), address, name, labels)
+// treated as not present. Pass optioner.None for an unknown Active Period.
+func New(address, name string, labels []label.Label, activePeriod optioner.Option[time.DateTimeRange]) (EmailAddress, error) {
+	return Create(id.Random(), address, name, labels, activePeriod)
 }
 
 // Create returns a validated EmailAddress with the given ID.
-func Create(identifier id.ID, address, name string, labels []label.Label) (EmailAddress, error) {
+func Create(identifier id.ID, address, name string, labels []label.Label, activePeriod optioner.Option[time.DateTimeRange]) (EmailAddress, error) {
 	email := EmailAddress{
-		Id:      identifier,
-		Address: address,
-		Name:    optioner.OfZero(name),
-		Labels:  optioner.OfSlice(labels),
+		Id:           identifier,
+		Address:      address,
+		Name:         optioner.OfZero(name),
+		Labels:       optioner.OfSlice(labels),
+		ActivePeriod: activePeriod,
 	}
 
 	if err := email.Validate(); err != nil {
@@ -147,8 +160,8 @@ func Create(identifier id.ID, address, name string, labels []label.Label) (Email
 }
 
 // MustNew is like New but panics if the EmailAddress is invalid.
-func MustNew(address, name string, labels []label.Label) EmailAddress {
-	email, err := New(address, name, labels)
+func MustNew(address, name string, labels []label.Label, activePeriod optioner.Option[time.DateTimeRange]) EmailAddress {
+	email, err := New(address, name, labels, activePeriod)
 
 	if err != nil {
 		panic(err)
@@ -158,8 +171,8 @@ func MustNew(address, name string, labels []label.Label) EmailAddress {
 }
 
 // MustCreate is like Create but panics if the EmailAddress is invalid.
-func MustCreate(identifier id.ID, address, name string, labels []label.Label) EmailAddress {
-	email, err := Create(identifier, address, name, labels)
+func MustCreate(identifier id.ID, address, name string, labels []label.Label, activePeriod optioner.Option[time.DateTimeRange]) EmailAddress {
+	email, err := Create(identifier, address, name, labels, activePeriod)
 
 	if err != nil {
 		panic(err)

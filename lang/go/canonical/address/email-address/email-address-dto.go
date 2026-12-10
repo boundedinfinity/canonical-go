@@ -10,6 +10,7 @@ import (
 
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/id"
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/label"
+	"github.com/boundedinfinity/canonical-go/lang/go/canonical/measurement/time"
 	"github.com/boundedinfinity/canonical-go/lang/go/validation"
 	"github.com/boundedinfinity/go-commoner/errorer"
 	"github.com/boundedinfinity/go-commoner/functional/optioner"
@@ -18,12 +19,14 @@ import (
 var labelIdValidation = validation.Slice[id.ID]("labels").Min(1)
 
 // EmailAddressDto is the data transfer object for EmailAddress. Labels holds
-// the IDs of the label.Label records instead of the records.
+// the IDs of the label.Label records instead of the records. Active Period is a
+// Date Time Range, which holds no entity references, so it is copied as-is.
 type EmailAddressDto struct {
-	Id      id.ID                    `json:"id"`
-	Address string                   `json:"address"`
-	Name    optioner.Option[string]  `json:"name,omitzero"`
-	Labels  optioner.Option[[]id.ID] `json:"labels,omitzero"`
+	Id           id.ID                               `json:"id"`
+	Address      string                              `json:"address"`
+	Name         optioner.Option[string]             `json:"name,omitzero"`
+	Labels       optioner.Option[[]id.ID]            `json:"labels,omitzero"`
+	ActivePeriod optioner.Option[time.DateTimeRange] `json:"active-period,omitzero"`
 }
 
 // Validate applies the EmailAddress rules, with Labels checked as IDs.
@@ -65,6 +68,12 @@ func (this EmailAddressDto) Validate() error {
 			} else {
 				seen[labelId] = i
 			}
+		}
+	}
+
+	if this.ActivePeriod.Defined() {
+		if err := this.ActivePeriod.Get().Validate(); err != nil {
+			errs = append(errs, errActivePeriodFn("%w", err))
 		}
 	}
 
@@ -115,10 +124,11 @@ func (this EmailAddressDto) ToModel(labels Resolver[id.ID, label.Label]) (EmailA
 	}
 
 	address := EmailAddress{
-		Id:      this.Id,
-		Address: this.Address,
-		Name:    this.Name,
-		Labels:  resolved,
+		Id:           this.Id,
+		Address:      this.Address,
+		Name:         this.Name,
+		Labels:       resolved,
+		ActivePeriod: this.ActivePeriod,
 	}
 
 	if err := address.Validate(); err != nil {
@@ -131,10 +141,11 @@ func (this EmailAddressDto) ToModel(labels Resolver[id.ID, label.Label]) (EmailA
 // ToDto returns the EmailAddressDto for this EmailAddress.
 func (this EmailAddress) ToDto() EmailAddressDto {
 	return EmailAddressDto{
-		Id:      this.Id,
-		Address: this.Address,
-		Name:    this.Name,
-		Labels:  optioner.Map(this.Labels, labelIds),
+		Id:           this.Id,
+		Address:      this.Address,
+		Name:         this.Name,
+		Labels:       optioner.Map(this.Labels, labelIds),
+		ActivePeriod: this.ActivePeriod,
 	}
 }
 

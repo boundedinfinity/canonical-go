@@ -36,7 +36,7 @@ func english() language.Language {
 }
 
 func postNameTest() emailaddress.EmailAddress {
-	return emailaddress.MustNew("mary@example.com", "", nil)
+	return emailaddress.MustNew("mary@example.com", "", nil, optioner.None[time.DateTimeRange]())
 }
 
 func customerLabel() label.Label {
@@ -55,7 +55,7 @@ func minimalPerson(fn func(*person.Person)) person.Person {
 
 func Test_Person_Validate(t *testing.T) {
 	other := name.MustNewCategorizedName(name.MustNew(nil, "Molly", nil, "", nil, nil), name.MustNewNameCategory("Nickname", ""), optioner.None[time.DateTimeRange]())
-	otherEmail := emailaddress.MustNew("molly@example.com", "", nil)
+	otherEmail := emailaddress.MustNew("molly@example.com", "", nil, optioner.None[time.DateTimeRange]())
 	duplicateEmail := postNameTest()
 	duplicateLang := english()
 	duplicateLabel := customerLabel()
