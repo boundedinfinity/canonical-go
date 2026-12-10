@@ -14,7 +14,6 @@ import (
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/credential/digital/refresh-token"
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/credential/digital/username-password"
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/id"
-	"github.com/boundedinfinity/canonical-go/lang/go/canonical/label"
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/location/url"
 	modeltime "github.com/boundedinfinity/canonical-go/lang/go/canonical/measurement/time"
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/util/description"
@@ -61,22 +60,6 @@ func timeRangeOption(value sql.NullString) (optioner.Option[modeltime.DateTime],
 	return optioner.Some(parsed), nil
 }
 
-// credentialLabelIds returns the IDs of the given Labels.
-func credentialLabelIds(labels optioner.Option[[]label.Label]) []id.ID {
-	if !labels.Defined() {
-		return nil
-	}
-
-	values := labels.Get()
-	ids := make([]id.ID, len(values))
-
-	for i, l := range values {
-		ids[i] = l.Id
-	}
-
-	return ids
-}
-
 // CreateAccessTokenTables creates the table holding AccessToken rows and its
 // child tables.
 func CreateAccessTokenTables(ctx context.Context, q Querier, d Dialect) error {
@@ -88,7 +71,6 @@ func CreateAccessTokenTables(ctx context.Context, q Querier, d Dialect) error {
 		{Name: "description", Kind: LongTextColumn},
 	}, []Child{
 		{Name: "scopes", Kind: ChildStrings},
-		{Name: "labels", Kind: ChildJoin, Target: "label"},
 	})
 }
 
@@ -113,7 +95,7 @@ func InsertAccessToken(ctx context.Context, q Querier, d Dialect, value accessto
 		return err
 	}
 
-	return replaceJoin(ctx, q, d, "access_token__labels", "label", rowid, credentialLabelIds(value.Labels))
+	return nil
 }
 
 // UpdateAccessToken rewrites an AccessToken by ID, replacing its child rows.
@@ -142,7 +124,7 @@ func UpdateAccessToken(ctx context.Context, q Querier, d Dialect, value accessto
 		return err
 	}
 
-	return replaceJoin(ctx, q, d, "access_token__labels", "label", rowid, credentialLabelIds(value.Labels))
+	return nil
 }
 
 // UpsertAccessToken writes an AccessToken by ID, inserting it when the row is
@@ -166,10 +148,10 @@ func UpsertAccessToken(ctx context.Context, q Querier, d Dialect, value accessto
 		return err
 	}
 
-	return replaceJoin(ctx, q, d, "access_token__labels", "label", rowid, credentialLabelIds(value.Labels))
+	return nil
 }
 
-// AccessTokenRow is an AccessToken as stored, with its label IDs.
+// AccessTokenRow is an AccessToken as stored.
 type AccessTokenRow struct {
 	Id          id.ID
 	Value       string
@@ -178,7 +160,6 @@ type AccessTokenRow struct {
 	Scopes      optioner.Option[[]string]
 	URL         optioner.Option[url.URL]
 	Description optioner.Option[description.Description]
-	LabelsIds   optioner.Option[[]id.ID]
 }
 
 // GetAccessToken reads an AccessToken's own values and reference IDs by ID.
@@ -234,18 +215,6 @@ func GetAccessToken(ctx context.Context, q Querier, d Dialect, key id.ID) (Acces
 
 	actual.Scopes = scopes
 
-	labelsIds, err := joinIds(ctx, q, d, "access_token__labels", "label", "access_token", key)
-
-	if err != nil {
-		return AccessTokenRow{}, err
-	}
-
-	if len(labelsIds) > 0 {
-		actual.LabelsIds = optioner.Some(labelsIds)
-	} else {
-		actual.LabelsIds = optioner.None[[]id.ID]()
-	}
-
 	return actual, nil
 }
 
@@ -273,9 +242,7 @@ func CreateBearerTokenTables(ctx context.Context, q Querier, d Dialect) error {
 		{Name: "expires_at", Kind: TextColumn},
 		{Name: "url", Kind: TextColumn},
 		{Name: "description", Kind: LongTextColumn},
-	}, []Child{
-		{Name: "labels", Kind: ChildJoin, Target: "label"},
-	})
+	}, []Child{})
 }
 
 // InsertBearerToken writes a BearerToken. The caller must supply an ID; every
@@ -289,13 +256,7 @@ func InsertBearerToken(ctx context.Context, q Querier, d Dialect, value bearerto
 		return err
 	}
 
-	rowid, err := entityRowid(ctx, q, d, "bearer_token", value.Id)
-
-	if err != nil {
-		return err
-	}
-
-	return replaceJoin(ctx, q, d, "bearer_token__labels", "label", rowid, credentialLabelIds(value.Labels))
+	return nil
 }
 
 // UpdateBearerToken rewrites a BearerToken by ID, replacing its child rows.
@@ -314,13 +275,7 @@ func UpdateBearerToken(ctx context.Context, q Querier, d Dialect, value bearerto
 		return ErrNotFound
 	}
 
-	rowid, err := entityRowid(ctx, q, d, "bearer_token", value.Id)
-
-	if err != nil {
-		return err
-	}
-
-	return replaceJoin(ctx, q, d, "bearer_token__labels", "label", rowid, credentialLabelIds(value.Labels))
+	return nil
 }
 
 // UpsertBearerToken writes a BearerToken by ID, inserting it when the row is
@@ -334,13 +289,7 @@ func UpsertBearerToken(ctx context.Context, q Querier, d Dialect, value bearerto
 		return err
 	}
 
-	rowid, err := entityRowid(ctx, q, d, "bearer_token", value.Id)
-
-	if err != nil {
-		return err
-	}
-
-	return replaceJoin(ctx, q, d, "bearer_token__labels", "label", rowid, credentialLabelIds(value.Labels))
+	return nil
 }
 
 // BearerTokenRow is a BearerToken as stored, with its label IDs.
@@ -351,7 +300,6 @@ type BearerTokenRow struct {
 	ExpiresAt   optioner.Option[modeltime.DateTime]
 	URL         optioner.Option[url.URL]
 	Description optioner.Option[description.Description]
-	LabelsIds   optioner.Option[[]id.ID]
 }
 
 // GetBearerToken reads a BearerToken's own values and reference IDs by ID.
@@ -393,18 +341,6 @@ func GetBearerToken(ctx context.Context, q Querier, d Dialect, key id.ID) (Beare
 		Description: descriptionOption(descriptionVar),
 	}
 
-	labelsIds, err := joinIds(ctx, q, d, "bearer_token__labels", "label", "bearer_token", key)
-
-	if err != nil {
-		return BearerTokenRow{}, err
-	}
-
-	if len(labelsIds) > 0 {
-		actual.LabelsIds = optioner.Some(labelsIds)
-	} else {
-		actual.LabelsIds = optioner.None[[]id.ID]()
-	}
-
 	return actual, nil
 }
 
@@ -432,9 +368,7 @@ func CreateRefreshTokenTables(ctx context.Context, q Querier, d Dialect) error {
 		{Name: "expires_at", Kind: TextColumn},
 		{Name: "url", Kind: TextColumn},
 		{Name: "description", Kind: LongTextColumn},
-	}, []Child{
-		{Name: "labels", Kind: ChildJoin, Target: "label"},
-	})
+	}, []Child{})
 }
 
 // InsertRefreshToken writes a RefreshToken. The caller must supply an ID; every
@@ -448,13 +382,7 @@ func InsertRefreshToken(ctx context.Context, q Querier, d Dialect, value refresh
 		return err
 	}
 
-	rowid, err := entityRowid(ctx, q, d, "refresh_token", value.Id)
-
-	if err != nil {
-		return err
-	}
-
-	return replaceJoin(ctx, q, d, "refresh_token__labels", "label", rowid, credentialLabelIds(value.Labels))
+	return nil
 }
 
 // UpdateRefreshToken rewrites a RefreshToken by ID, replacing its child rows.
@@ -473,13 +401,7 @@ func UpdateRefreshToken(ctx context.Context, q Querier, d Dialect, value refresh
 		return ErrNotFound
 	}
 
-	rowid, err := entityRowid(ctx, q, d, "refresh_token", value.Id)
-
-	if err != nil {
-		return err
-	}
-
-	return replaceJoin(ctx, q, d, "refresh_token__labels", "label", rowid, credentialLabelIds(value.Labels))
+	return nil
 }
 
 // UpsertRefreshToken writes a RefreshToken by ID, inserting it when the row is
@@ -493,13 +415,7 @@ func UpsertRefreshToken(ctx context.Context, q Querier, d Dialect, value refresh
 		return err
 	}
 
-	rowid, err := entityRowid(ctx, q, d, "refresh_token", value.Id)
-
-	if err != nil {
-		return err
-	}
-
-	return replaceJoin(ctx, q, d, "refresh_token__labels", "label", rowid, credentialLabelIds(value.Labels))
+	return nil
 }
 
 // RefreshTokenRow is a RefreshToken as stored, with its label IDs.
@@ -510,7 +426,6 @@ type RefreshTokenRow struct {
 	ExpiresAt   optioner.Option[modeltime.DateTime]
 	URL         optioner.Option[url.URL]
 	Description optioner.Option[description.Description]
-	LabelsIds   optioner.Option[[]id.ID]
 }
 
 // GetRefreshToken reads a RefreshToken's own values and reference IDs by ID.
@@ -550,18 +465,6 @@ func GetRefreshToken(ctx context.Context, q Querier, d Dialect, key id.ID) (Refr
 		ExpiresAt:   expiresAt,
 		URL:         urlOption(urlVar),
 		Description: descriptionOption(descriptionVar),
-	}
-
-	labelsIds, err := joinIds(ctx, q, d, "refresh_token__labels", "label", "refresh_token", key)
-
-	if err != nil {
-		return RefreshTokenRow{}, err
-	}
-
-	if len(labelsIds) > 0 {
-		actual.LabelsIds = optioner.Some(labelsIds)
-	} else {
-		actual.LabelsIds = optioner.None[[]id.ID]()
 	}
 
 	return actual, nil
@@ -824,9 +727,7 @@ func CreateUsernamePasswordTables(ctx context.Context, q Querier, d Dialect) err
 		{Name: "backup_email", Kind: ReferenceColumn, Target: "email_address"},
 		{Name: "url", Kind: TextColumn},
 		{Name: "description", Kind: LongTextColumn},
-	}, []Child{
-		{Name: "labels", Kind: ChildJoin, Target: "label"},
-	})
+	}, []Child{})
 }
 
 // usernamePasswordReferences returns the two reference IDs of an
@@ -859,7 +760,7 @@ func InsertUsernamePassword(ctx context.Context, q Querier, d Dialect, value use
 		return err
 	}
 
-	return replaceUsernamePasswordLabels(ctx, q, d, value)
+	return nil
 }
 
 // UpdateUsernamePassword rewrites a UsernamePassword by ID, replacing its child
@@ -881,7 +782,7 @@ func UpdateUsernamePassword(ctx context.Context, q Querier, d Dialect, value use
 		return ErrNotFound
 	}
 
-	return replaceUsernamePasswordLabels(ctx, q, d, value)
+	return nil
 }
 
 // UpsertUsernamePassword writes a UsernamePassword by ID, inserting it when the
@@ -897,18 +798,7 @@ func UpsertUsernamePassword(ctx context.Context, q Querier, d Dialect, value use
 		return err
 	}
 
-	return replaceUsernamePasswordLabels(ctx, q, d, value)
-}
-
-// replaceUsernamePasswordLabels replaces the Labels join rows.
-func replaceUsernamePasswordLabels(ctx context.Context, q Querier, d Dialect, value usernamepassword.UsernamePassword) error {
-	rowid, err := entityRowid(ctx, q, d, "username_password", value.Id)
-
-	if err != nil {
-		return err
-	}
-
-	return replaceJoin(ctx, q, d, "username_password__labels", "label", rowid, credentialLabelIds(value.Labels))
+	return nil
 }
 
 // UsernamePasswordRow is a UsernamePassword as stored, with its reference IDs.
@@ -920,7 +810,6 @@ type UsernamePasswordRow struct {
 	BackupEmailId   optioner.Option[id.ID]
 	URL             optioner.Option[url.URL]
 	Description     optioner.Option[description.Description]
-	LabelsIds       optioner.Option[[]id.ID]
 }
 
 // GetUsernamePassword reads a UsernamePassword and its reference IDs by ID.
@@ -950,18 +839,6 @@ func GetUsernamePassword(ctx context.Context, q Querier, d Dialect, key id.ID) (
 		BackupEmailId:   idOption(backupEmailVar),
 		URL:             urlOption(urlVar),
 		Description:     descriptionOption(descriptionVar),
-	}
-
-	labelsIds, err := joinIds(ctx, q, d, "username_password__labels", "label", "username_password", key)
-
-	if err != nil {
-		return UsernamePasswordRow{}, err
-	}
-
-	if len(labelsIds) > 0 {
-		actual.LabelsIds = optioner.Some(labelsIds)
-	} else {
-		actual.LabelsIds = optioner.None[[]id.ID]()
 	}
 
 	return actual, nil

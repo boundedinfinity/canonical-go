@@ -10,7 +10,6 @@ import (
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/credential/digital/challenge-question"
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/credential/digital/username-password"
 	idpkg "github.com/boundedinfinity/canonical-go/lang/go/canonical/id"
-	"github.com/boundedinfinity/canonical-go/lang/go/canonical/label"
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/location/url"
 	modeltime "github.com/boundedinfinity/canonical-go/lang/go/canonical/measurement/time"
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/util/description"
@@ -37,7 +36,6 @@ func validCredential(fn func(*usernamepassword.UsernamePassword)) usernamepasswo
 }
 
 func Test_UsernamePassword_Validate(t *testing.T) {
-	l := label.MustNew("Personal", []string{"PE"}, "")
 
 	tcs := []struct {
 		name  string
@@ -50,7 +48,6 @@ func Test_UsernamePassword_Validate(t *testing.T) {
 			c.BackupEmail = optioner.Some(testEmail())
 			c.URL = optioner.Some(url.MustParse("https://accounts.example.com/"))
 			c.Description = optioner.Some(description.Description("Home banking."))
-			c.Labels = optioner.Some([]label.Label{l})
 		})},
 		{name: "nil id is valid", input: validCredential(func(c *usernamepassword.UsernamePassword) { c.Id = idpkg.Zero() })},
 		{name: "username empty", input: validCredential(func(c *usernamepassword.UsernamePassword) { c.Username = "" }), errs: []error{usernamepassword.ErrUsername}},
@@ -70,8 +67,6 @@ func Test_UsernamePassword_Validate(t *testing.T) {
 		{name: "description empty", input: validCredential(func(c *usernamepassword.UsernamePassword) {
 			c.Description = optioner.Some(description.Description(""))
 		}), errs: []error{usernamepassword.ErrDescription}},
-		{name: "labels empty", input: validCredential(func(c *usernamepassword.UsernamePassword) { c.Labels = optioner.Some([]label.Label{}) }), errs: []error{usernamepassword.ErrLabels}},
-		{name: "label repeated", input: validCredential(func(c *usernamepassword.UsernamePassword) { c.Labels = optioner.Some([]label.Label{l, l}) }), errs: []error{usernamepassword.ErrLabels}},
 	}
 
 	for _, tc := range tcs {
@@ -95,32 +90,29 @@ func Test_UsernamePassword_Validate(t *testing.T) {
 
 func Test_UsernamePassword_New(t *testing.T) {
 	// The spec trims Username but keeps Password exactly as given.
-	actual, err := usernamepassword.New("  ada  ", "  s3cret  ", optioner.None[challengedata.ChallengeData](), optioner.None[emailaddress.EmailAddress](), optioner.None[url.URL](), " Home banking. ", nil)
+	actual, err := usernamepassword.New("  ada  ", "  s3cret  ", optioner.None[challengedata.ChallengeData](), optioner.None[emailaddress.EmailAddress](), optioner.None[url.URL](), " Home banking. ")
 	assert.NoError(t, err)
 	assert.Equal(t, "ada", actual.Username)
 	assert.Equal(t, "  s3cret  ", actual.Password)
 	assert.Equal(t, optioner.Some(description.Description("Home banking.")), actual.Description)
 	assert.False(t, actual.ChallengeData.Defined())
 	assert.False(t, actual.BackupEmail.Defined())
-	assert.False(t, actual.Labels.Defined())
 
-	_, err = usernamepassword.New("ada", "", optioner.None[challengedata.ChallengeData](), optioner.None[emailaddress.EmailAddress](), optioner.None[url.URL](), "", nil)
+	_, err = usernamepassword.New("ada", "", optioner.None[challengedata.ChallengeData](), optioner.None[emailaddress.EmailAddress](), optioner.None[url.URL](), "")
 	assert.ErrorIs(t, err, usernamepassword.ErrPassword)
 
 	assert.Panics(t, func() {
-		usernamepassword.MustNew("", "s3cret", optioner.None[challengedata.ChallengeData](), optioner.None[emailaddress.EmailAddress](), optioner.None[url.URL](), "", nil)
+		usernamepassword.MustNew("", "s3cret", optioner.None[challengedata.ChallengeData](), optioner.None[emailaddress.EmailAddress](), optioner.None[url.URL](), "")
 	})
 }
 
 func Test_UsernamePassword_JSON_and_DTO(t *testing.T) {
-	l := label.MustNew("Personal", []string{"PE"}, "")
 	challenge := testChallengeData()
 	email := testEmail()
 
 	actual := validCredential(func(c *usernamepassword.UsernamePassword) {
 		c.ChallengeData = optioner.Some(challenge)
 		c.BackupEmail = optioner.Some(email)
-		c.Labels = optioner.Some([]label.Label{l})
 	})
 
 	raw, err := json.Marshal(actual)
@@ -130,7 +122,7 @@ func Test_UsernamePassword_JSON_and_DTO(t *testing.T) {
 	assert.NoError(t, json.Unmarshal(raw, &fields))
 	assert.Contains(t, fields, "challenge-data")
 	assert.Contains(t, fields, "backup-email")
-	assert.Contains(t, fields, "labels")
+	assert.NotContains(t, fields, "labels")
 
 	var decoded usernamepassword.UsernamePassword
 	assert.NoError(t, json.Unmarshal(raw, &decoded))
@@ -142,14 +134,13 @@ func Test_UsernamePassword_JSON_and_DTO(t *testing.T) {
 	emails := usernamepassword.Func[idpkg.ID, emailaddress.EmailAddress](func(key idpkg.ID) (emailaddress.EmailAddress, error) {
 		return email, nil
 	})
-	labels := usernamepassword.Func[idpkg.ID, label.Label](func(key idpkg.ID) (label.Label, error) { return l, nil })
 
-	model, err := actual.ToDto().ToModel(challenges, emails, labels)
+	model, err := actual.ToDto().ToModel(challenges, emails)
 	assert.NoError(t, err)
 	assert.Equal(t, actual, model)
 
 	bare := validCredential(func(*usernamepassword.UsernamePassword) {})
-	model, err = bare.ToDto().ToModel(nil, nil, nil)
+	model, err = bare.ToDto().ToModel(nil, nil)
 	assert.NoError(t, err)
 	assert.Equal(t, bare, model)
 }

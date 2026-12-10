@@ -8,7 +8,6 @@ import (
 	"strings"
 
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/id"
-	"github.com/boundedinfinity/canonical-go/lang/go/canonical/label"
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/location/url"
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/measurement/time"
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/util/description"
@@ -21,7 +20,6 @@ var (
 	valueValidation  = validation.String[string]("value").Min(1)
 	scopeValidation  = validation.String[string]("").Min(1).Max(100)
 	scopesValidation = validation.Slice[string]("scopes").Min(1).Each(scopeValidation)
-	labelsValidation = validation.Slice[label.Label]("labels").Min(1)
 
 	// ErrInvalid is wrapped by every AccessToken validation error.
 	ErrInvalid     = errorer.New("invalid access token")
@@ -32,7 +30,6 @@ var (
 	ErrScopes      = errorer.New("scopes")
 	ErrUrl         = errorer.New("url")
 	ErrDescription = errorer.New("description")
-	ErrLabels      = errorer.New("labels")
 
 	errIdFn          = errorer.Func(ErrInvalid, id.ErrInvalid)
 	errValueFn       = errorer.Func(ErrInvalid, ErrValue)
@@ -41,7 +38,6 @@ var (
 	errScopesFn      = errorer.Func(ErrInvalid, ErrScopes)
 	errUrlFn         = errorer.Func(ErrInvalid, ErrUrl)
 	errDescriptionFn = errorer.Func(ErrInvalid, ErrDescription)
-	errLabelsFn      = errorer.Func(ErrInvalid, ErrLabels)
 )
 
 // AccessToken is a token that lets a client call a resource server's API, e.g.
@@ -54,7 +50,6 @@ type AccessToken struct {
 	Scopes      optioner.Option[[]string]                `json:"scopes,omitzero"`
 	URL         optioner.Option[url.URL]                 `json:"url,omitzero"`
 	Description optioner.Option[description.Description] `json:"description,omitzero"`
-	Labels      optioner.Option[[]label.Label]           `json:"labels,omitzero"`
 }
 
 // Validate checks every field and returns all failures joined together. Each
@@ -105,28 +100,6 @@ func (this AccessToken) Validate() error {
 		}
 	}
 
-	if this.Labels.Defined() {
-		labels := this.Labels.Get()
-
-		if err := labelsValidation.Validate(labels); err != nil {
-			errs = append(errs, errLabelsFn("%w", err))
-		}
-
-		seen := map[id.ID]int{}
-
-		for i, l := range labels {
-			if err := l.Validate(); err != nil {
-				errs = append(errs, errLabelsFn("[%d] %w", i, err))
-			}
-
-			if j, ok := seen[l.Id]; ok {
-				errs = append(errs, errLabelsFn("[%d] repeats [%d]", i, j))
-			} else {
-				seen[l.Id] = i
-			}
-		}
-	}
-
 	return errorer.Join(errs...)
 }
 
@@ -161,13 +134,13 @@ func (this *AccessToken) UnmarshalJSON(data []byte) error {
 }
 
 // New returns a validated AccessToken with a new ID.
-func New(value string, issuedAt, expiresAt optioner.Option[time.DateTime], scopes []string, pageUrl optioner.Option[url.URL], desc string, labels []label.Label) (AccessToken, error) {
-	return Create(id.Random(), value, issuedAt, expiresAt, scopes, pageUrl, desc, labels)
+func New(value string, issuedAt, expiresAt optioner.Option[time.DateTime], scopes []string, pageUrl optioner.Option[url.URL], desc string) (AccessToken, error) {
+	return Create(id.Random(), value, issuedAt, expiresAt, scopes, pageUrl, desc)
 }
 
 // Create returns a validated AccessToken with the given ID. An empty
 // description is treated as not present.
-func Create(identifier id.ID, value string, issuedAt, expiresAt optioner.Option[time.DateTime], scopes []string, pageUrl optioner.Option[url.URL], desc string, labels []label.Label) (AccessToken, error) {
+func Create(identifier id.ID, value string, issuedAt, expiresAt optioner.Option[time.DateTime], scopes []string, pageUrl optioner.Option[url.URL], desc string) (AccessToken, error) {
 	token := AccessToken{
 		Id:          identifier,
 		Value:       value,
@@ -176,7 +149,6 @@ func Create(identifier id.ID, value string, issuedAt, expiresAt optioner.Option[
 		Scopes:      optioner.OfSlice(scopes),
 		URL:         pageUrl,
 		Description: optioner.OfZero(description.Description(strings.TrimSpace(desc))),
-		Labels:      optioner.OfSlice(labels),
 	}
 
 	if err := token.Validate(); err != nil {
@@ -187,8 +159,8 @@ func Create(identifier id.ID, value string, issuedAt, expiresAt optioner.Option[
 }
 
 // MustNew is like New but panics if the AccessToken is invalid.
-func MustNew(value string, issuedAt, expiresAt optioner.Option[time.DateTime], scopes []string, pageUrl optioner.Option[url.URL], desc string, labels []label.Label) AccessToken {
-	token, err := New(value, issuedAt, expiresAt, scopes, pageUrl, desc, labels)
+func MustNew(value string, issuedAt, expiresAt optioner.Option[time.DateTime], scopes []string, pageUrl optioner.Option[url.URL], desc string) AccessToken {
+	token, err := New(value, issuedAt, expiresAt, scopes, pageUrl, desc)
 
 	if err != nil {
 		panic(err)
@@ -198,8 +170,8 @@ func MustNew(value string, issuedAt, expiresAt optioner.Option[time.DateTime], s
 }
 
 // MustCreate is like Create but panics if the AccessToken is invalid.
-func MustCreate(identifier id.ID, value string, issuedAt, expiresAt optioner.Option[time.DateTime], scopes []string, pageUrl optioner.Option[url.URL], desc string, labels []label.Label) AccessToken {
-	token, err := Create(identifier, value, issuedAt, expiresAt, scopes, pageUrl, desc, labels)
+func MustCreate(identifier id.ID, value string, issuedAt, expiresAt optioner.Option[time.DateTime], scopes []string, pageUrl optioner.Option[url.URL], desc string) AccessToken {
+	token, err := Create(identifier, value, issuedAt, expiresAt, scopes, pageUrl, desc)
 
 	if err != nil {
 		panic(err)

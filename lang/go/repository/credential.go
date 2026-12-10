@@ -13,7 +13,6 @@ import (
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/credential/digital/refresh-token"
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/credential/digital/username-password"
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/id"
-	"github.com/boundedinfinity/canonical-go/lang/go/canonical/label"
 	"github.com/boundedinfinity/canonical-go/lang/go/database"
 	"github.com/boundedinfinity/go-commoner/functional/optioner"
 )
@@ -23,8 +22,6 @@ import (
 type accessTokenRepository struct {
 	store
 }
-
-var _ accesstoken.Resolver[id.ID, accesstoken.AccessToken] = (*accessTokenRepository)(nil)
 
 // Save validates the model, assigns an ID when it is Nil, and writes it.
 func (this *accessTokenRepository) Save(ctx context.Context, value accesstoken.AccessToken) (accesstoken.AccessToken, error) {
@@ -117,7 +114,7 @@ func (this *accessTokenRepository) Resolve(key id.ID) (accesstoken.AccessToken, 
 }
 
 func (this *accessTokenRepository) requireRefs(ctx context.Context, q database.Querier, value accesstoken.AccessToken) error {
-	return requireLabelRefs(ctx, q, this.dialect, value.Labels)
+	return nil
 }
 
 // readAccessToken reads an AccessToken by ID, resolves its labels, and validates
@@ -133,12 +130,6 @@ func readAccessToken(ctx context.Context, q database.Querier, d database.Dialect
 		return accesstoken.AccessToken{}, err
 	}
 
-	labels, err := readLabels(ctx, q, d, row.LabelsIds)
-
-	if err != nil {
-		return accesstoken.AccessToken{}, err
-	}
-
 	actual := accesstoken.AccessToken{
 		Id:          row.Id,
 		Value:       row.Value,
@@ -147,7 +138,6 @@ func readAccessToken(ctx context.Context, q database.Querier, d database.Dialect
 		Scopes:      row.Scopes,
 		URL:         row.URL,
 		Description: row.Description,
-		Labels:      labels,
 	}
 
 	if err := actual.Validate(); err != nil {
@@ -162,8 +152,6 @@ func readAccessToken(ctx context.Context, q database.Querier, d database.Dialect
 type bearerTokenRepository struct {
 	store
 }
-
-var _ bearertoken.Resolver[id.ID, bearertoken.BearerToken] = (*bearerTokenRepository)(nil)
 
 // Save validates the model, assigns an ID when it is Nil, and writes it.
 func (this *bearerTokenRepository) Save(ctx context.Context, value bearertoken.BearerToken) (bearertoken.BearerToken, error) {
@@ -256,7 +244,7 @@ func (this *bearerTokenRepository) Resolve(key id.ID) (bearertoken.BearerToken, 
 }
 
 func (this *bearerTokenRepository) requireRefs(ctx context.Context, q database.Querier, value bearertoken.BearerToken) error {
-	return requireLabelRefs(ctx, q, this.dialect, value.Labels)
+	return nil
 }
 
 // readBearerToken reads a BearerToken by ID, resolves its labels, and validates
@@ -272,12 +260,6 @@ func readBearerToken(ctx context.Context, q database.Querier, d database.Dialect
 		return bearertoken.BearerToken{}, err
 	}
 
-	labels, err := readLabels(ctx, q, d, row.LabelsIds)
-
-	if err != nil {
-		return bearertoken.BearerToken{}, err
-	}
-
 	actual := bearertoken.BearerToken{
 		Id:          row.Id,
 		Value:       row.Value,
@@ -285,7 +267,6 @@ func readBearerToken(ctx context.Context, q database.Querier, d database.Dialect
 		ExpiresAt:   row.ExpiresAt,
 		URL:         row.URL,
 		Description: row.Description,
-		Labels:      labels,
 	}
 
 	if err := actual.Validate(); err != nil {
@@ -300,8 +281,6 @@ func readBearerToken(ctx context.Context, q database.Querier, d database.Dialect
 type refreshTokenRepository struct {
 	store
 }
-
-var _ refreshtoken.Resolver[id.ID, refreshtoken.RefreshToken] = (*refreshTokenRepository)(nil)
 
 // Save validates the model, assigns an ID when it is Nil, and writes the model
 // under its ID, inserting the row when it is missing.
@@ -395,7 +374,7 @@ func (this *refreshTokenRepository) Resolve(key id.ID) (refreshtoken.RefreshToke
 }
 
 func (this *refreshTokenRepository) requireRefs(ctx context.Context, q database.Querier, value refreshtoken.RefreshToken) error {
-	return requireLabelRefs(ctx, q, this.dialect, value.Labels)
+	return nil
 }
 
 // readRefreshToken reads a RefreshToken by ID, resolves its labels, and
@@ -411,12 +390,6 @@ func readRefreshToken(ctx context.Context, q database.Querier, d database.Dialec
 		return refreshtoken.RefreshToken{}, err
 	}
 
-	labels, err := readLabels(ctx, q, d, row.LabelsIds)
-
-	if err != nil {
-		return refreshtoken.RefreshToken{}, err
-	}
-
 	actual := refreshtoken.RefreshToken{
 		Id:          row.Id,
 		Value:       row.Value,
@@ -424,7 +397,6 @@ func readRefreshToken(ctx context.Context, q database.Querier, d database.Dialec
 		ExpiresAt:   row.ExpiresAt,
 		URL:         row.URL,
 		Description: row.Description,
-		Labels:      labels,
 	}
 
 	if err := actual.Validate(); err != nil {
@@ -432,46 +404,6 @@ func readRefreshToken(ctx context.Context, q database.Querier, d database.Dialec
 	}
 
 	return actual, nil
-}
-
-// requireLabelRefs reports the first Label that isn't stored.
-func requireLabelRefs(ctx context.Context, q database.Querier, d database.Dialect, labels optioner.Option[[]label.Label]) error {
-	if !labels.Defined() {
-		return nil
-	}
-
-	for _, referenced := range labels.Get() {
-		if _, err := database.GetLabel(ctx, q, d, referenced.Id); err != nil {
-			if errors.Is(err, database.ErrNotFound) {
-				return errNotFoundFn("Label %s", referenced.Id)
-			}
-
-			return err
-		}
-	}
-
-	return nil
-}
-
-// readLabels resolves the given Label IDs into models.
-func readLabels(ctx context.Context, q database.Querier, d database.Dialect, ids optioner.Option[[]id.ID]) (optioner.Option[[]label.Label], error) {
-	if !ids.Defined() {
-		return optioner.None[[]label.Label](), nil
-	}
-
-	values := make([]label.Label, 0, len(ids.Get()))
-
-	for _, referenced := range ids.Get() {
-		value, err := readLabel(ctx, q, d, referenced)
-
-		if err != nil {
-			return optioner.None[[]label.Label](), err
-		}
-
-		values = append(values, value)
-	}
-
-	return optioner.Some(values), nil
 }
 
 // challengeDataRepository is the ChallengeData operations reachable through
@@ -701,7 +633,7 @@ func (this *usernamePasswordRepository) requireRefs(ctx context.Context, q datab
 		}
 	}
 
-	return requireLabelRefs(ctx, q, this.dialect, value.Labels)
+	return nil
 }
 
 // readUsernamePassword reads a UsernamePassword by ID, resolves its references,
@@ -725,7 +657,6 @@ func readUsernamePassword(ctx context.Context, q database.Querier, d database.Di
 		Description:   row.Description,
 		ChallengeData: optioner.None[challengedata.ChallengeData](),
 		BackupEmail:   optioner.None[emailaddress.EmailAddress](),
-		Labels:        optioner.None[[]label.Label](),
 	}
 
 	if row.ChallengeDataId.Defined() {
@@ -747,14 +678,6 @@ func readUsernamePassword(ctx context.Context, q database.Querier, d database.Di
 
 		actual.BackupEmail = optioner.Some(value)
 	}
-
-	labels, err := readLabels(ctx, q, d, row.LabelsIds)
-
-	if err != nil {
-		return usernamepassword.UsernamePassword{}, err
-	}
-
-	actual.Labels = labels
 
 	if err := actual.Validate(); err != nil {
 		return usernamepassword.UsernamePassword{}, errInvalidStoredFn("UsernamePassword %s: %w", key, err)

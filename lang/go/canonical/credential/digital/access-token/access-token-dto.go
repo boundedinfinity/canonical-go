@@ -5,19 +5,14 @@ package accesstoken
 
 import (
 	"encoding/json"
-	"fmt"
 
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/id"
-	"github.com/boundedinfinity/canonical-go/lang/go/canonical/label"
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/location/url"
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/measurement/time"
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/util/description"
-	"github.com/boundedinfinity/canonical-go/lang/go/validation"
 	"github.com/boundedinfinity/go-commoner/errorer"
 	"github.com/boundedinfinity/go-commoner/functional/optioner"
 )
-
-var labelIdValidation = validation.Slice[id.ID]("labels").Min(1)
 
 // AccessTokenDto is the data transfer object for AccessToken. Labels holds the
 // IDs of the label.Label records instead of the records. Issued At, Expires At
@@ -30,7 +25,6 @@ type AccessTokenDto struct {
 	Scopes      optioner.Option[[]string]                `json:"scopes,omitzero"`
 	URL         optioner.Option[url.URL]                 `json:"url,omitzero"`
 	Description optioner.Option[description.Description] `json:"description,omitzero"`
-	Labels      optioner.Option[[]id.ID]                 `json:"labels,omitzero"`
 }
 
 // Validate applies the AccessToken rules, with Labels checked as IDs.
@@ -79,28 +73,6 @@ func (this AccessTokenDto) Validate() error {
 		}
 	}
 
-	if this.Labels.Defined() {
-		labels := this.Labels.Get()
-
-		if err := labelIdValidation.Validate(labels); err != nil {
-			errs = append(errs, errLabelsFn("%w", err))
-		}
-
-		seen := map[id.ID]int{}
-
-		for i, labelId := range labels {
-			if err := labelId.Validate(); err != nil {
-				errs = append(errs, errLabelsFn("[%d] %w", i, err))
-			}
-
-			if j, ok := seen[labelId]; ok {
-				errs = append(errs, errLabelsFn("[%d] repeats [%d]", i, j))
-			} else {
-				seen[labelId] = i
-			}
-		}
-	}
-
 	return errorer.Join(errs...)
 }
 
@@ -135,15 +107,9 @@ func (this *AccessTokenDto) UnmarshalJSON(data []byte) error {
 }
 
 // ToModel resolves Labels and returns the validated AccessToken.
-func (this AccessTokenDto) ToModel(labels Resolver[id.ID, label.Label]) (AccessToken, error) {
+func (this AccessTokenDto) ToModel() (AccessToken, error) {
 	if err := this.Validate(); err != nil {
 		return AccessToken{}, err
-	}
-
-	resolved, err := resolveOptionAll(labels, this.Labels)
-
-	if err != nil {
-		return AccessToken{}, fmt.Errorf("labels %w", err)
 	}
 
 	token := AccessToken{
@@ -154,7 +120,6 @@ func (this AccessTokenDto) ToModel(labels Resolver[id.ID, label.Label]) (AccessT
 		Scopes:      this.Scopes,
 		URL:         this.URL,
 		Description: this.Description,
-		Labels:      resolved,
 	}
 
 	if err := token.Validate(); err != nil {
@@ -174,16 +139,5 @@ func (this AccessToken) ToDto() AccessTokenDto {
 		Scopes:      this.Scopes,
 		URL:         this.URL,
 		Description: this.Description,
-		Labels:      optioner.Map(this.Labels, func(l []label.Label) []id.ID { return labelIds(l) }),
 	}
-}
-
-func labelIds(labels []label.Label) []id.ID {
-	ids := make([]id.ID, len(labels))
-
-	for i, l := range labels {
-		ids[i] = l.Id
-	}
-
-	return ids
 }

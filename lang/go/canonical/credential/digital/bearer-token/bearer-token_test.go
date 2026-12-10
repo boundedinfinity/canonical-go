@@ -6,7 +6,6 @@ import (
 
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/credential/digital/bearer-token"
 	idpkg "github.com/boundedinfinity/canonical-go/lang/go/canonical/id"
-	"github.com/boundedinfinity/canonical-go/lang/go/canonical/label"
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/location/url"
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/measurement/time"
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/util/description"
@@ -31,8 +30,6 @@ func expiresAt() optioner.Option[time.DateTime] {
 }
 
 func Test_BearerToken_Validate(t *testing.T) {
-	l := label.MustNew("Work", []string{"WK"}, "")
-
 	tcs := []struct {
 		name  string
 		input bearertoken.BearerToken
@@ -44,7 +41,6 @@ func Test_BearerToken_Validate(t *testing.T) {
 			t.ExpiresAt = expiresAt()
 			t.URL = optioner.Some(url.MustParse("https://api.example.com/"))
 			t.Description = optioner.Some(description.Description("Issued to the reporting client."))
-			t.Labels = optioner.Some([]label.Label{l})
 		})},
 		{name: "nil id is valid", input: validToken(func(t *bearertoken.BearerToken) { t.Id = idpkg.Zero() })},
 		{name: "value empty", input: validToken(func(t *bearertoken.BearerToken) { t.Value = "" }), errs: []error{bearertoken.ErrValue}},
@@ -61,8 +57,6 @@ func Test_BearerToken_Validate(t *testing.T) {
 		{name: "description empty", input: validToken(func(t *bearertoken.BearerToken) {
 			t.Description = optioner.Some(description.Description(""))
 		}), errs: []error{bearertoken.ErrDescription}},
-		{name: "labels empty", input: validToken(func(t *bearertoken.BearerToken) { t.Labels = optioner.Some([]label.Label{}) }), errs: []error{bearertoken.ErrLabels}},
-		{name: "label repeated", input: validToken(func(t *bearertoken.BearerToken) { t.Labels = optioner.Some([]label.Label{l, l}) }), errs: []error{bearertoken.ErrLabels}},
 	}
 
 	for _, tc := range tcs {
@@ -85,9 +79,7 @@ func Test_BearerToken_Validate(t *testing.T) {
 }
 
 func Test_BearerToken_New(t *testing.T) {
-	l := label.MustNew("Work", []string{"WK"}, "")
-
-	actual, err := bearertoken.New("bearer.token", issuedAt(), expiresAt(), optioner.None[url.URL](), " Issued to the reporting client. ", []label.Label{l})
+	actual, err := bearertoken.New("bearer.token", issuedAt(), expiresAt(), optioner.None[url.URL](), " Issued to the reporting client. ")
 	assert.NoError(t, err)
 	assert.False(t, actual.Id.IsZero())
 	assert.Equal(t, issuedAt(), actual.IssuedAt)
@@ -95,27 +87,24 @@ func Test_BearerToken_New(t *testing.T) {
 	assert.Equal(t, optioner.Some(description.Description("Issued to the reporting client.")), actual.Description)
 	assert.False(t, actual.URL.Defined())
 
-	bare, err := bearertoken.New("bearer.token", optioner.None[time.DateTime](), optioner.None[time.DateTime](), optioner.None[url.URL](), "", nil)
+	bare, err := bearertoken.New("bearer.token", optioner.None[time.DateTime](), optioner.None[time.DateTime](), optioner.None[url.URL](), "")
 	assert.NoError(t, err)
 	assert.False(t, bare.IssuedAt.Defined())
 	assert.False(t, bare.ExpiresAt.Defined())
 	assert.False(t, bare.Description.Defined())
-	assert.False(t, bare.Labels.Defined())
 
-	_, err = bearertoken.New("", optioner.None[time.DateTime](), optioner.None[time.DateTime](), optioner.None[url.URL](), "", nil)
+	_, err = bearertoken.New("", optioner.None[time.DateTime](), optioner.None[time.DateTime](), optioner.None[url.URL](), "")
 	assert.ErrorIs(t, err, bearertoken.ErrValue)
 
 	assert.Panics(t, func() {
-		bearertoken.MustNew("", optioner.None[time.DateTime](), optioner.None[time.DateTime](), optioner.None[url.URL](), "", nil)
+		bearertoken.MustNew("", optioner.None[time.DateTime](), optioner.None[time.DateTime](), optioner.None[url.URL](), "")
 	})
 }
 
 func Test_BearerToken_JSON_and_DTO(t *testing.T) {
-	l := label.MustNew("Work", []string{"WK"}, "")
 	actual := validToken(func(t *bearertoken.BearerToken) {
 		t.IssuedAt = issuedAt()
 		t.ExpiresAt = expiresAt()
-		t.Labels = optioner.Some([]label.Label{l})
 	})
 
 	raw, err := json.Marshal(actual)
@@ -125,7 +114,7 @@ func Test_BearerToken_JSON_and_DTO(t *testing.T) {
 	assert.NoError(t, json.Unmarshal(raw, &fields))
 	assert.Contains(t, fields, "issued-at")
 	assert.Contains(t, fields, "expires-at")
-	assert.Contains(t, fields, "labels")
+	assert.NotContains(t, fields, "labels")
 	assert.NotContains(t, fields, "scopes")
 
 	var decoded bearertoken.BearerToken
@@ -140,11 +129,8 @@ func Test_BearerToken_JSON_and_DTO(t *testing.T) {
 	fields = nil
 	assert.NoError(t, json.Unmarshal(raw, &fields))
 	assert.NotContains(t, fields, "issued-at")
-	assert.NotContains(t, fields, "labels")
 
-	labels := bearertoken.Func[idpkg.ID, label.Label](func(key idpkg.ID) (label.Label, error) { return l, nil })
-
-	model, err := actual.ToDto().ToModel(labels)
+	model, err := actual.ToDto().ToModel()
 	assert.NoError(t, err)
 	assert.Equal(t, actual, model)
 }

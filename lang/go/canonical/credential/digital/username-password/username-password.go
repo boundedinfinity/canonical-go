@@ -9,7 +9,6 @@ import (
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/address/email-address"
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/credential/digital/challenge-data"
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/id"
-	"github.com/boundedinfinity/canonical-go/lang/go/canonical/label"
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/location/url"
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/util/description"
 	"github.com/boundedinfinity/canonical-go/lang/go/validation"
@@ -20,7 +19,6 @@ import (
 var (
 	usernameValidation = validation.String[string]("username").Min(1).Max(254)
 	passwordValidation = validation.String[string]("password").Min(1).Max(1024)
-	labelsValidation   = validation.Slice[label.Label]("labels").Min(1)
 
 	// ErrInvalid is wrapped by every UsernamePassword validation error.
 	ErrInvalid       = errorer.New("invalid username password")
@@ -31,7 +29,6 @@ var (
 	ErrBackupEmail   = errorer.New("backup-email")
 	ErrUrl           = errorer.New("url")
 	ErrDescription   = errorer.New("description")
-	ErrLabels        = errorer.New("labels")
 
 	errIdFn            = errorer.Func(ErrInvalid, id.ErrInvalid)
 	errUsernameFn      = errorer.Func(ErrInvalid, ErrUsername)
@@ -40,7 +37,6 @@ var (
 	errBackupEmailFn   = errorer.Func(ErrInvalid, ErrBackupEmail)
 	errUrlFn           = errorer.Func(ErrInvalid, ErrUrl)
 	errDescriptionFn   = errorer.Func(ErrInvalid, ErrDescription)
-	errLabelsFn        = errorer.Func(ErrInvalid, ErrLabels)
 )
 
 // UsernamePassword is a username and password that sign in to an account, e.g.
@@ -54,7 +50,6 @@ type UsernamePassword struct {
 	BackupEmail   optioner.Option[emailaddress.EmailAddress]   `json:"backup-email,omitzero"`
 	URL           optioner.Option[url.URL]                     `json:"url,omitzero"`
 	Description   optioner.Option[description.Description]     `json:"description,omitzero"`
-	Labels        optioner.Option[[]label.Label]               `json:"labels,omitzero"`
 }
 
 // Validate checks every field and returns all failures joined together. Lengths
@@ -98,28 +93,6 @@ func (this UsernamePassword) Validate() error {
 		}
 	}
 
-	if this.Labels.Defined() {
-		labels := this.Labels.Get()
-
-		if err := labelsValidation.Validate(labels); err != nil {
-			errs = append(errs, errLabelsFn("%w", err))
-		}
-
-		seen := map[id.ID]int{}
-
-		for i, l := range labels {
-			if err := l.Validate(); err != nil {
-				errs = append(errs, errLabelsFn("[%d] %w", i, err))
-			}
-
-			if j, ok := seen[l.Id]; ok {
-				errs = append(errs, errLabelsFn("[%d] repeats [%d]", i, j))
-			} else {
-				seen[l.Id] = i
-			}
-		}
-	}
-
 	return errorer.Join(errs...)
 }
 
@@ -155,12 +128,12 @@ func (this *UsernamePassword) UnmarshalJSON(data []byte) error {
 
 // New returns a validated UsernamePassword with a new ID. The username is
 // trimmed; the password is kept exactly as given.
-func New(username, password string, challengeData optioner.Option[challengedata.ChallengeData], backupEmail optioner.Option[emailaddress.EmailAddress], pageUrl optioner.Option[url.URL], desc string, labels []label.Label) (UsernamePassword, error) {
-	return Create(id.Random(), username, password, challengeData, backupEmail, pageUrl, desc, labels)
+func New(username, password string, challengeData optioner.Option[challengedata.ChallengeData], backupEmail optioner.Option[emailaddress.EmailAddress], pageUrl optioner.Option[url.URL], desc string) (UsernamePassword, error) {
+	return Create(id.Random(), username, password, challengeData, backupEmail, pageUrl, desc)
 }
 
 // Create returns a validated UsernamePassword with the given ID.
-func Create(identifier id.ID, username, password string, challengeData optioner.Option[challengedata.ChallengeData], backupEmail optioner.Option[emailaddress.EmailAddress], pageUrl optioner.Option[url.URL], desc string, labels []label.Label) (UsernamePassword, error) {
+func Create(identifier id.ID, username, password string, challengeData optioner.Option[challengedata.ChallengeData], backupEmail optioner.Option[emailaddress.EmailAddress], pageUrl optioner.Option[url.URL], desc string) (UsernamePassword, error) {
 	value := UsernamePassword{
 		Id:            identifier,
 		Username:      strings.TrimSpace(username),
@@ -169,7 +142,6 @@ func Create(identifier id.ID, username, password string, challengeData optioner.
 		BackupEmail:   backupEmail,
 		URL:           pageUrl,
 		Description:   optioner.OfZero(description.Description(strings.TrimSpace(desc))),
-		Labels:        optioner.OfSlice(labels),
 	}
 
 	if err := value.Validate(); err != nil {
@@ -180,8 +152,8 @@ func Create(identifier id.ID, username, password string, challengeData optioner.
 }
 
 // MustNew is like New but panics if the UsernamePassword is invalid.
-func MustNew(username, password string, challengeData optioner.Option[challengedata.ChallengeData], backupEmail optioner.Option[emailaddress.EmailAddress], pageUrl optioner.Option[url.URL], desc string, labels []label.Label) UsernamePassword {
-	value, err := New(username, password, challengeData, backupEmail, pageUrl, desc, labels)
+func MustNew(username, password string, challengeData optioner.Option[challengedata.ChallengeData], backupEmail optioner.Option[emailaddress.EmailAddress], pageUrl optioner.Option[url.URL], desc string) UsernamePassword {
+	value, err := New(username, password, challengeData, backupEmail, pageUrl, desc)
 
 	if err != nil {
 		panic(err)
@@ -191,8 +163,8 @@ func MustNew(username, password string, challengeData optioner.Option[challenged
 }
 
 // MustCreate is like Create but panics if the UsernamePassword is invalid.
-func MustCreate(identifier id.ID, username, password string, challengeData optioner.Option[challengedata.ChallengeData], backupEmail optioner.Option[emailaddress.EmailAddress], pageUrl optioner.Option[url.URL], desc string, labels []label.Label) UsernamePassword {
-	value, err := Create(identifier, username, password, challengeData, backupEmail, pageUrl, desc, labels)
+func MustCreate(identifier id.ID, username, password string, challengeData optioner.Option[challengedata.ChallengeData], backupEmail optioner.Option[emailaddress.EmailAddress], pageUrl optioner.Option[url.URL], desc string) UsernamePassword {
+	value, err := Create(identifier, username, password, challengeData, backupEmail, pageUrl, desc)
 
 	if err != nil {
 		panic(err)

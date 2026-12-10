@@ -7,7 +7,6 @@ import (
 
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/credential/digital/access-token"
 	idpkg "github.com/boundedinfinity/canonical-go/lang/go/canonical/id"
-	"github.com/boundedinfinity/canonical-go/lang/go/canonical/label"
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/location/url"
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/measurement/time"
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/util/description"
@@ -32,8 +31,6 @@ func expiresAt() optioner.Option[time.DateTime] {
 }
 
 func Test_AccessToken_Validate(t *testing.T) {
-	l := label.MustNew("Work", []string{"WK"}, "")
-
 	tcs := []struct {
 		name  string
 		input accesstoken.AccessToken
@@ -46,7 +43,6 @@ func Test_AccessToken_Validate(t *testing.T) {
 			t.Scopes = optioner.Some([]string{"read", "write"})
 			t.URL = optioner.Some(url.MustParse("https://api.example.com/"))
 			t.Description = optioner.Some(description.Description("Issued to the reporting client."))
-			t.Labels = optioner.Some([]label.Label{l})
 		})},
 		{name: "nil id is valid", input: validToken(func(t *accesstoken.AccessToken) { t.Id = idpkg.Zero() })},
 		{name: "value empty", input: validToken(func(t *accesstoken.AccessToken) { t.Value = "" }), errs: []error{accesstoken.ErrValue}},
@@ -68,8 +64,6 @@ func Test_AccessToken_Validate(t *testing.T) {
 		{name: "description empty", input: validToken(func(t *accesstoken.AccessToken) {
 			t.Description = optioner.Some(description.Description(""))
 		}), errs: []error{accesstoken.ErrDescription}},
-		{name: "labels empty", input: validToken(func(t *accesstoken.AccessToken) { t.Labels = optioner.Some([]label.Label{}) }), errs: []error{accesstoken.ErrLabels}},
-		{name: "label repeated", input: validToken(func(t *accesstoken.AccessToken) { t.Labels = optioner.Some([]label.Label{l, l}) }), errs: []error{accesstoken.ErrLabels}},
 	}
 
 	for _, tc := range tcs {
@@ -92,9 +86,7 @@ func Test_AccessToken_Validate(t *testing.T) {
 }
 
 func Test_AccessToken_New(t *testing.T) {
-	l := label.MustNew("Work", []string{"WK"}, "")
-
-	actual, err := accesstoken.New("ya29.token", issuedAt(), expiresAt(), []string{"read"}, optioner.None[url.URL](), " Issued to the reporting client. ", []label.Label{l})
+	actual, err := accesstoken.New("ya29.token", issuedAt(), expiresAt(), []string{"read"}, optioner.None[url.URL](), " Issued to the reporting client. ")
 	assert.NoError(t, err)
 	assert.False(t, actual.Id.IsZero())
 	assert.Equal(t, issuedAt(), actual.IssuedAt)
@@ -103,29 +95,26 @@ func Test_AccessToken_New(t *testing.T) {
 	assert.Equal(t, optioner.Some(description.Description("Issued to the reporting client.")), actual.Description)
 	assert.False(t, actual.URL.Defined())
 
-	bare, err := accesstoken.New("ya29.token", optioner.None[time.DateTime](), optioner.None[time.DateTime](), nil, optioner.None[url.URL](), "", nil)
+	bare, err := accesstoken.New("ya29.token", optioner.None[time.DateTime](), optioner.None[time.DateTime](), nil, optioner.None[url.URL](), "")
 	assert.NoError(t, err)
 	assert.False(t, bare.IssuedAt.Defined())
 	assert.False(t, bare.ExpiresAt.Defined())
 	assert.False(t, bare.Scopes.Defined())
 	assert.False(t, bare.Description.Defined())
-	assert.False(t, bare.Labels.Defined())
 
-	_, err = accesstoken.New("", optioner.None[time.DateTime](), optioner.None[time.DateTime](), nil, optioner.None[url.URL](), "", nil)
+	_, err = accesstoken.New("", optioner.None[time.DateTime](), optioner.None[time.DateTime](), nil, optioner.None[url.URL](), "")
 	assert.ErrorIs(t, err, accesstoken.ErrValue)
 
 	assert.Panics(t, func() {
-		accesstoken.MustNew("", optioner.None[time.DateTime](), optioner.None[time.DateTime](), nil, optioner.None[url.URL](), "", nil)
+		accesstoken.MustNew("", optioner.None[time.DateTime](), optioner.None[time.DateTime](), nil, optioner.None[url.URL](), "")
 	})
 }
 
 func Test_AccessToken_JSON_and_DTO(t *testing.T) {
-	l := label.MustNew("Work", []string{"WK"}, "")
 	actual := validToken(func(t *accesstoken.AccessToken) {
 		t.IssuedAt = issuedAt()
 		t.ExpiresAt = expiresAt()
 		t.Scopes = optioner.Some([]string{"read"})
-		t.Labels = optioner.Some([]label.Label{l})
 	})
 
 	raw, err := json.Marshal(actual)
@@ -136,13 +125,12 @@ func Test_AccessToken_JSON_and_DTO(t *testing.T) {
 	assert.Contains(t, fields, "issued-at")
 	assert.Contains(t, fields, "expires-at")
 	assert.Contains(t, fields, "scopes")
-	assert.Contains(t, fields, "labels")
+	assert.NotContains(t, fields, "labels")
 
 	var decoded accesstoken.AccessToken
 	assert.NoError(t, json.Unmarshal(raw, &decoded))
 	assert.Equal(t, actual, decoded)
 
-	// Absent optional parts are omitted, not written as null.
 	bare := validToken(func(*accesstoken.AccessToken) {})
 
 	raw, err = json.Marshal(bare)
@@ -152,15 +140,8 @@ func Test_AccessToken_JSON_and_DTO(t *testing.T) {
 	assert.NoError(t, json.Unmarshal(raw, &fields))
 	assert.NotContains(t, fields, "issued-at")
 	assert.NotContains(t, fields, "scopes")
-	assert.NotContains(t, fields, "labels")
 
-	labels := accesstoken.Func[idpkg.ID, label.Label](func(key idpkg.ID) (label.Label, error) { return l, nil })
-
-	model, err := actual.ToDto().ToModel(labels)
+	model, err := actual.ToDto().ToModel()
 	assert.NoError(t, err)
 	assert.Equal(t, actual, model)
-
-	model, err = bare.ToDto().ToModel(nil)
-	assert.NoError(t, err)
-	assert.Equal(t, bare, model)
 }

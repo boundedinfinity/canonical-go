@@ -1,4 +1,4 @@
-// Package refreshtoken implements the Access Token entity.
+// Package refreshtoken implements the Bearer Token entity.
 //
 // Source of truth: canonical-entities/docs/credential/digital/refresh-token.md
 package refreshtoken
@@ -8,7 +8,6 @@ import (
 	"strings"
 
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/id"
-	"github.com/boundedinfinity/canonical-go/lang/go/canonical/label"
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/location/url"
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/measurement/time"
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/util/description"
@@ -18,18 +17,16 @@ import (
 )
 
 var (
-	valueValidation  = validation.String[string]("value").Min(1)
-	labelsValidation = validation.Slice[label.Label]("labels").Min(1)
+	valueValidation = validation.String[string]("value").Min(1)
 
 	// ErrInvalid is wrapped by every RefreshToken validation error.
-	ErrInvalid     = errorer.New("invalid access token")
+	ErrInvalid     = errorer.New("invalid bearer token")
 	ErrId          = id.ErrInvalid
 	ErrValue       = errorer.New("value")
 	ErrIssuedAt    = errorer.New("issued-at")
 	ErrExpiresAt   = errorer.New("expires-at")
 	ErrUrl         = errorer.New("url")
 	ErrDescription = errorer.New("description")
-	ErrLabels      = errorer.New("labels")
 
 	errIdFn          = errorer.Func(ErrInvalid, id.ErrInvalid)
 	errValueFn       = errorer.Func(ErrInvalid, ErrValue)
@@ -37,11 +34,10 @@ var (
 	errExpiresAtFn   = errorer.Func(ErrInvalid, ErrExpiresAt)
 	errUrlFn         = errorer.Func(ErrInvalid, ErrUrl)
 	errDescriptionFn = errorer.Func(ErrInvalid, ErrDescription)
-	errLabelsFn      = errorer.Func(ErrInvalid, ErrLabels)
 )
 
-// RefreshToken is a token that lets a client call a resource server's API, e.g.
-// an OAuth 2.0 access token.
+// RefreshToken is a token the client sends as-is to the resource server, e.g. an
+// OAuth 2.0 bearer token.
 type RefreshToken struct {
 	Id          id.ID                                    `json:"id"`
 	Value       string                                   `json:"value"`
@@ -49,7 +45,6 @@ type RefreshToken struct {
 	ExpiresAt   optioner.Option[time.DateTime]           `json:"expires-at,omitzero"`
 	URL         optioner.Option[url.URL]                 `json:"url,omitzero"`
 	Description optioner.Option[description.Description] `json:"description,omitzero"`
-	Labels      optioner.Option[[]label.Label]           `json:"labels,omitzero"`
 }
 
 // Validate checks every field and returns all failures joined together. Each
@@ -94,28 +89,6 @@ func (this RefreshToken) Validate() error {
 		}
 	}
 
-	if this.Labels.Defined() {
-		labels := this.Labels.Get()
-
-		if err := labelsValidation.Validate(labels); err != nil {
-			errs = append(errs, errLabelsFn("%w", err))
-		}
-
-		seen := map[id.ID]int{}
-
-		for i, l := range labels {
-			if err := l.Validate(); err != nil {
-				errs = append(errs, errLabelsFn("[%d] %w", i, err))
-			}
-
-			if j, ok := seen[l.Id]; ok {
-				errs = append(errs, errLabelsFn("[%d] repeats [%d]", i, j))
-			} else {
-				seen[l.Id] = i
-			}
-		}
-	}
-
 	return errorer.Join(errs...)
 }
 
@@ -150,13 +123,13 @@ func (this *RefreshToken) UnmarshalJSON(data []byte) error {
 }
 
 // New returns a validated RefreshToken with a new ID.
-func New(value string, issuedAt, expiresAt optioner.Option[time.DateTime], pageUrl optioner.Option[url.URL], desc string, labels []label.Label) (RefreshToken, error) {
-	return Create(id.Random(), value, issuedAt, expiresAt, pageUrl, desc, labels)
+func New(value string, issuedAt, expiresAt optioner.Option[time.DateTime], pageUrl optioner.Option[url.URL], desc string) (RefreshToken, error) {
+	return Create(id.Random(), value, issuedAt, expiresAt, pageUrl, desc)
 }
 
-// Create returns a validated RefreshToken with the given ID. An empty
-// description is treated as not present.
-func Create(identifier id.ID, value string, issuedAt, expiresAt optioner.Option[time.DateTime], pageUrl optioner.Option[url.URL], desc string, labels []label.Label) (RefreshToken, error) {
+// Create returns a validated RefreshToken with the given ID. An empty description
+// is treated as not present.
+func Create(identifier id.ID, value string, issuedAt, expiresAt optioner.Option[time.DateTime], pageUrl optioner.Option[url.URL], desc string) (RefreshToken, error) {
 	token := RefreshToken{
 		Id:          identifier,
 		Value:       value,
@@ -164,7 +137,6 @@ func Create(identifier id.ID, value string, issuedAt, expiresAt optioner.Option[
 		ExpiresAt:   expiresAt,
 		URL:         pageUrl,
 		Description: optioner.OfZero(description.Description(strings.TrimSpace(desc))),
-		Labels:      optioner.OfSlice(labels),
 	}
 
 	if err := token.Validate(); err != nil {
@@ -175,8 +147,8 @@ func Create(identifier id.ID, value string, issuedAt, expiresAt optioner.Option[
 }
 
 // MustNew is like New but panics if the RefreshToken is invalid.
-func MustNew(value string, issuedAt, expiresAt optioner.Option[time.DateTime], pageUrl optioner.Option[url.URL], desc string, labels []label.Label) RefreshToken {
-	token, err := New(value, issuedAt, expiresAt, pageUrl, desc, labels)
+func MustNew(value string, issuedAt, expiresAt optioner.Option[time.DateTime], pageUrl optioner.Option[url.URL], desc string) RefreshToken {
+	token, err := New(value, issuedAt, expiresAt, pageUrl, desc)
 
 	if err != nil {
 		panic(err)
@@ -186,8 +158,8 @@ func MustNew(value string, issuedAt, expiresAt optioner.Option[time.DateTime], p
 }
 
 // MustCreate is like Create but panics if the RefreshToken is invalid.
-func MustCreate(identifier id.ID, value string, issuedAt, expiresAt optioner.Option[time.DateTime], pageUrl optioner.Option[url.URL], desc string, labels []label.Label) RefreshToken {
-	token, err := Create(identifier, value, issuedAt, expiresAt, pageUrl, desc, labels)
+func MustCreate(identifier id.ID, value string, issuedAt, expiresAt optioner.Option[time.DateTime], pageUrl optioner.Option[url.URL], desc string) RefreshToken {
+	token, err := Create(identifier, value, issuedAt, expiresAt, pageUrl, desc)
 
 	if err != nil {
 		panic(err)

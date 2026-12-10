@@ -10,15 +10,11 @@ import (
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/address/email-address"
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/credential/digital/challenge-data"
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/id"
-	"github.com/boundedinfinity/canonical-go/lang/go/canonical/label"
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/location/url"
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/util/description"
-	"github.com/boundedinfinity/canonical-go/lang/go/validation"
 	"github.com/boundedinfinity/go-commoner/errorer"
 	"github.com/boundedinfinity/go-commoner/functional/optioner"
 )
-
-var labelIdValidation = validation.Slice[id.ID]("labels").Min(1)
 
 // UsernamePasswordDto is the data transfer object for UsernamePassword.
 // ChallengeData, BackupEmail and Labels hold the IDs of the records instead of
@@ -31,7 +27,6 @@ type UsernamePasswordDto struct {
 	BackupEmail   optioner.Option[id.ID]                   `json:"backup-email,omitzero"`
 	URL           optioner.Option[url.URL]                 `json:"url,omitzero"`
 	Description   optioner.Option[description.Description] `json:"description,omitzero"`
-	Labels        optioner.Option[[]id.ID]                 `json:"labels,omitzero"`
 }
 
 // Validate applies the UsernamePassword rules, with the references checked as
@@ -75,28 +70,6 @@ func (this UsernamePasswordDto) Validate() error {
 		}
 	}
 
-	if this.Labels.Defined() {
-		labels := this.Labels.Get()
-
-		if err := labelIdValidation.Validate(labels); err != nil {
-			errs = append(errs, errLabelsFn("%w", err))
-		}
-
-		seen := map[id.ID]int{}
-
-		for i, labelId := range labels {
-			if err := labelId.Validate(); err != nil {
-				errs = append(errs, errLabelsFn("[%d] %w", i, err))
-			}
-
-			if j, ok := seen[labelId]; ok {
-				errs = append(errs, errLabelsFn("[%d] repeats [%d]", i, j))
-			} else {
-				seen[labelId] = i
-			}
-		}
-	}
-
 	return errorer.Join(errs...)
 }
 
@@ -136,7 +109,6 @@ func (this *UsernamePasswordDto) UnmarshalJSON(data []byte) error {
 func (this UsernamePasswordDto) ToModel(
 	challengeData Resolver[id.ID, challengedata.ChallengeData],
 	emails Resolver[id.ID, emailaddress.EmailAddress],
-	labels Resolver[id.ID, label.Label],
 ) (UsernamePassword, error) {
 	if err := this.Validate(); err != nil {
 		return UsernamePassword{}, err
@@ -156,12 +128,6 @@ func (this UsernamePasswordDto) ToModel(
 		errs = append(errs, fmt.Errorf("backup-email %w", err))
 	}
 
-	resolvedLabels, err := resolveOptionAll(labels, this.Labels)
-
-	if err != nil {
-		errs = append(errs, fmt.Errorf("labels %w", err))
-	}
-
 	if err := errorer.Join(errs...); err != nil {
 		return UsernamePassword{}, err
 	}
@@ -174,7 +140,6 @@ func (this UsernamePasswordDto) ToModel(
 		BackupEmail:   resolvedEmail,
 		URL:           this.URL,
 		Description:   this.Description,
-		Labels:        resolvedLabels,
 	}
 
 	if err := value.Validate(); err != nil {
@@ -194,16 +159,5 @@ func (this UsernamePassword) ToDto() UsernamePasswordDto {
 		BackupEmail:   optioner.Map(this.BackupEmail, func(e emailaddress.EmailAddress) id.ID { return e.Id }),
 		URL:           this.URL,
 		Description:   this.Description,
-		Labels:        optioner.Map(this.Labels, func(l []label.Label) []id.ID { return labelIds(l) }),
 	}
-}
-
-func labelIds(labels []label.Label) []id.ID {
-	ids := make([]id.ID, len(labels))
-
-	for i, l := range labels {
-		ids[i] = l.Id
-	}
-
-	return ids
 }
