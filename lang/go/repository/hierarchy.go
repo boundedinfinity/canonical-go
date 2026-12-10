@@ -81,6 +81,35 @@ func (this *biometricNode) Fingerprint() *fingerprintRepository {
 type credentialNode struct {
 	store
 
+	biometricOnce sync.Once
+	biometric     *biometricNode
+
+	digitalOnce sync.Once
+	digital     *digitalNode
+}
+
+// Biometric returns the biometric namespace.
+func (this *credentialNode) Biometric() *biometricNode {
+	this.biometricOnce.Do(func() {
+		this.biometric = &biometricNode{store: this.store}
+	})
+
+	return this.biometric
+}
+
+// Digital returns the digital namespace.
+func (this *credentialNode) Digital() *digitalNode {
+	this.digitalOnce.Do(func() {
+		this.digital = &digitalNode{store: this.store}
+	})
+
+	return this.digital
+}
+
+// digitalNode mirrors one directory of the canonical package tree.
+type digitalNode struct {
+	store
+
 	accessTokenOnce sync.Once
 	accessToken     *accessTokenRepository
 
@@ -92,7 +121,7 @@ type credentialNode struct {
 }
 
 // AccessToken returns the AccessToken operations.
-func (this *credentialNode) AccessToken() *accessTokenRepository {
+func (this *digitalNode) AccessToken() *accessTokenRepository {
 	this.accessTokenOnce.Do(func() {
 		this.accessToken = &accessTokenRepository{store: this.store}
 	})
@@ -101,7 +130,7 @@ func (this *credentialNode) AccessToken() *accessTokenRepository {
 }
 
 // BearerToken returns the BearerToken operations.
-func (this *credentialNode) BearerToken() *bearerTokenRepository {
+func (this *digitalNode) BearerToken() *bearerTokenRepository {
 	this.bearerTokenOnce.Do(func() {
 		this.bearerToken = &bearerTokenRepository{store: this.store}
 	})
@@ -110,7 +139,7 @@ func (this *credentialNode) BearerToken() *bearerTokenRepository {
 }
 
 // RefreshToken returns the RefreshToken operations.
-func (this *credentialNode) RefreshToken() *refreshTokenRepository {
+func (this *digitalNode) RefreshToken() *refreshTokenRepository {
 	this.refreshTokenOnce.Do(func() {
 		this.refreshToken = &refreshTokenRepository{store: this.store}
 	})

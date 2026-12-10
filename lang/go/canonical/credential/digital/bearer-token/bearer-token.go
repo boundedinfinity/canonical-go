@@ -1,6 +1,6 @@
 // Package bearertoken implements the Access Token entity.
 //
-// Source of truth: canonical-entities/docs/credential/bearer-token.md
+// Source of truth: canonical-entities/docs/credential/digital/bearer-token.md
 package bearertoken
 
 import (

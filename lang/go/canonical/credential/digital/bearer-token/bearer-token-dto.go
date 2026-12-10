@@ -1,6 +1,6 @@
 package bearertoken
 
-// Source of truth: canonical-entities/docs/credential/bearer-token.md,
+// Source of truth: canonical-entities/docs/credential/digital/bearer-token.md,
 // docs/global-notes/dto.md
 
 import (

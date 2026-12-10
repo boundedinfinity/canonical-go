@@ -6,9 +6,9 @@ import (
 	"context"
 	"database/sql"
 
-	"github.com/boundedinfinity/canonical-go/lang/go/canonical/credential/access-token"
-	"github.com/boundedinfinity/canonical-go/lang/go/canonical/credential/bearer-token"
-	"github.com/boundedinfinity/canonical-go/lang/go/canonical/credential/refresh-token"
+	"github.com/boundedinfinity/canonical-go/lang/go/canonical/credential/digital/access-token"
+	"github.com/boundedinfinity/canonical-go/lang/go/canonical/credential/digital/bearer-token"
+	"github.com/boundedinfinity/canonical-go/lang/go/canonical/credential/digital/refresh-token"
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/id"
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/label"
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/location/url"

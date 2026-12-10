@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"testing"
 
-	"github.com/boundedinfinity/canonical-go/lang/go/canonical/credential/bearer-token"
+	"github.com/boundedinfinity/canonical-go/lang/go/canonical/credential/digital/bearer-token"
 	idpkg "github.com/boundedinfinity/canonical-go/lang/go/canonical/id"
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/label"
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/location/url"

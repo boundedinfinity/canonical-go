@@ -47,9 +47,6 @@ type Repository struct {
 	addressOnce sync.Once
 	address     *addressNode
 
-	biometricOnce sync.Once
-	biometric     *biometricNode
-
 	credentialOnce sync.Once
 	credential     *credentialNode
 
@@ -95,15 +92,6 @@ func (this *Repository) Address() *addressNode {
 	})
 
 	return this.address
-}
-
-// Biometric returns the biometric package namespace.
-func (this *Repository) Biometric() *biometricNode {
-	this.biometricOnce.Do(func() {
-		this.biometric = &biometricNode{store: this.store}
-	})
-
-	return this.biometric
 }
 
 // Credential returns the credential package namespace.

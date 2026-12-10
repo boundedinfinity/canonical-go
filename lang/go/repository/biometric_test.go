@@ -6,8 +6,8 @@ import (
 
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/address/email-address"
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/address/mailing-address"
-	"github.com/boundedinfinity/canonical-go/lang/go/canonical/biometric/faceprint"
-	"github.com/boundedinfinity/canonical-go/lang/go/canonical/biometric/fingerprint"
+	"github.com/boundedinfinity/canonical-go/lang/go/canonical/credential/biometric/faceprint"
+	"github.com/boundedinfinity/canonical-go/lang/go/canonical/credential/biometric/fingerprint"
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/id"
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/label"
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/language"
@@ -83,10 +83,10 @@ func Test_Biometric_CRUD(t *testing.T) {
 				Labels:      optioner.Some([]label.Label{home}),
 			}
 
-			saved, err := repo.Biometric().Faceprint().Save(ctx, value)
+			saved, err := repo.Credential().Biometric().Faceprint().Save(ctx, value)
 			require.NoError(t, err)
 
-			read, err := repo.Biometric().Faceprint().Get(ctx, saved.Id)
+			read, err := repo.Credential().Biometric().Faceprint().Get(ctx, saved.Id)
 			require.NoError(t, err)
 			assert.Equal(t, saved.Template, read.Template)
 			assert.Equal(t, saved.Description, read.Description)
@@ -101,10 +101,10 @@ func Test_Biometric_CRUD(t *testing.T) {
 			updated.Description = optioner.None[description.Description]()
 			updated.Template = "ZmFjZS10ZW1wbGF0ZS0y"
 
-			_, err = repo.Biometric().Faceprint().Save(ctx, updated)
+			_, err = repo.Credential().Biometric().Faceprint().Save(ctx, updated)
 			require.NoError(t, err)
 
-			read, err = repo.Biometric().Faceprint().Get(ctx, updated.Id)
+			read, err = repo.Credential().Biometric().Faceprint().Get(ctx, updated.Id)
 			require.NoError(t, err)
 			assert.Equal(t, "ZmFjZS10ZW1wbGF0ZS0y", read.Template)
 			assert.False(t, read.Person.Defined())
@@ -116,10 +116,10 @@ func Test_Biometric_CRUD(t *testing.T) {
 				Labels:   optioner.Some([]label.Label{home}),
 			}
 
-			savedFingerprint, err := repo.Biometric().Fingerprint().Save(ctx, fingerprintValue)
+			savedFingerprint, err := repo.Credential().Biometric().Fingerprint().Save(ctx, fingerprintValue)
 			require.NoError(t, err)
 
-			readFingerprint, err := repo.Biometric().Fingerprint().Get(ctx, savedFingerprint.Id)
+			readFingerprint, err := repo.Credential().Biometric().Fingerprint().Get(ctx, savedFingerprint.Id)
 			require.NoError(t, err)
 			assert.Equal(t, savedFingerprint.Template, readFingerprint.Template)
 			assert.False(t, readFingerprint.Person.Defined())
@@ -135,11 +135,11 @@ func Test_Biometric_CRUD(t *testing.T) {
 				Person:   optioner.Some(orphan),
 			}
 
-			_, err = repo.Biometric().Faceprint().Save(ctx, missing)
+			_, err = repo.Credential().Biometric().Faceprint().Save(ctx, missing)
 			assert.ErrorIs(t, err, repository.ErrNotFound)
 
-			require.NoError(t, repo.Biometric().Faceprint().Delete(ctx, saved.Id))
-			_, err = repo.Biometric().Faceprint().Get(ctx, saved.Id)
+			require.NoError(t, repo.Credential().Biometric().Faceprint().Delete(ctx, saved.Id))
+			_, err = repo.Credential().Biometric().Faceprint().Get(ctx, saved.Id)
 			assert.ErrorIs(t, err, repository.ErrNotFound)
 		})
 	}

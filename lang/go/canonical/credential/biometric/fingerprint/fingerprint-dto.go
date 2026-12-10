@@ -1,6 +1,6 @@
-package faceprint
+package fingerprint
 
-// Source of truth: canonical-entities/docs/biometric/faceprint.md,
+// Source of truth: canonical-entities/docs/credential/biometric/fingerprint.md,
 // docs/global-notes/dto.md
 
 import (
@@ -18,10 +18,10 @@ import (
 
 var labelIdValidation = validation.Slice[id.ID]("labels").Min(1)
 
-// FaceprintDto is the data transfer object for Faceprint. Person and Labels
+// FingerprintDto is the data transfer object for Fingerprint. Person and Labels
 // hold the IDs of the person.Person and label.Label records instead of the
 // records.
-type FaceprintDto struct {
+type FingerprintDto struct {
 	Id          id.ID                                    `json:"id"`
 	Template    string                                   `json:"template"`
 	Person      optioner.Option[id.ID]                   `json:"person,omitzero"`
@@ -29,8 +29,8 @@ type FaceprintDto struct {
 	Labels      optioner.Option[[]id.ID]                 `json:"labels,omitzero"`
 }
 
-// Validate applies the Faceprint rules, with Person and Labels checked as IDs.
-func (this FaceprintDto) Validate() error {
+// Validate applies the Fingerprint rules, with Person and Labels checked as IDs.
+func (this FingerprintDto) Validate() error {
 	var errs []error
 
 	if err := this.Id.Validate(); err != nil {
@@ -79,26 +79,26 @@ func (this FaceprintDto) Validate() error {
 }
 
 // MarshalJSON implements json.Marshaler.
-func (this FaceprintDto) MarshalJSON() ([]byte, error) {
-	type alias FaceprintDto
+func (this FingerprintDto) MarshalJSON() ([]byte, error) {
+	type alias FingerprintDto
 	return json.Marshal(alias(this))
 }
 
 // UnmarshalJSON implements json.Unmarshaler and validates the decoded
-// FaceprintDto. The receiver is unchanged on error or JSON null.
-func (this *FaceprintDto) UnmarshalJSON(data []byte) error {
+// FingerprintDto. The receiver is unchanged on error or JSON null.
+func (this *FingerprintDto) UnmarshalJSON(data []byte) error {
 	if string(data) == "null" {
 		return nil
 	}
 
-	type alias FaceprintDto
+	type alias FingerprintDto
 	var decoded alias
 
 	if err := json.Unmarshal(data, &decoded); err != nil {
 		return err
 	}
 
-	dto := FaceprintDto(decoded)
+	dto := FingerprintDto(decoded)
 
 	if err := dto.Validate(); err != nil {
 		return err
@@ -108,15 +108,15 @@ func (this *FaceprintDto) UnmarshalJSON(data []byte) error {
 	return nil
 }
 
-// ToModel resolves Person and Labels and returns the validated Faceprint. A
+// ToModel resolves Person and Labels and returns the validated Fingerprint. A
 // resolver is only called when its field is present, so it may be nil
 // otherwise. Every resolution failure is reported and wraps ErrResolve.
-func (this FaceprintDto) ToModel(
+func (this FingerprintDto) ToModel(
 	people Resolver[id.ID, person.Person],
 	labels Resolver[id.ID, label.Label],
-) (Faceprint, error) {
+) (Fingerprint, error) {
 	if err := this.Validate(); err != nil {
-		return Faceprint{}, err
+		return Fingerprint{}, err
 	}
 
 	var errs []error
@@ -134,10 +134,10 @@ func (this FaceprintDto) ToModel(
 	}
 
 	if err := errorer.Join(errs...); err != nil {
-		return Faceprint{}, err
+		return Fingerprint{}, err
 	}
 
-	value := Faceprint{
+	value := Fingerprint{
 		Id:          this.Id,
 		Template:    this.Template,
 		Person:      personValue,
@@ -146,15 +146,15 @@ func (this FaceprintDto) ToModel(
 	}
 
 	if err := value.Validate(); err != nil {
-		return Faceprint{}, err
+		return Fingerprint{}, err
 	}
 
 	return value, nil
 }
 
-// ToDto returns the FaceprintDto for this Faceprint.
-func (this Faceprint) ToDto() FaceprintDto {
-	return FaceprintDto{
+// ToDto returns the FingerprintDto for this Fingerprint.
+func (this Fingerprint) ToDto() FingerprintDto {
+	return FingerprintDto{
 		Id:          this.Id,
 		Template:    this.Template,
 		Person:      optioner.Map(this.Person, func(p person.Person) id.ID { return p.Id }),

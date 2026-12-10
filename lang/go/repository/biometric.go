@@ -6,8 +6,8 @@ import (
 	"context"
 	"errors"
 
-	"github.com/boundedinfinity/canonical-go/lang/go/canonical/biometric/faceprint"
-	"github.com/boundedinfinity/canonical-go/lang/go/canonical/biometric/fingerprint"
+	"github.com/boundedinfinity/canonical-go/lang/go/canonical/credential/biometric/faceprint"
+	"github.com/boundedinfinity/canonical-go/lang/go/canonical/credential/biometric/fingerprint"
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/id"
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/label"
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/person"

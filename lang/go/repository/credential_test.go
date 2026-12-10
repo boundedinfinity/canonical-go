@@ -4,9 +4,9 @@ import (
 	"context"
 	"testing"
 
-	"github.com/boundedinfinity/canonical-go/lang/go/canonical/credential/access-token"
-	"github.com/boundedinfinity/canonical-go/lang/go/canonical/credential/bearer-token"
-	"github.com/boundedinfinity/canonical-go/lang/go/canonical/credential/refresh-token"
+	"github.com/boundedinfinity/canonical-go/lang/go/canonical/credential/digital/access-token"
+	"github.com/boundedinfinity/canonical-go/lang/go/canonical/credential/digital/bearer-token"
+	"github.com/boundedinfinity/canonical-go/lang/go/canonical/credential/digital/refresh-token"
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/label"
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/location/url"
 	modeltime "github.com/boundedinfinity/canonical-go/lang/go/canonical/measurement/time"
@@ -31,10 +31,10 @@ func Test_Credential_Tokens_CRUD(t *testing.T) {
 
 			access := accesstoken.MustNew("ya29.token", issued, expires, []string{"read", "write"}, optioner.None[url.URL](), "", []label.Label{work})
 
-			saved, err := repo.Credential().AccessToken().Save(ctx, access)
+			saved, err := repo.Credential().Digital().AccessToken().Save(ctx, access)
 			require.NoError(t, err)
 
-			read, err := repo.Credential().AccessToken().Get(ctx, saved.Id)
+			read, err := repo.Credential().Digital().AccessToken().Get(ctx, saved.Id)
 			require.NoError(t, err)
 			assert.Equal(t, issued, read.IssuedAt)
 			assert.Equal(t, expires, read.ExpiresAt)
@@ -42,25 +42,25 @@ func Test_Credential_Tokens_CRUD(t *testing.T) {
 			require.True(t, read.Labels.Defined())
 			assert.Equal(t, work.Id, read.Labels.Get()[0].Id)
 
-			bearer, err := repo.Credential().BearerToken().Save(ctx, bearertoken.MustNew("bearer.token", issued, optioner.None[modeltime.DateTime](), optioner.None[url.URL](), "", []label.Label{work}))
+			bearer, err := repo.Credential().Digital().BearerToken().Save(ctx, bearertoken.MustNew("bearer.token", issued, optioner.None[modeltime.DateTime](), optioner.None[url.URL](), "", []label.Label{work}))
 			require.NoError(t, err)
 
-			readBearer, err := repo.Credential().BearerToken().Get(ctx, bearer.Id)
+			readBearer, err := repo.Credential().Digital().BearerToken().Get(ctx, bearer.Id)
 			require.NoError(t, err)
 			assert.Equal(t, issued, readBearer.IssuedAt)
 			assert.False(t, readBearer.ExpiresAt.Defined())
 			require.True(t, readBearer.Labels.Defined())
 
-			refresh, err := repo.Credential().RefreshToken().Save(ctx, refreshtoken.MustNew("refresh.token", optioner.None[modeltime.DateTime](), optioner.None[modeltime.DateTime](), optioner.None[url.URL](), "", nil))
+			refresh, err := repo.Credential().Digital().RefreshToken().Save(ctx, refreshtoken.MustNew("refresh.token", optioner.None[modeltime.DateTime](), optioner.None[modeltime.DateTime](), optioner.None[url.URL](), "", nil))
 			require.NoError(t, err)
 
-			readRefresh, err := repo.Credential().RefreshToken().Get(ctx, refresh.Id)
+			readRefresh, err := repo.Credential().Digital().RefreshToken().Get(ctx, refresh.Id)
 			require.NoError(t, err)
 			assert.False(t, readRefresh.IssuedAt.Defined())
 			assert.False(t, readRefresh.Labels.Defined())
 
-			require.NoError(t, repo.Credential().AccessToken().Delete(ctx, saved.Id))
-			_, err = repo.Credential().AccessToken().Get(ctx, saved.Id)
+			require.NoError(t, repo.Credential().Digital().AccessToken().Delete(ctx, saved.Id))
+			_, err = repo.Credential().Digital().AccessToken().Get(ctx, saved.Id)
 			assert.ErrorIs(t, err, repository.ErrNotFound)
 		})
 	}

@@ -1,7 +1,7 @@
-// Package fingerprint implements the Biometric Fingerprint entity.
+// Package faceprint implements the Biometric Faceprint entity.
 //
-// Source of truth: canonical-entities/docs/biometric/fingerprint.md
-package fingerprint
+// Source of truth: canonical-entities/docs/credential/biometric/faceprint.md
+package faceprint
 
 import (
 	"encoding/json"
@@ -20,8 +20,8 @@ var (
 	templateValidation = validation.String[string]("template").Min(1)
 	labelsValidation   = validation.Slice[label.Label]("labels").Min(1)
 
-	// ErrInvalid is wrapped by every Fingerprint validation error.
-	ErrInvalid     = errorer.New("invalid fingerprint")
+	// ErrInvalid is wrapped by every Faceprint validation error.
+	ErrInvalid     = errorer.New("invalid faceprint")
 	ErrId          = id.ErrInvalid
 	ErrTemplate    = errorer.New("template")
 	ErrPerson      = errorer.New("person")
@@ -35,11 +35,10 @@ var (
 	errLabelsFn      = errorer.Func(ErrInvalid, ErrLabels)
 )
 
-// Fingerprint is a stored fingerprint template that verifies a person's
-// identity, e.g. the minutiae recorded at enrolment. The template is opaque to
-// this model: its format belongs to the matching system, and it is never
-// logged.
-type Fingerprint struct {
+// Faceprint is a stored face template that verifies a person's identity, e.g.
+// the face data recorded at enrolment. The template is opaque to this model:
+// its format belongs to the matching system, and it is never logged.
+type Faceprint struct {
 	Id          id.ID                                    `json:"id"`
 	Template    string                                   `json:"template"`
 	Person      optioner.Option[person.Person]           `json:"person,omitzero"`
@@ -50,7 +49,7 @@ type Fingerprint struct {
 // Validate checks every field and returns all failures joined together. Each
 // failure wraps ErrInvalid and the field's sentinel. A present Labels must have
 // at least 1 element and no repeated Label.
-func (this Fingerprint) Validate() error {
+func (this Faceprint) Validate() error {
 	var errs []error
 
 	if err := this.Id.Validate(); err != nil {
@@ -99,26 +98,26 @@ func (this Fingerprint) Validate() error {
 }
 
 // MarshalJSON implements json.Marshaler.
-func (this Fingerprint) MarshalJSON() ([]byte, error) {
-	type alias Fingerprint
+func (this Faceprint) MarshalJSON() ([]byte, error) {
+	type alias Faceprint
 	return json.Marshal(alias(this))
 }
 
 // UnmarshalJSON implements json.Unmarshaler and validates the decoded
-// Fingerprint. The receiver is unchanged on error or JSON null.
-func (this *Fingerprint) UnmarshalJSON(data []byte) error {
+// Faceprint. The receiver is unchanged on error or JSON null.
+func (this *Faceprint) UnmarshalJSON(data []byte) error {
 	if string(data) == "null" {
 		return nil
 	}
 
-	type alias Fingerprint
+	type alias Faceprint
 	var decoded alias
 
 	if err := json.Unmarshal(data, &decoded); err != nil {
 		return err
 	}
 
-	value := Fingerprint(decoded)
+	value := Faceprint(decoded)
 
 	if err := value.Validate(); err != nil {
 		return err
@@ -128,15 +127,15 @@ func (this *Fingerprint) UnmarshalJSON(data []byte) error {
 	return nil
 }
 
-// New returns a validated Fingerprint with a new ID. An empty description is
+// New returns a validated Faceprint with a new ID. An empty description is
 // treated as not present.
-func New(template string, person optioner.Option[person.Person], desc string, labels []label.Label) (Fingerprint, error) {
+func New(template string, person optioner.Option[person.Person], desc string, labels []label.Label) (Faceprint, error) {
 	return Create(id.Random(), template, person, desc, labels)
 }
 
-// Create returns a validated Fingerprint with the given ID.
-func Create(identifier id.ID, template string, person optioner.Option[person.Person], desc string, labels []label.Label) (Fingerprint, error) {
-	value := Fingerprint{
+// Create returns a validated Faceprint with the given ID.
+func Create(identifier id.ID, template string, person optioner.Option[person.Person], desc string, labels []label.Label) (Faceprint, error) {
+	value := Faceprint{
 		Id:          identifier,
 		Template:    template,
 		Person:      person,
@@ -145,14 +144,14 @@ func Create(identifier id.ID, template string, person optioner.Option[person.Per
 	}
 
 	if err := value.Validate(); err != nil {
-		return Fingerprint{}, err
+		return Faceprint{}, err
 	}
 
 	return value, nil
 }
 
-// MustNew is like New but panics if the Fingerprint is invalid.
-func MustNew(template string, person optioner.Option[person.Person], desc string, labels []label.Label) Fingerprint {
+// MustNew is like New but panics if the Faceprint is invalid.
+func MustNew(template string, person optioner.Option[person.Person], desc string, labels []label.Label) Faceprint {
 	value, err := New(template, person, desc, labels)
 
 	if err != nil {
@@ -162,8 +161,8 @@ func MustNew(template string, person optioner.Option[person.Person], desc string
 	return value
 }
 
-// MustCreate is like Create but panics if the Fingerprint is invalid.
-func MustCreate(identifier id.ID, template string, person optioner.Option[person.Person], desc string, labels []label.Label) Fingerprint {
+// MustCreate is like Create but panics if the Faceprint is invalid.
+func MustCreate(identifier id.ID, template string, person optioner.Option[person.Person], desc string, labels []label.Label) Faceprint {
 	value, err := Create(identifier, template, person, desc, labels)
 
 	if err != nil {

@@ -1,6 +1,6 @@
-package refreshtoken
+package accesstoken
 
-// Source of truth: canonical-entities/docs/credential/refresh-token.md,
+// Source of truth: canonical-entities/docs/credential/digital/access-token.md,
 // docs/global-notes/dto.md
 
 import (
@@ -19,21 +19,22 @@ import (
 
 var labelIdValidation = validation.Slice[id.ID]("labels").Min(1)
 
-// RefreshTokenDto is the data transfer object for RefreshToken. Labels holds the
+// AccessTokenDto is the data transfer object for AccessToken. Labels holds the
 // IDs of the label.Label records instead of the records. Issued At, Expires At
 // and URL are values, so they are copied as-is.
-type RefreshTokenDto struct {
+type AccessTokenDto struct {
 	Id          id.ID                                    `json:"id"`
 	Value       string                                   `json:"value"`
 	IssuedAt    optioner.Option[time.DateTime]           `json:"issued-at,omitzero"`
 	ExpiresAt   optioner.Option[time.DateTime]           `json:"expires-at,omitzero"`
+	Scopes      optioner.Option[[]string]                `json:"scopes,omitzero"`
 	URL         optioner.Option[url.URL]                 `json:"url,omitzero"`
 	Description optioner.Option[description.Description] `json:"description,omitzero"`
 	Labels      optioner.Option[[]id.ID]                 `json:"labels,omitzero"`
 }
 
-// Validate applies the RefreshToken rules, with Labels checked as IDs.
-func (this RefreshTokenDto) Validate() error {
+// Validate applies the AccessToken rules, with Labels checked as IDs.
+func (this AccessTokenDto) Validate() error {
 	var errs []error
 
 	if err := this.Id.Validate(); err != nil {
@@ -58,6 +59,12 @@ func (this RefreshTokenDto) Validate() error {
 
 	if this.IssuedAt.Defined() && this.ExpiresAt.Defined() && this.ExpiresAt.Get().Compare(this.IssuedAt.Get()) <= 0 {
 		errs = append(errs, errExpiresAtFn("expires-at must be after issued-at"))
+	}
+
+	if this.Scopes.Defined() {
+		if err := scopesValidation.Validate(this.Scopes.Get()); err != nil {
+			errs = append(errs, errScopesFn("%w", err))
+		}
 	}
 
 	if this.URL.Defined() {
@@ -98,26 +105,26 @@ func (this RefreshTokenDto) Validate() error {
 }
 
 // MarshalJSON implements json.Marshaler.
-func (this RefreshTokenDto) MarshalJSON() ([]byte, error) {
-	type alias RefreshTokenDto
+func (this AccessTokenDto) MarshalJSON() ([]byte, error) {
+	type alias AccessTokenDto
 	return json.Marshal(alias(this))
 }
 
 // UnmarshalJSON implements json.Unmarshaler and validates the decoded
-// RefreshTokenDto. The receiver is unchanged on error or JSON null.
-func (this *RefreshTokenDto) UnmarshalJSON(data []byte) error {
+// AccessTokenDto. The receiver is unchanged on error or JSON null.
+func (this *AccessTokenDto) UnmarshalJSON(data []byte) error {
 	if string(data) == "null" {
 		return nil
 	}
 
-	type alias RefreshTokenDto
+	type alias AccessTokenDto
 	var decoded alias
 
 	if err := json.Unmarshal(data, &decoded); err != nil {
 		return err
 	}
 
-	dto := RefreshTokenDto(decoded)
+	dto := AccessTokenDto(decoded)
 
 	if err := dto.Validate(); err != nil {
 		return err
@@ -127,42 +134,44 @@ func (this *RefreshTokenDto) UnmarshalJSON(data []byte) error {
 	return nil
 }
 
-// ToModel resolves Labels and returns the validated RefreshToken.
-func (this RefreshTokenDto) ToModel(labels Resolver[id.ID, label.Label]) (RefreshToken, error) {
+// ToModel resolves Labels and returns the validated AccessToken.
+func (this AccessTokenDto) ToModel(labels Resolver[id.ID, label.Label]) (AccessToken, error) {
 	if err := this.Validate(); err != nil {
-		return RefreshToken{}, err
+		return AccessToken{}, err
 	}
 
 	resolved, err := resolveOptionAll(labels, this.Labels)
 
 	if err != nil {
-		return RefreshToken{}, fmt.Errorf("labels %w", err)
+		return AccessToken{}, fmt.Errorf("labels %w", err)
 	}
 
-	token := RefreshToken{
+	token := AccessToken{
 		Id:          this.Id,
 		Value:       this.Value,
 		IssuedAt:    this.IssuedAt,
 		ExpiresAt:   this.ExpiresAt,
+		Scopes:      this.Scopes,
 		URL:         this.URL,
 		Description: this.Description,
 		Labels:      resolved,
 	}
 
 	if err := token.Validate(); err != nil {
-		return RefreshToken{}, err
+		return AccessToken{}, err
 	}
 
 	return token, nil
 }
 
-// ToDto returns the RefreshTokenDto for this RefreshToken.
-func (this RefreshToken) ToDto() RefreshTokenDto {
-	return RefreshTokenDto{
+// ToDto returns the AccessTokenDto for this AccessToken.
+func (this AccessToken) ToDto() AccessTokenDto {
+	return AccessTokenDto{
 		Id:          this.Id,
 		Value:       this.Value,
 		IssuedAt:    this.IssuedAt,
 		ExpiresAt:   this.ExpiresAt,
+		Scopes:      this.Scopes,
 		URL:         this.URL,
 		Description: this.Description,
 		Labels:      optioner.Map(this.Labels, func(l []label.Label) []id.ID { return labelIds(l) }),

@@ -7,7 +7,7 @@ import (
 
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/address/email-address"
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/address/mailing-address"
-	"github.com/boundedinfinity/canonical-go/lang/go/canonical/biometric/faceprint"
+	"github.com/boundedinfinity/canonical-go/lang/go/canonical/credential/biometric/faceprint"
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/id"
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/label"
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/language"
