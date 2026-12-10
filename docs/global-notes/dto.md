@@ -97,10 +97,10 @@ holds a `height` (a Length). In the Person DTO, it is a Length DTO:
 
 - The DTO for model `Xxx` is `XxxDto`, declared in the model's package in a
   `<model>-dto.go` file next to the model (e.g. `name.NameDto` in
-  `lang/go/person/name/name-dto.go`, `affix.PrefixDto` in
-  `lang/go/person/affix/prefix-dto.go`). Its test is `<model>-dto_test.go`.
+  `lang/go/canonical/person/name/name-dto.go`, `affix.PrefixDto` in
+  `lang/go/canonical/person/affix/prefix-dto.go`). Its test is `<model>-dto_test.go`.
 - A canonical-struct with references gets its DTO form the same way
-  (e.g. `length.LengthDto` in `lang/go/measurement/length/length-dto.go`).
+  (e.g. `length.LengthDto` in `lang/go/canonical/measurement/length/length-dto.go`).
 - A reference field has type `id.ID`, `[]id.ID`, `optioner.Option[id.ID]`, or
   `optioner.Option[[]id.ID]` (or the natural key's type in place of `id.ID`).
 - `XxxDto` has `Validate()` and validating `MarshalJSON` / `UnmarshalJSON`, the
@@ -108,7 +108,7 @@ holds a `height` (a Length). In the Person DTO, it is a Length DTO:
   (`ErrInvalid`, `ErrPrefixes`, etc.).
 - `Xxx.ToDto() XxxDto` converts a model to its DTO.
 - `XxxDto.ToModel(...) (Xxx, error)` converts back. It takes one
-  `resolver.Resolver[K, T]` (from `lang/go/resolver`) per referenced model type,
+  `resolver.Resolver[K, T]` (from `lang/go/canonical/<path>/resolver.go`) per referenced model type,
   in field order, where `K` is the reference's key type: `id.ID`, or the
   [Natural Key](natural-key.md)'s type. A struct DTO form's references count
   toward its owner's resolvers. A DTO with no references has `ToModel()` with

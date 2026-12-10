@@ -1,0 +1,36 @@
+[
+    {
+        "id": "59710c87-3a71-4734-ba1f-ad7e68102783",
+        "name": "Customer",
+        "acronyms": ["CUST"],
+        "description": "A party who buys goods or services."
+    },
+    {
+        "id": "c8cf1465-e9e3-4c83-aed1-8a4a1f94589d",
+        "name": "Vendor",
+        "acronyms": ["VEND"],
+        "description": "A party that supplies goods or services."
+    },
+    {
+        "id": "0be8805a-273a-4a8b-83ce-321251ad2b60",
+        "name": "Primary",
+        "acronyms": ["PRI"],
+        "description": "The preferred record among duplicates."
+    },
+    {
+        "id": "a8b4e7c3-756c-4244-9159-5c237d719e3f",
+        "name": "Archived",
+        "description": "A record kept for reference but no longer active."
+    },
+    {
+        "id": "cb478e91-1376-4d95-81b3-f379935a032f",
+        "name": "Reviewed",
+        "acronyms": ["REV"],
+        "description": "A record whose contents have been reviewed."
+    },
+    {
+        "id": "ed1bf22e-4b2b-45f0-8b58-3b8d00482876",
+        "name": "Draft",
+        "description": "A record still being prepared."
+    }
+]

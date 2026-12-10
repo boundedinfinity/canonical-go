@@ -1,7 +1,7 @@
-# SQL generation
+# SQL persistence
 
-How generated code stores the canonical models in a relational database: the
-tables each model gets, how each value becomes a column, and the code that
+How the persistence code stores the canonical models in a relational database:
+the tables each model gets, how each value becomes a column, and the code that
 reads and writes them.
 
 ## Scope
@@ -12,7 +12,7 @@ reads and writes them.
 - **Covered in full:** the schema (the tables and columns for each model) and
   value mapping (how each field is written to and read back from a column).
 - **Queries:** only the conventions below. Look a row up by its `id`, and join
-  on `rowid`. Filtering and search are not generated yet (see [Find](#find-future)).
+  on `rowid`. Filtering and search are not implemented yet (see [Find](#find-future)).
 
 The rules in the next sections hold in every dialect. The concrete syntax and
 column types for each dialect are in [Dialects](#dialects).
@@ -27,12 +27,14 @@ column types for each dialect are in [Dialects](#dialects).
   `<owner table>__<field>`, with **two** underscores, e.g. `person__names`.
   Nesting chains the names: `person__body_measurement__height`.
 - **Columns** are the field name in snake_case: `Release Date` → `release_date`.
-- **Quoting:** every table and column name is quoted in generated SQL, using
+- **Quoting:** every table and column name is quoted in the SQL, using
   the dialect's quote character. That way reserved words such as `end`,
   `position`, `value`, and `order` need no special handling.
-- **Length:** if a generated table or column name is longer than the target
-  dialect allows, the generator fails with an error naming the spec and field.
-  It never truncates or hashes a name, because that could make two names collide.
+- **Length:** nothing checks a name's length. PostgreSQL silently truncates an
+  identifier longer than 63 bytes, and MySQL rejects one longer than 64
+  characters, so an over-long name can collide (PostgreSQL) or fail (MySQL).
+  (open: a check that fails with the spec and field instead of letting the
+  database truncate or reject.)
 
 ### What the database enforces
 
@@ -44,7 +46,7 @@ The database enforces only:
 - enumeration values (see [Enumerations](#enumerations)).
 
 Every other rule, including formats (e.g. the [ID](/docs/id/id.md) pattern),
-string lengths, and cross-field rules, stays in the generated code's
+string lengths, and cross-field rules, stays in the code's
 validation (see [Validation](validation.md)). It runs on every write and on
 every read.
 
@@ -129,7 +131,7 @@ CREATE TABLE "insurance__coverage_period" (
 - An **absent optional** struct has **no row**. So a struct that is present
   with every field empty can be told apart from one that is absent.
 - A **required** struct must have a row. The database can't check this, so the
-  generated code's validation does.
+  code's validation does.
 
 ### Nested structs
 
@@ -194,76 +196,86 @@ A list of primitives, plain values, or structs is a child table named
   another row refers to it (e.g. a Country an address points to).
   `<field>_rowid` and `target_rowid` have no `ON DELETE` action.
 
-## Generated code
+## The Go code
 
 The rules below are for Go, the only language implemented so far. The SQL code
-is our own generator, built on plain `database/sql`, not an ORM (see
+is written by hand, on plain `database/sql`, not an ORM (see
 [ADR 0001](/docs/adr/0001-own-sql-generator.md)). It may move into a separate
 package later.
 
 ### Files
 
-- Each entity gets a generated `lang/go/<path>/<model>-sql.go` next to its model
-  and DTO, with tests in `<model>-sql_test.go`. It holds:
-    - the DDL for each dialect: the entity's table, plus its struct, list, and
-      join tables, and any enum types,
-    - the operations below,
-    - for a data set, its load function.
+- An entity's persistence lives in two files, both following the rules in this
+  note:
+    - `lang/go/database/<area>.go` holds the DDL for each dialect (the entity's
+      table, plus its struct, list, and join tables, and any enum types) and the
+      per-entity `Create…Tables`, `Insert…`, `Update…`, `Upsert…`, `Get…` and
+      `Delete…` functions,
+    - `lang/go/repository/<area>.go` holds the `Save` / `Get` / `Delete` /
+      `Load` operations, which run the functions above in a transaction and
+      resolve references.
+  End-to-end tests live in `lang/go/repository/*_test.go`.
 - `lang/go/database` holds what every model's SQL code shares:
     - a `Dialect` type covering placeholders, the quote character, the internal
       key syntax, enum DDL, upsert syntax, and name-length limits,
     - helpers for running a group of statements in one transaction.
-- `lang/go/database/load` holds load-all (see [Data sets](#data-sets)). It
-  lives outside `database` because it imports every data-set package, and
-  those import `database`. (open: where load-all finally lives is still to be decided.)
+- Loading a data set is the repository model's `Load` method (see
+  [Data sets](#data-sets)); it upserts the package's embedded JSON by `id`.
 
 ### Storage shape
 
-The generated code reads and writes each entity's
-[DTO](dto.md), not the full model:
+The persistence code reads and writes the model; the storage layer keeps
+references as `rowid`s:
 
-- The DTO already holds references as IDs. **Writing** turns each one into a
-  `rowid` with a subquery: `(SELECT "rowid" FROM "<table>" WHERE "id" = ?)`.
-  Referenced entities must already be stored.
-- **Reading** returns the DTO. Callers rebuild the full model with the DTO's
-  existing `ToModel(resolvers...)`.
+- **Writing** takes the model and turns each reference into a `rowid` with a
+  subquery: `(SELECT "rowid" FROM "<table>" WHERE "id" = ?)`. Referenced
+  entities must already be stored. An optional struct field with no value writes
+  no child row.
+- **Reading** returns a per-entity `…Row` holding the stored values plus the
+  referenced IDs. The repository loads those rows, rebuilds the model, and
+  validates it.
 
 ### Operations
 
-Each entity gets:
+The `database` functions below take the model and expect its ID to be set;
+`Save` in the repository is the entry point that assigns a random ID when it is
+NIL, then calls `Insert` (or `Update` when the row already exists). Each entity
+gets:
 
 - **CreateTables**: creates the entity's tables (and enum types) for one dialect.
-- **Insert**: assigns a random ID if the ID is Nil, then writes the row and
-  all its struct, list, and join rows in one transaction.
+- **Insert**: fails on a Nil ID and expects every reference to be stored, then
+  writes the row and all its struct, list, and join rows in one transaction. It
+  never assigns an ID.
 - **Update**: rewrites the row by `id`, then deletes and re-inserts its struct,
   list, and join rows, in one transaction.
-- **Upsert**: inserts, or updates by `id` if the row already exists. Used to
-  load data sets.
+- **Upsert**: inserts, or updates by `id` if the row already exists. The person
+  aggregate uses it to write its own parts; data sets load through `Save`.
 - **Get**: reads the row and all its child rows by `id`.
 - **Delete**: deletes the row by `id`. Its own rows cascade, and references to
   it restrict.
 
 ### Find (future)
 
-Filtering and search are not generated yet. When they are, `Find` will take
+Filtering and search are not implemented yet. When they are, `Find` will take
 the [query](/lang/go/query) types (`StringQuery`, `IntegerQuery`, `FloatQuery`)
 for each field as its filter.
 
 ## Data sets
 
 A canonical-entity whose spec links a JSON data file (a **data set**, see
-[Data](canonical-entity.md#data)) gets a **load function**, e.g. Country, ISO
+[Data](canonical-entity.md#data)) gets a **load method**, e.g. Country, ISO
 3166-2 subdivisions, the measurement units. It feeds the JSON data the package
-embeds through the data set's parser, and writes each DTO through **Upsert**:
+embeds through the data set's parser and saves each model through **Save**:
 
 - It inserts new records and updates existing ones by `id`, so running it again
   refreshes the data instead of failing on duplicates.
 - It never deletes. A row that is no longer in the data stays, because other
   rows may refer to it. Removing one is a deliberate, manual step.
 
-**Load-all** runs every load function in dependency order: a data set's
+**Load-all** would run every load function in dependency order: a data set's
 referenced data sets load first (Country before Subdivision, Length Unit before
-anything that holds a Length). Callers don't need to know the order.
+anything that holds a Length). Callers don't need to know the order. (open: a
+load-all function is not written yet.)
 
 ## Schema changes
 
@@ -307,8 +319,8 @@ table is handled by hand for now. (open: migration details are still to be decid
 - **Enumerations:** a named type, from the spec's file name:
   `CREATE TYPE "digit" AS ENUM ('0', '1', ...)`. `CREATE TYPE` has no
   `IF NOT EXISTS`, so `CreateTables` checks `pg_type` first.
-- **Name length:** 63 bytes. Longer names are cut off silently, so the generator
-  checks them (see [Names](#names)).
+- **Name length:** 63 bytes. Longer names are truncated silently; nothing
+  checks them yet (see [Names](#names)).
 
 ### MySQL / MariaDB
 
@@ -321,7 +333,8 @@ table is handled by hand for now. (open: migration details are still to be decid
   deprecate it.
 - **Enumerations:** an inline column type: `ENUM('A', 'B', ...)`.
 - **Foreign keys:** require the InnoDB engine (the default).
-- **Name length:** 64 characters.
+- **Name length:** 64 characters. Longer names are rejected; nothing checks
+  them yet (see [Names](#names)).
 
 ### Column types
 
