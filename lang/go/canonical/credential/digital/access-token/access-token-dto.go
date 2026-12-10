@@ -14,8 +14,7 @@ import (
 	"github.com/boundedinfinity/go-commoner/functional/optioner"
 )
 
-// AccessTokenDto is the data transfer object for AccessToken. Labels holds the
-// IDs of the label.Label records instead of the records. Issued At, Expires At
+// AccessTokenDto is the data transfer object for AccessToken. Issued At, Expires At
 // and URL are values, so they are copied as-is.
 type AccessTokenDto struct {
 	Id          id.ID                                    `json:"id"`
@@ -27,7 +26,7 @@ type AccessTokenDto struct {
 	Description optioner.Option[description.Description] `json:"description,omitzero"`
 }
 
-// Validate applies the AccessToken rules, with Labels checked as IDs.
+// Validate applies the AccessToken rules.
 func (this AccessTokenDto) Validate() error {
 	var errs []error
 
@@ -106,7 +105,7 @@ func (this *AccessTokenDto) UnmarshalJSON(data []byte) error {
 	return nil
 }
 
-// ToModel resolves Labels and returns the validated AccessToken.
+// ToModel returns the validated AccessToken.
 func (this AccessTokenDto) ToModel() (AccessToken, error) {
 	if err := this.Validate(); err != nil {
 		return AccessToken{}, err

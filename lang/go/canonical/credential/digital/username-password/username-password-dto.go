@@ -17,7 +17,7 @@ import (
 )
 
 // UsernamePasswordDto is the data transfer object for UsernamePassword.
-// ChallengeData, BackupEmail and Labels hold the IDs of the records instead of
+// ChallengeData and BackupEmail hold the IDs of the records instead of
 // the records.
 type UsernamePasswordDto struct {
 	Id            id.ID                                    `json:"id"`
@@ -103,7 +103,7 @@ func (this *UsernamePasswordDto) UnmarshalJSON(data []byte) error {
 	return nil
 }
 
-// ToModel resolves ChallengeData, BackupEmail and Labels in field order and
+// ToModel resolves ChallengeData and BackupEmail in field order and
 // returns the validated UsernamePassword. Every resolution failure is reported
 // and wraps ErrResolve.
 func (this UsernamePasswordDto) ToModel(

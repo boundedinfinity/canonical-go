@@ -90,7 +90,7 @@ func (this *accessTokenRepository) update(ctx context.Context, value accesstoken
 	return value, nil
 }
 
-// Get reads an AccessToken by ID, resolves its labels, and validates it.
+// Get reads an AccessToken by ID and validates it.
 func (this *accessTokenRepository) Get(ctx context.Context, key id.ID) (accesstoken.AccessToken, error) {
 	return readAccessToken(ctx, this.db, this.dialect, key)
 }
@@ -117,8 +117,7 @@ func (this *accessTokenRepository) requireRefs(ctx context.Context, q database.Q
 	return nil
 }
 
-// readAccessToken reads an AccessToken by ID, resolves its labels, and validates
-// it.
+// readAccessToken reads an AccessToken by ID and validates it.
 func readAccessToken(ctx context.Context, q database.Querier, d database.Dialect, key id.ID) (accesstoken.AccessToken, error) {
 	row, err := database.GetAccessToken(ctx, q, d, key)
 
@@ -220,7 +219,7 @@ func (this *bearerTokenRepository) update(ctx context.Context, value bearertoken
 	return value, nil
 }
 
-// Get reads a BearerToken by ID, resolves its labels, and validates it.
+// Get reads a BearerToken by ID and validates it.
 func (this *bearerTokenRepository) Get(ctx context.Context, key id.ID) (bearertoken.BearerToken, error) {
 	return readBearerToken(ctx, this.db, this.dialect, key)
 }
@@ -247,8 +246,7 @@ func (this *bearerTokenRepository) requireRefs(ctx context.Context, q database.Q
 	return nil
 }
 
-// readBearerToken reads a BearerToken by ID, resolves its labels, and validates
-// it.
+// readBearerToken reads a BearerToken by ID and validates it.
 func readBearerToken(ctx context.Context, q database.Querier, d database.Dialect, key id.ID) (bearertoken.BearerToken, error) {
 	row, err := database.GetBearerToken(ctx, q, d, key)
 
@@ -350,7 +348,7 @@ func (this *refreshTokenRepository) update(ctx context.Context, value refreshtok
 	return value, nil
 }
 
-// Get reads a RefreshToken by ID, resolves its labels, and validates it.
+// Get reads a RefreshToken by ID and validates it.
 func (this *refreshTokenRepository) Get(ctx context.Context, key id.ID) (refreshtoken.RefreshToken, error) {
 	return readRefreshToken(ctx, this.db, this.dialect, key)
 }
@@ -377,8 +375,7 @@ func (this *refreshTokenRepository) requireRefs(ctx context.Context, q database.
 	return nil
 }
 
-// readRefreshToken reads a RefreshToken by ID, resolves its labels, and
-// validates it.
+// readRefreshToken reads a RefreshToken by ID and validates it.
 func readRefreshToken(ctx context.Context, q database.Querier, d database.Dialect, key id.ID) (refreshtoken.RefreshToken, error) {
 	row, err := database.GetRefreshToken(ctx, q, d, key)
 

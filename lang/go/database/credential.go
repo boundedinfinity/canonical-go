@@ -292,7 +292,7 @@ func UpsertBearerToken(ctx context.Context, q Querier, d Dialect, value bearerto
 	return nil
 }
 
-// BearerTokenRow is a BearerToken as stored, with its label IDs.
+// BearerTokenRow is a BearerToken as stored.
 type BearerTokenRow struct {
 	Id          id.ID
 	Value       string
@@ -418,7 +418,7 @@ func UpsertRefreshToken(ctx context.Context, q Querier, d Dialect, value refresh
 	return nil
 }
 
-// RefreshTokenRow is a RefreshToken as stored, with its label IDs.
+// RefreshTokenRow is a RefreshToken as stored.
 type RefreshTokenRow struct {
 	Id          id.ID
 	Value       string
