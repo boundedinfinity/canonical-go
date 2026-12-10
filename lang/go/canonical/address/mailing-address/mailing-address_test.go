@@ -9,6 +9,7 @@ import (
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/id"
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/label"
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/location/country"
+	"github.com/boundedinfinity/canonical-go/lang/go/canonical/measurement/time"
 	cc "github.com/boundedinfinity/canonical-go/lang/go/canonical/specification/commonwealth-sport/country-code"
 	iso3166 "github.com/boundedinfinity/canonical-go/lang/go/canonical/specification/iso/iso-3166"
 	iso31662 "github.com/boundedinfinity/canonical-go/lang/go/canonical/specification/iso/iso-3166-2"
@@ -37,6 +38,13 @@ func validAddress(fn func(*mailingaddress.MailingAddress)) mailingaddress.Mailin
 	return a
 }
 
+func testActivePeriod() optioner.Option[time.DateTimeRange] {
+	return optioner.Some(time.MustNewDateTimeRange(
+		time.MustParseDateTime("2018-01-01T00:00:00Z"),
+		time.MustParseDateTime("2024-12-31T23:59:59Z"),
+	))
+}
+
 func Test_MailingAddress_Validate(t *testing.T) {
 	l := label.MustNew("Home", []string{"HM"}, "")
 
@@ -56,6 +64,10 @@ func Test_MailingAddress_Validate(t *testing.T) {
 			a.SortingCode = optioner.Some("CEDEX 1")
 			a.DeliveryInstructions = optioner.Some([]string{"Leave at the side door"})
 			a.Labels = optioner.Some([]label.Label{l})
+			a.ActivePeriod = testActivePeriod()
+		})},
+		{name: "active period absent", input: validAddress(func(a *mailingaddress.MailingAddress) {
+			a.ActivePeriod = optioner.None[time.DateTimeRange]()
 		})},
 		{name: "country missing", input: validAddress(func(a *mailingaddress.MailingAddress) { a.Country = country.Country{} }), errs: []error{mailingaddress.ErrCountry}},
 		{name: "address lines empty", input: validAddress(func(a *mailingaddress.MailingAddress) { a.AddressLines = nil }), errs: []error{mailingaddress.ErrAddressLines}},
@@ -72,6 +84,13 @@ func Test_MailingAddress_Validate(t *testing.T) {
 		}), errs: []error{mailingaddress.ErrDeliveryInstructions}},
 		{name: "labels empty", input: validAddress(func(a *mailingaddress.MailingAddress) { a.Labels = optioner.Some([]label.Label{}) }), errs: []error{mailingaddress.ErrLabels}},
 		{name: "label repeated", input: validAddress(func(a *mailingaddress.MailingAddress) { a.Labels = optioner.Some([]label.Label{l, l}) }), errs: []error{mailingaddress.ErrLabels}},
+		{name: "active period zero", input: validAddress(func(a *mailingaddress.MailingAddress) { a.ActivePeriod = optioner.Some(time.DateTimeRange{}) }), errs: []error{mailingaddress.ErrActivePeriod, time.ErrInvalidDateTimeRange}},
+		{name: "active period start after end", input: validAddress(func(a *mailingaddress.MailingAddress) {
+			a.ActivePeriod = optioner.Some(time.DateTimeRange{
+				Start: time.MustParseDateTime("2024-12-31T23:59:59Z"),
+				End:   time.MustParseDateTime("2018-01-01T00:00:00Z"),
+			})
+		}), errs: []error{mailingaddress.ErrActivePeriod, time.ErrDateTimeRangeOrder}},
 	}
 
 	for _, tc := range tcs {
@@ -92,14 +111,32 @@ func Test_MailingAddress_Validate(t *testing.T) {
 }
 
 func Test_MailingAddress_JSON(t *testing.T) {
-	actual := validAddress(func(a *mailingaddress.MailingAddress) { a.PostalCode = optioner.Some("62701") })
+	actual := validAddress(func(a *mailingaddress.MailingAddress) {
+		a.PostalCode = optioner.Some("62701")
+		a.ActivePeriod = testActivePeriod()
+	})
 
 	raw, err := json.Marshal(actual)
 	assert.NoError(t, err)
 
+	var fields map[string]json.RawMessage
+	assert.NoError(t, json.Unmarshal(raw, &fields))
+	assert.Contains(t, fields, "active-period")
+	assert.JSONEq(t, `"2018-01-01T00:00:00Z/2024-12-31T23:59:59Z"`, string(fields["active-period"]))
+
 	var decoded mailingaddress.MailingAddress
 	assert.NoError(t, json.Unmarshal(raw, &decoded))
 	assert.Equal(t, actual, decoded)
+
+	// An absent Active Period is omitted, not written as null.
+	bare := validAddress(func(a *mailingaddress.MailingAddress) { a.PostalCode = optioner.Some("62701") })
+
+	raw, err = json.Marshal(bare)
+	assert.NoError(t, err)
+
+	fields = nil
+	assert.NoError(t, json.Unmarshal(raw, &fields))
+	assert.NotContains(t, fields, "active-period")
 
 	assert.Error(t, json.Unmarshal([]byte(`{"id":"`+testId+`","address-lines":[],"country":{}}`), &decoded))
 }
@@ -132,11 +169,17 @@ func Test_MailingAddressDto(t *testing.T) {
 		optioner.None[string](),
 		optioner.None[[]string](),
 		optioner.Some([]label.Label{l}),
+		testActivePeriod(),
 	)
 
 	dto := actual.ToDto()
 	assert.Equal(t, us.Id, dto.Country)
 	assert.Equal(t, optioner.Some([]id.ID{l.Id}), dto.Labels)
+	assert.Equal(t, testActivePeriod(), dto.ActivePeriod)
+
+	absent := dto
+	absent.ActivePeriod = optioner.None[time.DateTimeRange]()
+	assert.False(t, absent.ActivePeriod.Defined())
 
 	countries := mailingaddress.Func[id.ID, country.Country](func(key id.ID) (country.Country, error) { return us, nil })
 	labels := mailingaddress.Func[id.ID, label.Label](func(key id.ID) (label.Label, error) { return l, nil })

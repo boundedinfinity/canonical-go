@@ -10,6 +10,7 @@ import (
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/id"
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/label"
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/location/country"
+	"github.com/boundedinfinity/canonical-go/lang/go/canonical/measurement/time"
 	"github.com/boundedinfinity/canonical-go/lang/go/validation"
 	"github.com/boundedinfinity/go-commoner/errorer"
 	"github.com/boundedinfinity/go-commoner/functional/optioner"
@@ -44,6 +45,9 @@ var (
 	ErrLabels               = errorer.New("labels")
 	ErrSubdivisionCountry   = errorer.New("subdivision country")
 
+	// ErrActivePeriod is the Active Period field of MailingAddress.
+	ErrActivePeriod = errorer.New("active-period")
+
 	errIdFn                   = errorer.Func(ErrInvalid, id.ErrInvalid)
 	errNameFn                 = errorer.Func(ErrInvalid, ErrName)
 	errOrganizationFn         = errorer.Func(ErrInvalid, ErrOrganization)
@@ -57,6 +61,7 @@ var (
 	errDeliveryInstructionsFn = errorer.Func(ErrInvalid, ErrDeliveryInstructions)
 	errLabelsFn               = errorer.Func(ErrInvalid, ErrLabels)
 	errSubdivisionCountryFn   = errorer.Func(ErrInvalid, ErrSubdivisionCountry)
+	errActivePeriodFn         = errorer.Func(ErrInvalid, ErrActivePeriod)
 )
 
 // MailingAddress is a postal address for sending mail, in a form that works
@@ -75,6 +80,7 @@ type MailingAddress struct {
 	Country              country.Country                             `json:"country"`
 	DeliveryInstructions optioner.Option[[]string]                   `json:"delivery-instructions,omitzero"`
 	Labels               optioner.Option[[]label.Label]              `json:"labels,omitzero"`
+	ActivePeriod         optioner.Option[time.DateTimeRange]         `json:"active-period,omitzero"`
 }
 
 // Validate checks every field and returns all failures joined together. Each
@@ -166,6 +172,12 @@ func (this MailingAddress) Validate() error {
 		}
 	}
 
+	if this.ActivePeriod.Defined() {
+		if err := this.ActivePeriod.Get().Validate(); err != nil {
+			errs = append(errs, errActivePeriodFn("%w", err))
+		}
+	}
+
 	if this.Subdivision.Defined() && this.Subdivision.Get().Country.Id != this.Country.Id {
 		errs = append(errs, errSubdivisionCountryFn("subdivision country differs from the address country"))
 	}
@@ -217,6 +229,7 @@ func New(
 	sortingCode optioner.Option[string],
 	deliveryInstructions optioner.Option[[]string],
 	labels optioner.Option[[]label.Label],
+	activePeriod optioner.Option[time.DateTimeRange],
 ) (MailingAddress, error) {
 	address := MailingAddress{
 		Id:                   id.Random(),
@@ -231,6 +244,7 @@ func New(
 		Country:              country,
 		DeliveryInstructions: deliveryInstructions,
 		Labels:               labels,
+		ActivePeriod:         activePeriod,
 	}
 
 	if err := address.Validate(); err != nil {
@@ -253,8 +267,9 @@ func MustNew(
 	sortingCode optioner.Option[string],
 	deliveryInstructions optioner.Option[[]string],
 	labels optioner.Option[[]label.Label],
+	activePeriod optioner.Option[time.DateTimeRange],
 ) MailingAddress {
-	address, err := New(addressLines, country, name, organization, dependentLocality, locality, subdivision, postalCode, sortingCode, deliveryInstructions, labels)
+	address, err := New(addressLines, country, name, organization, dependentLocality, locality, subdivision, postalCode, sortingCode, deliveryInstructions, labels, activePeriod)
 
 	if err != nil {
 		panic(err)

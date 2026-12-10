@@ -10,6 +10,7 @@ import (
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/id"
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/label"
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/location/country"
+	"github.com/boundedinfinity/canonical-go/lang/go/canonical/measurement/time"
 	"github.com/boundedinfinity/canonical-go/lang/go/validation"
 	"github.com/boundedinfinity/go-commoner/errorer"
 	"github.com/boundedinfinity/go-commoner/functional/optioner"
@@ -19,20 +20,22 @@ var labelIdValidation = validation.Slice[id.ID]("labels").Min(1)
 
 // MailingAddressDto is the data transfer object for MailingAddress.
 // Subdivision, Country and Labels hold the IDs of the CountrySubdivision,
-// Country and label.Label records instead of the records.
+// Country and label.Label records instead of the records. Active Period is a
+// Date Time Range, which holds no entity references, so it is copied as-is.
 type MailingAddressDto struct {
-	Id                   id.ID                     `json:"id"`
-	Name                 optioner.Option[string]   `json:"name,omitzero"`
-	Organization         optioner.Option[string]   `json:"organization,omitzero"`
-	AddressLines         []string                  `json:"address-lines"`
-	DependentLocality    optioner.Option[string]   `json:"dependent-locality,omitzero"`
-	Locality             optioner.Option[string]   `json:"locality,omitzero"`
-	Subdivision          optioner.Option[id.ID]    `json:"subdivision,omitzero"`
-	PostalCode           optioner.Option[string]   `json:"postal-code,omitzero"`
-	SortingCode          optioner.Option[string]   `json:"sorting-code,omitzero"`
-	Country              id.ID                     `json:"country"`
-	DeliveryInstructions optioner.Option[[]string] `json:"delivery-instructions,omitzero"`
-	Labels               optioner.Option[[]id.ID]  `json:"labels,omitzero"`
+	Id                   id.ID                               `json:"id"`
+	Name                 optioner.Option[string]             `json:"name,omitzero"`
+	Organization         optioner.Option[string]             `json:"organization,omitzero"`
+	AddressLines         []string                            `json:"address-lines"`
+	DependentLocality    optioner.Option[string]             `json:"dependent-locality,omitzero"`
+	Locality             optioner.Option[string]             `json:"locality,omitzero"`
+	Subdivision          optioner.Option[id.ID]              `json:"subdivision,omitzero"`
+	PostalCode           optioner.Option[string]             `json:"postal-code,omitzero"`
+	SortingCode          optioner.Option[string]             `json:"sorting-code,omitzero"`
+	Country              id.ID                               `json:"country"`
+	DeliveryInstructions optioner.Option[[]string]           `json:"delivery-instructions,omitzero"`
+	Labels               optioner.Option[[]id.ID]            `json:"labels,omitzero"`
+	ActivePeriod         optioner.Option[time.DateTimeRange] `json:"active-period,omitzero"`
 }
 
 // Validate applies the MailingAddress rules, with Subdivision, Country and
@@ -123,6 +126,12 @@ func (this MailingAddressDto) Validate() error {
 		}
 	}
 
+	if this.ActivePeriod.Defined() {
+		if err := this.ActivePeriod.Get().Validate(); err != nil {
+			errs = append(errs, errActivePeriodFn("%w", err))
+		}
+	}
+
 	return errorer.Join(errs...)
 }
 
@@ -207,6 +216,7 @@ func (this MailingAddressDto) ToModel(
 		Country:              resolvedCountry,
 		DeliveryInstructions: this.DeliveryInstructions,
 		Labels:               resolvedLabels,
+		ActivePeriod:         this.ActivePeriod,
 	}
 
 	if err := address.Validate(); err != nil {
@@ -231,6 +241,7 @@ func (this MailingAddress) ToDto() MailingAddressDto {
 		Country:              this.Country.Id,
 		DeliveryInstructions: this.DeliveryInstructions,
 		Labels:               optioner.Map(this.Labels, func(l []label.Label) []id.ID { return labelIds(l) }),
+		ActivePeriod:         this.ActivePeriod,
 	}
 }
 

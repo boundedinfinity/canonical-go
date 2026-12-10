@@ -326,6 +326,7 @@ func readMailingAddress(ctx context.Context, q database.Querier, d database.Dial
 		Subdivision:       optioner.None[country.CountrySubdivision](),
 		Country:           country.Country{},
 		Labels:            optioner.None[[]label.Label](),
+		ActivePeriod:      row.ActivePeriod,
 	}
 
 	if row.SubdivisionId.Defined() {

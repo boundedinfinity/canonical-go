@@ -331,6 +331,10 @@ func CreateMailingAddressTables(ctx context.Context, q Querier, d Dialect) error
 		{Name: "address_lines", Kind: ChildStrings},
 		{Name: "delivery_instructions", Kind: ChildStrings},
 		{Name: "labels", Kind: ChildJoin, Target: "label"},
+		{Name: "active_period", Kind: ChildStruct, Columns: []Column{
+			{Name: "start", Kind: TextColumn},
+			{Name: "end", Kind: TextColumn},
+		}},
 	})
 }
 
@@ -373,7 +377,7 @@ func InsertMailingAddress(ctx context.Context, q Querier, d Dialect, value maili
 		return err
 	}
 
-	return nil
+	return replaceMailingAddressActivePeriod(ctx, q, d, rowid, value.ActivePeriod)
 }
 
 // UpdateMailingAddress rewrites a MailingAddress by ID, replacing its child rows.
@@ -420,7 +424,7 @@ func UpdateMailingAddress(ctx context.Context, q Querier, d Dialect, value maili
 		return err
 	}
 
-	return nil
+	return replaceMailingAddressActivePeriod(ctx, q, d, rowid, value.ActivePeriod)
 }
 
 // UpsertMailingAddress writes a MailingAddress by ID, inserting it when the row is missing.
@@ -461,11 +465,12 @@ func UpsertMailingAddress(ctx context.Context, q Querier, d Dialect, value maili
 		return err
 	}
 
-	return nil
+	return replaceMailingAddressActivePeriod(ctx, q, d, rowid, value.ActivePeriod)
 }
 
 // MailingAddressRow is a MailingAddress as stored: its own values plus the IDs of its
-// references. The repository resolves those IDs into models.
+// references. The repository resolves those IDs into models. The Active Period is
+// stored in its own child row.
 type MailingAddressRow struct {
 	Id                   id.ID
 	Name                 optioner.Option[string]
@@ -479,6 +484,7 @@ type MailingAddressRow struct {
 	LabelsIds            optioner.Option[[]id.ID]
 	AddressLines         []string
 	DeliveryInstructions optioner.Option[[]string]
+	ActivePeriod         optioner.Option[modeltime.DateTimeRange]
 }
 
 // GetMailingAddress reads a MailingAddress's own values and reference IDs by ID.
@@ -556,7 +562,125 @@ func GetMailingAddress(ctx context.Context, q Querier, d Dialect, key id.ID) (Ma
 
 	actual.DeliveryInstructions = deliveryInstructionsList
 
+	activePeriod, err := getMailingAddressActivePeriod(ctx, q, d, key)
+
+	if err != nil {
+		return MailingAddressRow{}, err
+	}
+
+	actual.ActivePeriod = activePeriod
+
 	return actual, nil
+}
+
+// replaceMailingAddressActivePeriod replaces the Active Period child row of a
+// MailingAddress. An absent option leaves no row.
+func replaceMailingAddressActivePeriod(ctx context.Context, q Querier, d Dialect, rowid int64, value optioner.Option[modeltime.DateTimeRange]) error {
+	quotedTable, err := d.Quote("mailing_address__active_period")
+
+	if err != nil {
+		return err
+	}
+
+	if err := deleteChildren(ctx, q, d, quotedTable, rowid); err != nil {
+		return fmt.Errorf("clearing mailing_address__active_period: %w", err)
+	}
+
+	if !value.Defined() {
+		return nil
+	}
+
+	p1, err := d.Placeholder(1)
+
+	if err != nil {
+		return err
+	}
+
+	p2, err := d.Placeholder(2)
+
+	if err != nil {
+		return err
+	}
+
+	p3, err := d.Placeholder(3)
+
+	if err != nil {
+		return err
+	}
+
+	if _, err := q.ExecContext(ctx,
+		fmt.Sprintf(
+			`INSERT INTO %s ("owner_rowid", "start", "end") VALUES (%s, %s, %s)`,
+			quotedTable, p1, p2, p3,
+		),
+		rowid, value.Get().Start.String(), value.Get().End.String(),
+	); err != nil {
+		return fmt.Errorf("inserting mailing_address__active_period: %w", err)
+	}
+
+	return nil
+}
+
+// getMailingAddressActivePeriod reads the Active Period child row of a
+// MailingAddress. No row means the option is absent.
+func getMailingAddressActivePeriod(ctx context.Context, q Querier, d Dialect, key id.ID) (optioner.Option[modeltime.DateTimeRange], error) {
+	none := optioner.None[modeltime.DateTimeRange]()
+
+	quotedTable, err := d.Quote("mailing_address__active_period")
+
+	if err != nil {
+		return none, err
+	}
+
+	quotedOwner, err := d.Quote("mailing_address")
+
+	if err != nil {
+		return none, err
+	}
+
+	p1, err := d.Placeholder(1)
+
+	if err != nil {
+		return none, err
+	}
+
+	var startRaw string
+	var endRaw string
+
+	err = q.QueryRowContext(ctx,
+		fmt.Sprintf(
+			`SELECT "start", "end" FROM %s WHERE "owner_rowid" = (SELECT "rowid" FROM %s WHERE "id" = %s)`,
+			quotedTable, quotedOwner, p1,
+		), key,
+	).Scan(&startRaw, &endRaw)
+
+	if err == sql.ErrNoRows {
+		return none, nil
+	}
+
+	if err != nil {
+		return none, err
+	}
+
+	start, err := modeltime.ParseDateTime(startRaw)
+
+	if err != nil {
+		return none, err
+	}
+
+	end, err := modeltime.ParseDateTime(endRaw)
+
+	if err != nil {
+		return none, err
+	}
+
+	period, err := modeltime.NewDateTimeRange(start, end)
+
+	if err != nil {
+		return none, err
+	}
+
+	return optioner.Some(period), nil
 }
 
 // DeleteMailingAddress deletes a MailingAddress by ID. Its children cascade.

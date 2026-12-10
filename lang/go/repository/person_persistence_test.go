@@ -215,6 +215,48 @@ func Test_Country_And_MailingAddress(t *testing.T) {
 			read, err := repo.Address().MailingAddress().Get(ctx, saved.Id)
 			require.NoError(t, err)
 			assert.Equal(t, saved, read)
+			assert.False(t, read.ActivePeriod.Defined())
+
+			// Populate every child at once — lines, delivery instructions,
+			// labels and the new Active Period — so a mis-ordered child write
+			// would empty one of them instead of going unnoticed.
+			customer, err := repo.Label().Save(ctx, sampleLabel("Billing"))
+			require.NoError(t, err)
+
+			full := saved
+			full.AddressLines = []string{"1 Main St", "Suite 200"}
+			full.DeliveryInstructions = optioner.Some([]string{"Leave at the side door"})
+			full.Labels = optioner.Some([]label.Label{customer})
+			full.ActivePeriod = optioner.Some(modeltime.MustNewDateTimeRange(
+				modeltime.MustParseDateTime("2018-01-01T00:00:00Z"),
+				modeltime.MustParseDateTime("2024-12-31T23:59:59Z"),
+			))
+
+			savedFull, err := repo.Address().MailingAddress().Save(ctx, full)
+			require.NoError(t, err)
+
+			readFull, err := repo.Address().MailingAddress().Get(ctx, savedFull.Id)
+			require.NoError(t, err)
+			assert.Equal(t, full.AddressLines, readFull.AddressLines)
+			assert.Equal(t, full.DeliveryInstructions, readFull.DeliveryInstructions)
+			require.True(t, readFull.Labels.Defined())
+			assert.Equal(t, customer.Id, readFull.Labels.Get()[0].Id)
+			assert.Equal(t, "2018-01-01T00:00:00Z/2024-12-31T23:59:59Z", readFull.ActivePeriod.Get().String())
+
+			// Dropping the Active Period removes only its child row.
+			withoutPeriod := readFull
+			withoutPeriod.ActivePeriod = optioner.None[modeltime.DateTimeRange]()
+
+			_, err = repo.Address().MailingAddress().Save(ctx, withoutPeriod)
+			require.NoError(t, err)
+
+			readFull, err = repo.Address().MailingAddress().Get(ctx, withoutPeriod.Id)
+			require.NoError(t, err)
+			assert.False(t, readFull.ActivePeriod.Defined())
+			assert.Equal(t, full.AddressLines, readFull.AddressLines)
+			assert.Equal(t, full.DeliveryInstructions, readFull.DeliveryInstructions)
+			require.True(t, readFull.Labels.Defined())
+			assert.Equal(t, customer.Id, readFull.Labels.Get()[0].Id)
 
 			subdivision := country.CountrySubdivision{
 				Country: savedCountry,
