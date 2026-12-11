@@ -2,6 +2,7 @@ package repository_test
 
 import (
 	"context"
+	"github.com/boundedinfinity/canonical-go/lang/go/resolve"
 	"testing"
 
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/address/email-address"
@@ -287,7 +288,7 @@ func Test_Affix_Load_And_Formatter(t *testing.T) {
 			prefixes, errs := affix.LoadPrefixes(ctx, affix.PrefixJSON)
 			var resolverIDs []id.ID
 
-			resolver := affix.Func[id.ID, affix.PrefixCategory](func(key id.ID) (affix.PrefixCategory, error) {
+			resolver := resolve.Func[id.ID, affix.PrefixCategory](func(key id.ID) (affix.PrefixCategory, error) {
 				return repo.Person().Affix().PrefixCategory().Resolve(key)
 			})
 

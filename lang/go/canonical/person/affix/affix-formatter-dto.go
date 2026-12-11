@@ -9,6 +9,7 @@ import (
 
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/id"
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/util/description"
+	"github.com/boundedinfinity/canonical-go/lang/go/resolve"
 	"github.com/boundedinfinity/go-commoner/errorer"
 	"github.com/boundedinfinity/go-commoner/functional/optioner"
 )
@@ -111,13 +112,13 @@ func (this *AffixFormatterDto) UnmarshalJSON(data []byte) error {
 // ToModel resolves Categories and returns the validated AffixFormatter. The
 // resolver returns a PrefixCategory or SuffixCategory, and the rebuilt model's
 // Validate checks that each matches Kind. A resolution failure wraps
-// ErrResolve. categories may be nil when Categories is absent.
-func (this AffixFormatterDto) ToModel(categories Resolver[id.ID, AffixCategory]) (AffixFormatter, error) {
+// resolve.ErrResolve. categories may be nil when Categories is absent.
+func (this AffixFormatterDto) ToModel(categories resolve.Resolver[id.ID, AffixCategory]) (AffixFormatter, error) {
 	if err := this.Validate(); err != nil {
 		return AffixFormatter{}, err
 	}
 
-	resolved, err := resolveOptionAll(categories, this.Categories)
+	resolved, err := resolve.OptionAll(categories, this.Categories)
 
 	if err != nil {
 		return AffixFormatter{}, fmt.Errorf("categories %w", err)

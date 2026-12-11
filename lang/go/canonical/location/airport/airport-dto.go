@@ -12,6 +12,7 @@ import (
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/measurement/length"
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/specification/iata"
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/specification/icao"
+	"github.com/boundedinfinity/canonical-go/lang/go/resolve"
 	"github.com/boundedinfinity/go-commoner/errorer"
 	"github.com/boundedinfinity/go-commoner/functional/optioner"
 )
@@ -96,12 +97,12 @@ func (this *AirportDto) UnmarshalJSON(data []byte) error {
 // ToModel resolves the references, in field order: the country, the geographic
 // coordinate's length unit, then the IATA and ICAO codes.
 func (this AirportDto) ToModel(
-	countries Resolver[id.ID, country.Country],
-	units Resolver[id.ID, length.LengthUnit],
-	iataCodes Resolver[id.ID, iata.AirportCode],
-	icaoCodes Resolver[id.ID, icao.LocationIndicator],
+	countries resolve.Resolver[id.ID, country.Country],
+	units resolve.Resolver[id.ID, length.LengthUnit],
+	iataCodes resolve.Resolver[id.ID, iata.AirportCode],
+	icaoCodes resolve.Resolver[id.ID, icao.LocationIndicator],
 ) (Airport, error) {
-	resolvedCountry, err := resolveOne(countries, this.Country)
+	resolvedCountry, err := resolve.One(countries, this.Country)
 
 	if err != nil {
 		return Airport{}, err
@@ -127,7 +128,7 @@ func (this AirportDto) ToModel(
 	}
 
 	if this.IATA.Defined() {
-		code, err := resolveOne(iataCodes, this.IATA.Get())
+		code, err := resolve.One(iataCodes, this.IATA.Get())
 
 		if err != nil {
 			return Airport{}, err
@@ -137,7 +138,7 @@ func (this AirportDto) ToModel(
 	}
 
 	if this.ICAO.Defined() {
-		code, err := resolveOne(icaoCodes, this.ICAO.Get())
+		code, err := resolve.One(icaoCodes, this.ICAO.Get())
 
 		if err != nil {
 			return Airport{}, err

@@ -5,6 +5,7 @@ package repository
 import (
 	"context"
 	"errors"
+	"github.com/boundedinfinity/canonical-go/lang/go/resolve"
 
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/id"
 	"github.com/boundedinfinity/canonical-go/lang/go/database"
@@ -16,6 +17,8 @@ import (
 )
 
 // languageRepository is the Language operations reachable through Repository.Language.
+var _ resolve.Resolver[id.ID, language.Language] = (*languageRepository)(nil)
+
 type languageRepository struct {
 	store
 }

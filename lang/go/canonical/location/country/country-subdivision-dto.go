@@ -9,6 +9,7 @@ import (
 
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/id"
 	iso31662 "github.com/boundedinfinity/canonical-go/lang/go/canonical/specification/iso/iso-3166-2"
+	"github.com/boundedinfinity/canonical-go/lang/go/resolve"
 	"github.com/boundedinfinity/go-commoner/errorer"
 	"github.com/boundedinfinity/go-commoner/functional/optioner"
 )
@@ -102,11 +103,11 @@ func (this *CountrySubdivisionDto) UnmarshalJSON(data []byte) error {
 
 // ToModel resolves Country and ISO31662, then checks the cross-field country
 // rule and validates the rebuilt CountrySubdivision. Every resolution failure
-// is reported and wraps ErrResolve. A resolver is only called when its
+// is reported and wraps resolve.ErrResolve. A resolver is only called when its
 // field is present, so the ISO resolver may be nil otherwise.
 func (this CountrySubdivisionDto) ToModel(
-	countries Resolver[id.ID, Country],
-	isoEntries Resolver[id.ID, iso31662.ISO31662],
+	countries resolve.Resolver[id.ID, Country],
+	isoEntries resolve.Resolver[id.ID, iso31662.ISO31662],
 ) (CountrySubdivision, error) {
 	if err := this.Validate(); err != nil {
 		return CountrySubdivision{}, err
@@ -114,13 +115,13 @@ func (this CountrySubdivisionDto) ToModel(
 
 	var errs []error
 
-	country, err := resolveOne(countries, this.Country)
+	country, err := resolve.One(countries, this.Country)
 
 	if err != nil {
 		errs = append(errs, fmt.Errorf("country %w", err))
 	}
 
-	isoEntry, err := resolveOption(isoEntries, this.ISO31662)
+	isoEntry, err := resolve.Option(isoEntries, this.ISO31662)
 
 	if err != nil {
 		errs = append(errs, fmt.Errorf("iso-3166-2 %w", err))

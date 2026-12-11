@@ -17,6 +17,7 @@ import (
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/measurement/time"
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/person/name"
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/util/description"
+	"github.com/boundedinfinity/canonical-go/lang/go/resolve"
 	"github.com/boundedinfinity/canonical-go/lang/go/validation"
 	"github.com/boundedinfinity/go-commoner/errorer"
 	"github.com/boundedinfinity/go-commoner/functional/optioner"
@@ -284,20 +285,20 @@ func (this *PersonDto) UnmarshalJSON(data []byte) error {
 }
 
 // ToModel resolves every reference in field order and returns the validated
-// Person. Every resolution failure is reported and wraps ErrResolve.
+// Person. Every resolution failure is reported and wraps resolve.ErrResolve.
 // Resolvers are only called when their field is present, so optional ones may
 // be nil otherwise.
 func (this PersonDto) ToModel(
-	names Resolver[id.ID, name.CategorizedName],
-	sexes Resolver[id.ID, Sex],
-	ethnicities Resolver[id.ID, Ethnicity],
-	dates Resolver[id.ID, time.CategorizedDate],
-	lengthUnits Resolver[id.ID, length.LengthUnit],
-	massUnits Resolver[id.ID, mass.MassUnit],
-	languages Resolver[id.ID, language.Language],
-	emailAddresses Resolver[id.ID, emailaddress.EmailAddress],
-	mailingAddresses Resolver[id.ID, mailingaddress.MailingAddress],
-	labels Resolver[id.ID, label.Label],
+	names resolve.Resolver[id.ID, name.CategorizedName],
+	sexes resolve.Resolver[id.ID, Sex],
+	ethnicities resolve.Resolver[id.ID, Ethnicity],
+	dates resolve.Resolver[id.ID, time.CategorizedDate],
+	lengthUnits resolve.Resolver[id.ID, length.LengthUnit],
+	massUnits resolve.Resolver[id.ID, mass.MassUnit],
+	languages resolve.Resolver[id.ID, language.Language],
+	emailAddresses resolve.Resolver[id.ID, emailaddress.EmailAddress],
+	mailingAddresses resolve.Resolver[id.ID, mailingaddress.MailingAddress],
+	labels resolve.Resolver[id.ID, label.Label],
 ) (Person, error) {
 	if err := this.Validate(); err != nil {
 		return Person{}, err
@@ -305,25 +306,25 @@ func (this PersonDto) ToModel(
 
 	var errs []error
 
-	resolvedNames, err := resolveAll(names, this.Names)
+	resolvedNames, err := resolve.All(names, this.Names)
 
 	if err != nil {
 		errs = append(errs, fmt.Errorf("names %w", err))
 	}
 
-	resolvedSex, err := resolveOption(sexes, this.Sex)
+	resolvedSex, err := resolve.Option(sexes, this.Sex)
 
 	if err != nil {
 		errs = append(errs, fmt.Errorf("sex %w", err))
 	}
 
-	resolvedEthnicity, err := resolveOption(ethnicities, this.Ethnicity)
+	resolvedEthnicity, err := resolve.Option(ethnicities, this.Ethnicity)
 
 	if err != nil {
 		errs = append(errs, fmt.Errorf("ethnicity %w", err))
 	}
 
-	resolvedDates, err := resolveOptionAll(dates, this.Dates)
+	resolvedDates, err := resolve.OptionAll(dates, this.Dates)
 
 	if err != nil {
 		errs = append(errs, fmt.Errorf("dates %w", err))
@@ -343,25 +344,25 @@ func (this PersonDto) ToModel(
 		measurement = optioner.None[BodyMeasurement]()
 	}
 
-	resolvedLanguages, err := resolveOptionAll(languages, this.Languages)
+	resolvedLanguages, err := resolve.OptionAll(languages, this.Languages)
 
 	if err != nil {
 		errs = append(errs, fmt.Errorf("languages %w", err))
 	}
 
-	resolvedEmails, err := resolveOptionAll(emailAddresses, this.EmailAddresses)
+	resolvedEmails, err := resolve.OptionAll(emailAddresses, this.EmailAddresses)
 
 	if err != nil {
 		errs = append(errs, fmt.Errorf("email-addresses %w", err))
 	}
 
-	resolvedMailings, err := resolveOptionAll(mailingAddresses, this.MailingAddresses)
+	resolvedMailings, err := resolve.OptionAll(mailingAddresses, this.MailingAddresses)
 
 	if err != nil {
 		errs = append(errs, fmt.Errorf("mailing-addresses %w", err))
 	}
 
-	resolvedLabels, err := resolveOptionAll(labels, this.Labels)
+	resolvedLabels, err := resolve.OptionAll(labels, this.Labels)
 
 	if err != nil {
 		errs = append(errs, fmt.Errorf("labels %w", err))

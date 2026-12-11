@@ -2,6 +2,7 @@ package mailingaddress_test
 
 import (
 	"encoding/json"
+	"github.com/boundedinfinity/canonical-go/lang/go/resolve"
 	"strings"
 	"testing"
 
@@ -181,13 +182,13 @@ func Test_MailingAddressDto(t *testing.T) {
 	absent.ActivePeriod = optioner.None[time.DateTimeRange]()
 	assert.False(t, absent.ActivePeriod.Defined())
 
-	countries := mailingaddress.Func[id.ID, country.Country](func(key id.ID) (country.Country, error) { return us, nil })
-	labels := mailingaddress.Func[id.ID, label.Label](func(key id.ID) (label.Label, error) { return l, nil })
+	countries := resolve.Func[id.ID, country.Country](func(key id.ID) (country.Country, error) { return us, nil })
+	labels := resolve.Func[id.ID, label.Label](func(key id.ID) (label.Label, error) { return l, nil })
 
 	model, err := dto.ToModel(nil, countries, labels)
 	assert.NoError(t, err)
 	assert.Equal(t, actual, model)
 
 	_, err = dto.ToModel(nil, nil, labels)
-	assert.ErrorIs(t, err, mailingaddress.ErrResolve)
+	assert.ErrorIs(t, err, resolve.ErrResolve)
 }

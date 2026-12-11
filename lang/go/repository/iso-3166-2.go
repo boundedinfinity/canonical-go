@@ -5,6 +5,7 @@ package repository
 import (
 	"context"
 	"errors"
+	"github.com/boundedinfinity/canonical-go/lang/go/resolve"
 
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/id"
 	iso3166 "github.com/boundedinfinity/canonical-go/lang/go/canonical/specification/iso/iso-3166"
@@ -14,6 +15,8 @@ import (
 )
 
 // iso31662Repository is the ISO31662 operations reachable through Repository.ISO31662.
+var _ resolve.Resolver[id.ID, iso31662.ISO31662] = (*iso31662Repository)(nil)
+
 type iso31662Repository struct {
 	store
 }

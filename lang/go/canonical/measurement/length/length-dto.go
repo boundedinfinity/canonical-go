@@ -5,6 +5,7 @@ package length
 
 import (
 	"encoding/json"
+	"github.com/boundedinfinity/canonical-go/lang/go/resolve"
 	"math"
 
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/id"
@@ -66,12 +67,12 @@ func (this *LengthDto) UnmarshalJSON(data []byte) error {
 }
 
 // ToModel resolves Unit and returns the validated Length.
-func (this LengthDto) ToModel(units Resolver[id.ID, LengthUnit]) (Length, error) {
+func (this LengthDto) ToModel(units resolve.Resolver[id.ID, LengthUnit]) (Length, error) {
 	if err := this.Validate(); err != nil {
 		return ZeroLength, err
 	}
 
-	unit, err := resolveOne(units, this.Unit)
+	unit, err := resolve.One(units, this.Unit)
 
 	if err != nil {
 		return ZeroLength, err

@@ -2,6 +2,7 @@ package physicalid_test
 
 import (
 	"encoding/json"
+	"github.com/boundedinfinity/canonical-go/lang/go/resolve"
 	"testing"
 
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/credential/physical/driver-license"
@@ -164,16 +165,16 @@ func Test_PhysicalID_DTO(t *testing.T) {
 	assert.Equal(t, actual, viaJSON)
 }
 
-func licenseResolver() physicalid.Resolver[id.ID, driverlicense.DriverLicense] {
-	return physicalid.Func[id.ID, driverlicense.DriverLicense](func(key id.ID) (driverlicense.DriverLicense, error) {
+func licenseResolver() resolve.Resolver[id.ID, driverlicense.DriverLicense] {
+	return resolve.Func[id.ID, driverlicense.DriverLicense](func(key id.ID) (driverlicense.DriverLicense, error) {
 		value := sampleLicense()
 		value.Id = key
 		return value, nil
 	})
 }
 
-func passportResolver() physicalid.Resolver[id.ID, passport.Passport] {
-	return physicalid.Func[id.ID, passport.Passport](func(key id.ID) (passport.Passport, error) {
+func passportResolver() resolve.Resolver[id.ID, passport.Passport] {
+	return resolve.Func[id.ID, passport.Passport](func(key id.ID) (passport.Passport, error) {
 		value := samplePassport()
 		value.Id = key
 		return value, nil

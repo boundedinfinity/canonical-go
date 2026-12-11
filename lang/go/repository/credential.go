@@ -14,11 +14,14 @@ import (
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/credential/digital/username-password"
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/id"
 	"github.com/boundedinfinity/canonical-go/lang/go/database"
+	"github.com/boundedinfinity/canonical-go/lang/go/resolve"
 	"github.com/boundedinfinity/go-commoner/functional/optioner"
 )
 
 // accessTokenRepository is the AccessToken operations reachable through
 // Repository.Credential().AccessToken().
+var _ resolve.Resolver[id.ID, accesstoken.AccessToken] = (*accessTokenRepository)(nil)
+
 type accessTokenRepository struct {
 	store
 }
@@ -148,6 +151,8 @@ func readAccessToken(ctx context.Context, q database.Querier, d database.Dialect
 
 // bearerTokenRepository is the BearerToken operations reachable through
 // Repository.Credential().BearerToken().
+var _ resolve.Resolver[id.ID, bearertoken.BearerToken] = (*bearerTokenRepository)(nil)
+
 type bearerTokenRepository struct {
 	store
 }
@@ -276,6 +281,8 @@ func readBearerToken(ctx context.Context, q database.Querier, d database.Dialect
 
 // refreshTokenRepository is the RefreshToken operations reachable through
 // Repository.Credential().RefreshToken().
+var _ resolve.Resolver[id.ID, refreshtoken.RefreshToken] = (*refreshTokenRepository)(nil)
+
 type refreshTokenRepository struct {
 	store
 }
@@ -517,7 +524,7 @@ type usernamePasswordRepository struct {
 	store
 }
 
-var _ usernamepassword.Resolver[id.ID, usernamepassword.UsernamePassword] = (*usernamePasswordRepository)(nil)
+var _ resolve.Resolver[id.ID, usernamepassword.UsernamePassword] = (*usernamePasswordRepository)(nil)
 
 // Save validates the model, assigns an ID when it is Nil, and writes it.
 func (this *usernamePasswordRepository) Save(ctx context.Context, value usernamepassword.UsernamePassword) (usernamepassword.UsernamePassword, error) {

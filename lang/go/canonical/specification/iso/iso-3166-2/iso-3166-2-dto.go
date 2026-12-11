@@ -9,6 +9,7 @@ import (
 
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/id"
 	iso3166 "github.com/boundedinfinity/canonical-go/lang/go/canonical/specification/iso/iso-3166"
+	"github.com/boundedinfinity/canonical-go/lang/go/resolve"
 	"github.com/boundedinfinity/go-commoner/errorer"
 	"github.com/boundedinfinity/go-commoner/functional/optioner"
 )
@@ -132,11 +133,11 @@ func (this *ISO31662Dto) UnmarshalJSON(data []byte) error {
 
 // ToModel resolves Country (by Alpha2Code) and Parent (by Code) and returns the
 // validated ISO31662. Every resolution failure is reported and wraps
-// ErrResolve. The subdivisions resolver is only called when Parent is
+// resolve.ErrResolve. The subdivisions resolver is only called when Parent is
 // present, so it may be nil otherwise.
 func (this ISO31662Dto) ToModel(
-	countries Resolver[string, iso3166.ISO3166],
-	subdivisions Resolver[string, ISO31662],
+	countries resolve.Resolver[string, iso3166.ISO3166],
+	subdivisions resolve.Resolver[string, ISO31662],
 ) (ISO31662, error) {
 	if err := this.Validate(); err != nil {
 		return ISO31662{}, err
@@ -144,13 +145,13 @@ func (this ISO31662Dto) ToModel(
 
 	var errs []error
 
-	country, err := resolveOne(countries, this.Country)
+	country, err := resolve.One(countries, this.Country)
 
 	if err != nil {
 		errs = append(errs, fmt.Errorf("country %w", err))
 	}
 
-	parent, err := resolveOption(subdivisions, this.Parent)
+	parent, err := resolve.Option(subdivisions, this.Parent)
 
 	if err != nil {
 		errs = append(errs, fmt.Errorf("parent %w", err))

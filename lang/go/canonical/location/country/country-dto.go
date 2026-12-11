@@ -6,6 +6,7 @@ package country
 import (
 	"encoding/json"
 	"fmt"
+	"github.com/boundedinfinity/canonical-go/lang/go/resolve"
 	"regexp"
 
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/id"
@@ -113,12 +114,12 @@ func (this *CountryDto) UnmarshalJSON(data []byte) error {
 }
 
 // ToModel resolves ISO3166 and Commonwealth and returns the validated Country.
-// Every resolution failure is reported and wraps ErrResolve. A
+// Every resolution failure is reported and wraps resolve.ErrResolve. A
 // resolver is only called when its field is present, so it may be nil
 // otherwise.
 func (this CountryDto) ToModel(
-	codes Resolver[string, iso3166.ISO3166],
-	commonwealth Resolver[id.ID, cc.CountryCode],
+	codes resolve.Resolver[string, iso3166.ISO3166],
+	commonwealth resolve.Resolver[id.ID, cc.CountryCode],
 ) (Country, error) {
 	if err := this.Validate(); err != nil {
 		return Country{}, err
@@ -126,13 +127,13 @@ func (this CountryDto) ToModel(
 
 	var errs []error
 
-	isoEntry, err := resolveOption(codes, this.ISO3166)
+	isoEntry, err := resolve.Option(codes, this.ISO3166)
 
 	if err != nil {
 		errs = append(errs, fmt.Errorf("iso-3166-1 %w", err))
 	}
 
-	commonwealthEntry, err := resolveOption(commonwealth, this.Commonwealth)
+	commonwealthEntry, err := resolve.Option(commonwealth, this.Commonwealth)
 
 	if err != nil {
 		errs = append(errs, fmt.Errorf("commonwealth-sport-country-code %w", err))

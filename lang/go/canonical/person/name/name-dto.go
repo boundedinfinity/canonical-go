@@ -10,6 +10,7 @@ import (
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/id"
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/label"
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/person/affix"
+	"github.com/boundedinfinity/canonical-go/lang/go/resolve"
 	"github.com/boundedinfinity/canonical-go/lang/go/validation"
 	"github.com/boundedinfinity/go-commoner/errorer"
 	"github.com/boundedinfinity/go-commoner/functional/optioner"
@@ -159,13 +160,13 @@ func (this *NameDto) UnmarshalJSON(data []byte) error {
 }
 
 // ToModel resolves Prefixes, Suffixes and Labels and returns the validated
-// Name. Every resolution failure is reported and wraps ErrResolve.
+// Name. Every resolution failure is reported and wraps resolve.ErrResolve.
 // A resolver is only called when its field is present, so it may be nil
 // otherwise.
 func (this NameDto) ToModel(
-	prefixes Resolver[id.ID, affix.Prefix],
-	suffixes Resolver[id.ID, affix.Suffix],
-	labels Resolver[id.ID, label.Label],
+	prefixes resolve.Resolver[id.ID, affix.Prefix],
+	suffixes resolve.Resolver[id.ID, affix.Suffix],
+	labels resolve.Resolver[id.ID, label.Label],
 ) (Name, error) {
 	if err := this.Validate(); err != nil {
 		return Name{}, err
@@ -173,19 +174,19 @@ func (this NameDto) ToModel(
 
 	var errs []error
 
-	resolvedPrefixes, err := resolveOptionAll(prefixes, this.Prefixes)
+	resolvedPrefixes, err := resolve.OptionAll(prefixes, this.Prefixes)
 
 	if err != nil {
 		errs = append(errs, fmt.Errorf("prefixes %w", err))
 	}
 
-	resolvedSuffixes, err := resolveOptionAll(suffixes, this.Suffixes)
+	resolvedSuffixes, err := resolve.OptionAll(suffixes, this.Suffixes)
 
 	if err != nil {
 		errs = append(errs, fmt.Errorf("suffixes %w", err))
 	}
 
-	resolvedLabels, err := resolveOptionAll(labels, this.Labels)
+	resolvedLabels, err := resolve.OptionAll(labels, this.Labels)
 
 	if err != nil {
 		errs = append(errs, fmt.Errorf("labels %w", err))

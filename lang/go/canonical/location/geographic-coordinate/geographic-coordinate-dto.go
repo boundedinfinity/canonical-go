@@ -8,6 +8,7 @@ import (
 
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/id"
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/measurement/length"
+	"github.com/boundedinfinity/canonical-go/lang/go/resolve"
 	"github.com/boundedinfinity/go-commoner/functional/optioner"
 )
 
@@ -71,7 +72,7 @@ func (this *GeographicCoordinateDto) UnmarshalJSON(data []byte) error {
 
 // ToModel resolves the accuracy's length unit and returns the validated
 // GeographicCoordinate.
-func (this GeographicCoordinateDto) ToModel(units Resolver[id.ID, length.LengthUnit]) (GeographicCoordinate, error) {
+func (this GeographicCoordinateDto) ToModel(units resolve.Resolver[id.ID, length.LengthUnit]) (GeographicCoordinate, error) {
 	coordinate := GeographicCoordinate{
 		Latitude:  this.Latitude,
 		Longitude: this.Longitude,

@@ -107,13 +107,16 @@ holds a `height` (a Length). In the Person DTO, it is a Length DTO:
   same as the model. It reports failures with the model's sentinels
   (`ErrInvalid`, `ErrPrefixes`, etc.).
 - `Xxx.ToDto() XxxDto` converts a model to its DTO.
-- `XxxDto.ToModel(...) (Xxx, error)` converts back. It takes one `Resolver[K, T]`
-  per referenced model type, in field order, declared by the model's own package
-  in `lang/go/canonical/<path>/resolver.go` (there is no shared `resolver`
-  package — see [ADR 0003](/docs/adr/0003-repository-over-models.md)), where `K`
-  is the reference's key type: `id.ID`, or the
+- `XxxDto.ToModel(...) (Xxx, error)` converts back. It takes one
+  `resolve.Resolver[K, T]` per referenced model type, in field order, from the
+  shared `lang/go/resolve` package (see [ADR 0007](/docs/adr/0007-shared-resolver-package.md)),
+  where `K` is the reference's key type: `id.ID`, or the
   [Natural Key](natural-key.md)'s type. A struct DTO form's references count
   toward its owner's resolvers. A DTO with no references has `ToModel()` with
   no arguments.
-- Resolution failures wrap the package's own `ErrResolve` and the resolver's
-  error.
+- `resolve` also supplies the `Func[K, T]` adapter the tests build resolvers
+  with, and the helpers `One`, `All`, `Option` and `OptionAll`. A repository
+  implements `Resolver` for the entity it serves and asserts it next to its type:
+  `var _ resolve.Resolver[id.ID, passport.Passport] = (*passportRepository)(nil)`.
+- Resolution failures wrap `resolve.ErrResolve` and the resolver's error; a nil
+  resolver wraps `resolve.ErrNoResolver`.

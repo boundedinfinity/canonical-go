@@ -9,6 +9,7 @@ import (
 
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/id"
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/util/description"
+	"github.com/boundedinfinity/canonical-go/lang/go/resolve"
 	"github.com/boundedinfinity/go-commoner/errorer"
 	"github.com/boundedinfinity/go-commoner/functional/optioner"
 )
@@ -98,13 +99,13 @@ func (this *SuffixDto) UnmarshalJSON(data []byte) error {
 }
 
 // ToModel resolves Category and returns the validated Suffix. A resolution
-// failure wraps ErrResolve.
-func (this SuffixDto) ToModel(categories Resolver[id.ID, SuffixCategory]) (Suffix, error) {
+// failure wraps resolve.ErrResolve.
+func (this SuffixDto) ToModel(categories resolve.Resolver[id.ID, SuffixCategory]) (Suffix, error) {
 	if err := this.Validate(); err != nil {
 		return Suffix{}, err
 	}
 
-	category, err := resolveOne(categories, this.Category)
+	category, err := resolve.One(categories, this.Category)
 
 	if err != nil {
 		return Suffix{}, fmt.Errorf("category %w", err)

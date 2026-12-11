@@ -3,6 +3,7 @@ package affix_test
 import (
 	"encoding/json"
 	"errors"
+	"github.com/boundedinfinity/canonical-go/lang/go/resolve"
 	"testing"
 
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/id"
@@ -80,7 +81,7 @@ func Test_AffixFormatterDto_ToModel(t *testing.T) {
 	invalidCategory := affix.PrefixCategory{Id: id.Random()}
 	errNotFound := errors.New("not found")
 
-	categories := affix.Func[id.ID, affix.AffixCategory](func(i id.ID) (affix.AffixCategory, error) {
+	categories := resolve.Func[id.ID, affix.AffixCategory](func(i id.ID) (affix.AffixCategory, error) {
 		switch i {
 		case common.Id:
 			return common, nil
@@ -106,7 +107,7 @@ func Test_AffixFormatterDto_ToModel(t *testing.T) {
 	tcs := []struct {
 		name       string
 		input      affix.AffixFormatterDto
-		categories affix.Resolver[id.ID, affix.AffixCategory]
+		categories resolve.Resolver[id.ID, affix.AffixCategory]
 		expected   affix.AffixFormatter
 		errs       []error
 	}{
@@ -123,7 +124,7 @@ func Test_AffixFormatterDto_ToModel(t *testing.T) {
 			name:       "unknown category",
 			input:      withCategories(prefixes, id.Random()),
 			categories: categories,
-			errs:       []error{affix.ErrResolve, errNotFound},
+			errs:       []error{resolve.ErrResolve, errNotFound},
 		},
 		{
 			name:       "invalid resolved category",

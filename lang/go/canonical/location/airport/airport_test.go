@@ -1,6 +1,7 @@
 package airport_test
 
 import (
+	"github.com/boundedinfinity/canonical-go/lang/go/resolve"
 	"testing"
 
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/id"
@@ -36,10 +37,10 @@ func Test_Airport_RoundTrip(t *testing.T) {
 	dto := actual.ToDto()
 	assert.Equal(t, countryValue.Id, dto.Country)
 
-	countries := airport.Func[id.ID, country.Country](func(id.ID) (country.Country, error) { return countryValue, nil })
-	units := airport.Func[id.ID, length.LengthUnit](func(id.ID) (length.LengthUnit, error) { return length.LengthUnit{}, nil })
-	iataCodes := airport.Func[id.ID, iata.AirportCode](func(id.ID) (iata.AirportCode, error) { return iataCode, nil })
-	icaoCodes := airport.Func[id.ID, icao.LocationIndicator](func(id.ID) (icao.LocationIndicator, error) { return icaoCode, nil })
+	countries := resolve.Func[id.ID, country.Country](func(id.ID) (country.Country, error) { return countryValue, nil })
+	units := resolve.Func[id.ID, length.LengthUnit](func(id.ID) (length.LengthUnit, error) { return length.LengthUnit{}, nil })
+	iataCodes := resolve.Func[id.ID, iata.AirportCode](func(id.ID) (iata.AirportCode, error) { return iataCode, nil })
+	icaoCodes := resolve.Func[id.ID, icao.LocationIndicator](func(id.ID) (icao.LocationIndicator, error) { return icaoCode, nil })
 
 	model, err := dto.ToModel(countries, units, iataCodes, icaoCodes)
 	assert.NoError(t, err)

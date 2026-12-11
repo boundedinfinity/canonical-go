@@ -5,6 +5,7 @@ package repository
 import (
 	"context"
 	"errors"
+	"github.com/boundedinfinity/canonical-go/lang/go/resolve"
 
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/id"
 	"github.com/boundedinfinity/canonical-go/lang/go/database"
@@ -17,6 +18,8 @@ import (
 )
 
 // countryRepository is the Country operations reachable through Repository.Country.
+var _ resolve.Resolver[id.ID, country.Country] = (*countryRepository)(nil)
+
 type countryRepository struct {
 	store
 }
@@ -185,6 +188,8 @@ func readCountry(ctx context.Context, q database.Querier, d database.Dialect, ke
 }
 
 // countrySubdivisionRepository is the CountrySubdivision operations reachable through Repository.CountrySubdivision.
+var _ resolve.Resolver[id.ID, country.CountrySubdivision] = (*countrySubdivisionRepository)(nil)
+
 type countrySubdivisionRepository struct {
 	store
 }

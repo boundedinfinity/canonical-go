@@ -3,6 +3,7 @@ package iso31662_test
 import (
 	"encoding/json"
 	"errors"
+	"github.com/boundedinfinity/canonical-go/lang/go/resolve"
 	"testing"
 
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/id"
@@ -278,26 +279,26 @@ func Test_ISO31662Dto_ToModel_invalid_dto(t *testing.T) {
 func Test_ISO31662Dto_ToModel_resolve_failures(t *testing.T) {
 	errNotFound := errors.New("not found")
 
-	failingCountries := iso31662.Func[string, iso3166.ISO3166](func(string) (iso3166.ISO3166, error) {
+	failingCountries := resolve.Func[string, iso3166.ISO3166](func(string) (iso3166.ISO3166, error) {
 		return iso3166.ISO3166{}, errNotFound
 	})
 
-	failingSubdivisions := iso31662.Func[string, iso31662.ISO31662](func(string) (iso31662.ISO31662, error) {
+	failingSubdivisions := resolve.Func[string, iso31662.ISO31662](func(string) (iso31662.ISO31662, error) {
 		return iso31662.ISO31662{}, errNotFound
 	})
 
 	t.Run("country not found", func(tt *testing.T) {
 		_, err := validDto().ToModel(failingCountries, iso31662.ISOs)
 		require.Error(tt, err)
-		assert.ErrorIs(tt, err, iso31662.ErrResolve)
+		assert.ErrorIs(tt, err, resolve.ErrResolve)
 		assert.ErrorIs(tt, err, errNotFound)
 	})
 
 	t.Run("nil countries resolver", func(tt *testing.T) {
 		_, err := validDto().ToModel(nil, iso31662.ISOs)
 		require.Error(tt, err)
-		assert.ErrorIs(tt, err, iso31662.ErrResolve)
-		assert.ErrorIs(tt, err, iso31662.ErrNoResolver)
+		assert.ErrorIs(tt, err, resolve.ErrResolve)
+		assert.ErrorIs(tt, err, resolve.ErrNoResolver)
 	})
 
 	t.Run("parent not found", func(tt *testing.T) {
@@ -306,7 +307,7 @@ func Test_ISO31662Dto_ToModel_resolve_failures(t *testing.T) {
 
 		_, err := dto.ToModel(iso3166.CountryCodes, failingSubdivisions)
 		require.Error(tt, err)
-		assert.ErrorIs(tt, err, iso31662.ErrResolve)
+		assert.ErrorIs(tt, err, resolve.ErrResolve)
 		assert.ErrorIs(tt, err, errNotFound)
 	})
 
@@ -316,8 +317,8 @@ func Test_ISO31662Dto_ToModel_resolve_failures(t *testing.T) {
 
 		_, err := dto.ToModel(iso3166.CountryCodes, nil)
 		require.Error(tt, err)
-		assert.ErrorIs(tt, err, iso31662.ErrResolve)
-		assert.ErrorIs(tt, err, iso31662.ErrNoResolver)
+		assert.ErrorIs(tt, err, resolve.ErrResolve)
+		assert.ErrorIs(tt, err, resolve.ErrNoResolver)
 	})
 
 	t.Run("no parent needs no subdivisions resolver", func(tt *testing.T) {

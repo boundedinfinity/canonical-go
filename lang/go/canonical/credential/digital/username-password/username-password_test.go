@@ -2,6 +2,7 @@ package usernamepassword_test
 
 import (
 	"encoding/json"
+	"github.com/boundedinfinity/canonical-go/lang/go/resolve"
 	"strings"
 	"testing"
 
@@ -128,10 +129,10 @@ func Test_UsernamePassword_JSON_and_DTO(t *testing.T) {
 	assert.NoError(t, json.Unmarshal(raw, &decoded))
 	assert.Equal(t, actual, decoded)
 
-	challenges := usernamepassword.Func[idpkg.ID, challengedata.ChallengeData](func(key idpkg.ID) (challengedata.ChallengeData, error) {
+	challenges := resolve.Func[idpkg.ID, challengedata.ChallengeData](func(key idpkg.ID) (challengedata.ChallengeData, error) {
 		return challenge, nil
 	})
-	emails := usernamepassword.Func[idpkg.ID, emailaddress.EmailAddress](func(key idpkg.ID) (emailaddress.EmailAddress, error) {
+	emails := resolve.Func[idpkg.ID, emailaddress.EmailAddress](func(key idpkg.ID) (emailaddress.EmailAddress, error) {
 		return email, nil
 	})
 

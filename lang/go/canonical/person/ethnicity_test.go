@@ -2,6 +2,7 @@ package person_test
 
 import (
 	"encoding/json"
+	"github.com/boundedinfinity/canonical-go/lang/go/resolve"
 	"strings"
 	"testing"
 
@@ -113,9 +114,9 @@ func Test_Ethnicity_JSON_and_DTO(t *testing.T) {
 	dto := actual.ToDto()
 	assert.Equal(t, optioner.Some(hispanicOMB().Id), dto.OMBSPD15)
 
-	ombs := person.Func[id.ID, omb.OMBSPD15](func(id.ID) (omb.OMBSPD15, error) { return hispanicOMB(), nil })
-	cdcs := person.Func[id.ID, cdc.CDCRaceAndEthnicity](func(id.ID) (cdc.CDCRaceAndEthnicity, error) { return mexicanCDC(), nil })
-	oness := person.Func[id.ID, ons.ONSEthnicGroup2021](func(id.ID) (ons.ONSEthnicGroup2021, error) { return indianONS(), nil })
+	ombs := resolve.Func[id.ID, omb.OMBSPD15](func(id.ID) (omb.OMBSPD15, error) { return hispanicOMB(), nil })
+	cdcs := resolve.Func[id.ID, cdc.CDCRaceAndEthnicity](func(id.ID) (cdc.CDCRaceAndEthnicity, error) { return mexicanCDC(), nil })
+	oness := resolve.Func[id.ID, ons.ONSEthnicGroup2021](func(id.ID) (ons.ONSEthnicGroup2021, error) { return indianONS(), nil })
 
 	model, err := dto.ToModel(ombs, cdcs, oness)
 	assert.NoError(t, err)

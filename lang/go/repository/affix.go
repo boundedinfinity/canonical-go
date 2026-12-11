@@ -10,9 +10,12 @@ import (
 	"github.com/boundedinfinity/canonical-go/lang/go/database"
 
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/person/affix"
+	"github.com/boundedinfinity/canonical-go/lang/go/resolve"
 )
 
 // prefixCategoryRepository is the PrefixCategory operations reachable through Repository.PrefixCategory.
+var _ resolve.Resolver[id.ID, affix.PrefixCategory] = (*prefixCategoryRepository)(nil)
+
 type prefixCategoryRepository struct {
 	store
 }
@@ -126,6 +129,8 @@ func readPrefixCategory(ctx context.Context, q database.Querier, d database.Dial
 }
 
 // suffixCategoryRepository is the SuffixCategory operations reachable through Repository.SuffixCategory.
+var _ resolve.Resolver[id.ID, affix.SuffixCategory] = (*suffixCategoryRepository)(nil)
+
 type suffixCategoryRepository struct {
 	store
 }
@@ -239,6 +244,8 @@ func readSuffixCategory(ctx context.Context, q database.Querier, d database.Dial
 }
 
 // prefixRepository is the Prefix operations reachable through Repository.Prefix.
+var _ resolve.Resolver[id.ID, affix.Prefix] = (*prefixRepository)(nil)
+
 type prefixRepository struct {
 	store
 }
@@ -383,6 +390,8 @@ func readPrefix(ctx context.Context, q database.Querier, d database.Dialect, key
 }
 
 // suffixRepository is the Suffix operations reachable through Repository.Suffix.
+var _ resolve.Resolver[id.ID, affix.Suffix] = (*suffixRepository)(nil)
+
 type suffixRepository struct {
 	store
 }
@@ -579,7 +588,7 @@ func (this *suffixCategoryRepository) Load(ctx context.Context) error {
 // Load saves the embedded prefixes after their categories. It never deletes.
 func (this *prefixRepository) Load(ctx context.Context) error {
 	values, errs := affix.LoadPrefixes(ctx, affix.PrefixJSON)
-	resolver := affix.Func[id.ID, affix.PrefixCategory](func(key id.ID) (affix.PrefixCategory, error) {
+	resolver := resolve.Func[id.ID, affix.PrefixCategory](func(key id.ID) (affix.PrefixCategory, error) {
 		return readPrefixCategory(ctx, this.db, this.dialect, key)
 	})
 
@@ -607,7 +616,7 @@ func (this *prefixRepository) Load(ctx context.Context) error {
 // Load saves the embedded suffixes after their categories. It never deletes.
 func (this *suffixRepository) Load(ctx context.Context) error {
 	values, errs := affix.LoadSuffixes(ctx, affix.SuffixJSON)
-	resolver := affix.Func[id.ID, affix.SuffixCategory](func(key id.ID) (affix.SuffixCategory, error) {
+	resolver := resolve.Func[id.ID, affix.SuffixCategory](func(key id.ID) (affix.SuffixCategory, error) {
 		return readSuffixCategory(ctx, this.db, this.dialect, key)
 	})
 

@@ -2,6 +2,7 @@ package person_test
 
 import (
 	"encoding/json"
+	"github.com/boundedinfinity/canonical-go/lang/go/resolve"
 	"testing"
 
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/id"
@@ -90,8 +91,8 @@ func Test_BodyMeasurement_JSON_and_DTO(t *testing.T) {
 	assert.Equal(t, actual, decoded)
 
 	dto := actual.ToDto()
-	lengthUnits := person.Func[id.ID, length.LengthUnit](func(id.ID) (length.LengthUnit, error) { return meter, nil })
-	massUnits := person.Func[id.ID, mass.MassUnit](func(id.ID) (mass.MassUnit, error) { return kg, nil })
+	lengthUnits := resolve.Func[id.ID, length.LengthUnit](func(id.ID) (length.LengthUnit, error) { return meter, nil })
+	massUnits := resolve.Func[id.ID, mass.MassUnit](func(id.ID) (mass.MassUnit, error) { return kg, nil })
 
 	model, err := dto.ToModel(lengthUnits, massUnits)
 	assert.NoError(t, err)

@@ -5,6 +5,7 @@ package repository
 import (
 	"context"
 	"errors"
+	"github.com/boundedinfinity/canonical-go/lang/go/resolve"
 
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/address/email-address"
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/address/mailing-address"
@@ -22,6 +23,8 @@ import (
 
 // personRepository is the Person model's namespace: it saves a person together
 // with the parts the person owns, and resolves its references on read.
+var _ resolve.Resolver[id.ID, person.Person] = (*personRepository)(nil)
+
 type personRepository struct {
 	store
 }

@@ -11,6 +11,7 @@ import (
 	hl7administrativegender "github.com/boundedinfinity/canonical-go/lang/go/canonical/specification/hl7/hl7-administrative-gender"
 	isoiec5218 "github.com/boundedinfinity/canonical-go/lang/go/canonical/specification/iso/iso-iec-5218"
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/util/description"
+	"github.com/boundedinfinity/canonical-go/lang/go/resolve"
 	"github.com/boundedinfinity/go-commoner/errorer"
 	"github.com/boundedinfinity/go-commoner/functional/optioner"
 )
@@ -96,12 +97,12 @@ func (this *SexDto) UnmarshalJSON(data []byte) error {
 }
 
 // ToModel resolves ISOIEC5218 and HL7AdministrativeGender and returns the
-// validated Sex. Every resolution failure wraps ErrResolve. A
+// validated Sex. Every resolution failure wraps resolve.ErrResolve. A
 // resolver is only called when its field is present, so it may be nil
 // otherwise.
 func (this SexDto) ToModel(
-	isoCodes Resolver[id.ID, isoiec5218.ISOIEC5218],
-	genders Resolver[id.ID, hl7administrativegender.HL7AdministrativeGender],
+	isoCodes resolve.Resolver[id.ID, isoiec5218.ISOIEC5218],
+	genders resolve.Resolver[id.ID, hl7administrativegender.HL7AdministrativeGender],
 ) (Sex, error) {
 	if err := this.Validate(); err != nil {
 		return Sex{}, err
@@ -109,13 +110,13 @@ func (this SexDto) ToModel(
 
 	var errs []error
 
-	isoEntry, err := resolveOption(isoCodes, this.ISOIEC5218)
+	isoEntry, err := resolve.Option(isoCodes, this.ISOIEC5218)
 
 	if err != nil {
 		errs = append(errs, fmt.Errorf("iso-iec-5218 %w", err))
 	}
 
-	genderEntry, err := resolveOption(genders, this.HL7AdministrativeGender)
+	genderEntry, err := resolve.Option(genders, this.HL7AdministrativeGender)
 
 	if err != nil {
 		errs = append(errs, fmt.Errorf("hl7-administrative-gender %w", err))

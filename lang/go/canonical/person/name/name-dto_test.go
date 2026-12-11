@@ -2,6 +2,7 @@ package name_test
 
 import (
 	"errors"
+	"github.com/boundedinfinity/canonical-go/lang/go/resolve"
 	"strings"
 	"testing"
 
@@ -80,16 +81,16 @@ func Test_NameDto_ToModel(t *testing.T) {
 		Labels:      optioner.Some([]id.ID{l.Id}),
 	}
 
-	prefixes := name.Func[id.ID, affix.Prefix](func(key id.ID) (affix.Prefix, error) {
+	prefixes := resolve.Func[id.ID, affix.Prefix](func(key id.ID) (affix.Prefix, error) {
 		if key == prefix.Id {
 			return prefix, nil
 		}
 		return affix.Prefix{}, errors.New("missing prefix")
 	})
-	suffixes := name.Func[id.ID, affix.Suffix](func(key id.ID) (affix.Suffix, error) {
+	suffixes := resolve.Func[id.ID, affix.Suffix](func(key id.ID) (affix.Suffix, error) {
 		return suffix, nil
 	})
-	labels := name.Func[id.ID, label.Label](func(key id.ID) (label.Label, error) {
+	labels := resolve.Func[id.ID, label.Label](func(key id.ID) (label.Label, error) {
 		return l, nil
 	})
 
@@ -104,7 +105,7 @@ func Test_NameDto_ToModel(t *testing.T) {
 	missing := dto
 	missing.Prefixes = optioner.Some([]id.ID{id.Random()})
 	_, err = missing.ToModel(prefixes, suffixes, labels)
-	assert.ErrorIs(t, err, name.ErrResolve)
+	assert.ErrorIs(t, err, resolve.ErrResolve)
 
 	// A resolver that is not needed may be nil.
 	bare := name.NameDto{Id: id.MustParse(testId), GivenName: optioner.Some("Mary")}
@@ -118,8 +119,8 @@ func Test_CategorizedNameDto_ToModel(t *testing.T) {
 	n := name.MustNew(nil, "Mary", nil, "Smith", nil, nil)
 	dto := name.CategorizedName{Id: id.MustParse(testId), Name: n, Category: category}.ToDto()
 
-	names := name.Func[id.ID, name.Name](func(key id.ID) (name.Name, error) { return n, nil })
-	categories := name.Func[id.ID, name.NameCategory](func(key id.ID) (name.NameCategory, error) { return category, nil })
+	names := resolve.Func[id.ID, name.Name](func(key id.ID) (name.Name, error) { return n, nil })
+	categories := resolve.Func[id.ID, name.NameCategory](func(key id.ID) (name.NameCategory, error) { return category, nil })
 
 	actual, err := dto.ToModel(names, categories)
 	assert.NoError(t, err)
@@ -127,5 +128,5 @@ func Test_CategorizedNameDto_ToModel(t *testing.T) {
 	assert.Equal(t, category, actual.Category)
 
 	_, err = dto.ToModel(nil, categories)
-	assert.ErrorIs(t, err, name.ErrResolve)
+	assert.ErrorIs(t, err, resolve.ErrResolve)
 }

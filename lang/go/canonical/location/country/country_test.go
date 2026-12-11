@@ -2,6 +2,7 @@ package country_test
 
 import (
 	"encoding/json"
+	"github.com/boundedinfinity/canonical-go/lang/go/resolve"
 	"strings"
 	"testing"
 
@@ -90,14 +91,14 @@ func Test_CountryDto(t *testing.T) {
 	dto := actual.ToDto()
 	assert.Equal(t, optioner.Some("US"), dto.ISO3166)
 
-	codes := country.Func[string, iso3166.ISO3166](func(key string) (iso3166.ISO3166, error) { return usCode(), nil })
+	codes := resolve.Func[string, iso3166.ISO3166](func(key string) (iso3166.ISO3166, error) { return usCode(), nil })
 	model, err := dto.ToModel(codes, nil)
 	assert.NoError(t, err)
 	assert.Equal(t, actual, model)
 	assert.Equal(t, dto, model.ToDto())
 
 	_, err = dto.ToModel(nil, nil)
-	assert.ErrorIs(t, err, country.ErrResolve)
+	assert.ErrorIs(t, err, resolve.ErrResolve)
 }
 
 func Test_CountrySubdivision_Validate(t *testing.T) {
@@ -160,8 +161,8 @@ func Test_CountrySubdivisionDto(t *testing.T) {
 	assert.Equal(t, us.Id, dto.Country)
 	assert.Equal(t, optioner.Some(alabama.Id), dto.ISO31662)
 
-	countries := country.Func[id.ID, country.Country](func(key id.ID) (country.Country, error) { return us, nil })
-	entries := country.Func[id.ID, iso31662.ISO31662](func(key id.ID) (iso31662.ISO31662, error) { return alabama, nil })
+	countries := resolve.Func[id.ID, country.Country](func(key id.ID) (country.Country, error) { return us, nil })
+	entries := resolve.Func[id.ID, iso31662.ISO31662](func(key id.ID) (iso31662.ISO31662, error) { return alabama, nil })
 
 	model, err := dto.ToModel(countries, entries)
 	assert.NoError(t, err)

@@ -5,6 +5,7 @@ package repository
 import (
 	"context"
 	"errors"
+	"github.com/boundedinfinity/canonical-go/lang/go/resolve"
 
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/id"
 	"github.com/boundedinfinity/canonical-go/lang/go/database"
@@ -19,6 +20,8 @@ import (
 )
 
 // lengthUnitRepository is the LengthUnit operations reachable through Repository.LengthUnit.
+var _ resolve.Resolver[id.ID, length.LengthUnit] = (*lengthUnitRepository)(nil)
+
 type lengthUnitRepository struct {
 	store
 }
@@ -228,6 +231,8 @@ func readLengthUnit(ctx context.Context, q database.Querier, d database.Dialect,
 }
 
 // massUnitRepository is the MassUnit operations reachable through Repository.MassUnit.
+var _ resolve.Resolver[id.ID, mass.MassUnit] = (*massUnitRepository)(nil)
+
 type massUnitRepository struct {
 	store
 }

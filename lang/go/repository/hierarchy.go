@@ -4,6 +4,7 @@ package repository
 
 import (
 	"context"
+	"github.com/boundedinfinity/canonical-go/lang/go/resolve"
 	"sync"
 
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/id"
@@ -230,6 +231,8 @@ func (this *identityNode) IdentityProvider() *identityProviderRepository {
 }
 
 // labelNode mirrors one directory of the canonical package tree.
+var _ resolve.Resolver[id.ID, label.Label] = (*labelNode)(nil)
+
 type labelNode struct {
 	store
 
@@ -289,6 +292,8 @@ func (this *labelNode) Load(ctx context.Context) error {
 }
 
 // languageNode mirrors one directory of the canonical package tree.
+var _ resolve.Resolver[id.ID, language.Language] = (*languageNode)(nil)
+
 type languageNode struct {
 	store
 
@@ -343,6 +348,8 @@ func (this *locationNode) Country() *countryNode {
 }
 
 // countryNode mirrors one directory of the canonical package tree.
+var _ resolve.Resolver[id.ID, country.Country] = (*countryNode)(nil)
+
 type countryNode struct {
 	store
 
@@ -496,6 +503,8 @@ func (this *timeNode) CategorizedDate() *categorizedDateRepository {
 }
 
 // personNode mirrors one directory of the canonical package tree.
+var _ resolve.Resolver[id.ID, person.Person] = (*personNode)(nil)
+
 type personNode struct {
 	store
 
@@ -646,6 +655,8 @@ func (this *affixNode) AffixFormatter() *affixFormatterRepository {
 }
 
 // nameNode mirrors one directory of the canonical package tree.
+var _ resolve.Resolver[id.ID, name.Name] = (*nameNode)(nil)
+
 type nameNode struct {
 	store
 
@@ -965,6 +976,8 @@ func (this *isoNode) ISOIEC5218() *isoIEC5218Node {
 }
 
 // iso3166Node mirrors one directory of the canonical package tree.
+var _ resolve.Resolver[id.ID, iso3166.ISO3166] = (*iso3166Node)(nil)
+
 type iso3166Node struct {
 	store
 
@@ -1002,6 +1015,8 @@ func (this *iso3166Node) Resolve(key id.ID) (iso3166.ISO3166, error) {
 }
 
 // iso31662Node mirrors one directory of the canonical package tree.
+var _ resolve.Resolver[id.ID, iso31662.ISO31662] = (*iso31662Node)(nil)
+
 type iso31662Node struct {
 	store
 
@@ -1039,6 +1054,8 @@ func (this *iso31662Node) Resolve(key id.ID) (iso31662.ISO31662, error) {
 }
 
 // iso639Node mirrors one directory of the canonical package tree.
+var _ resolve.Resolver[id.ID, iso639.ISO639] = (*iso639Node)(nil)
+
 type iso639Node struct {
 	store
 
@@ -1076,6 +1093,8 @@ func (this *iso639Node) Resolve(key id.ID) (iso639.ISO639, error) {
 }
 
 // isoIEC5218Node mirrors one directory of the canonical package tree.
+var _ resolve.Resolver[id.ID, isoiec5218.ISOIEC5218] = (*isoIEC5218Node)(nil)
+
 type isoIEC5218Node struct {
 	store
 
@@ -1147,6 +1166,8 @@ func (this *ombNode) OMBSPD15() *ombSPD15Repository {
 }
 
 // ucumNode mirrors one directory of the canonical package tree.
+var _ resolve.Resolver[id.ID, ucum.UCUM] = (*ucumNode)(nil)
+
 type ucumNode struct {
 	store
 

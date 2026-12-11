@@ -3,6 +3,7 @@ package area_test
 import (
 	"encoding/json"
 	"errors"
+	"github.com/boundedinfinity/canonical-go/lang/go/resolve"
 	"math"
 	"strings"
 	"testing"
@@ -193,7 +194,7 @@ func Test_AreaDto(t *testing.T) {
 	assert.NoError(t, err)
 	assert.NotEmpty(t, raw)
 
-	units := area.Func[id.ID, area.AreaUnit](func(key id.ID) (area.AreaUnit, error) {
+	units := resolve.Func[id.ID, area.AreaUnit](func(key id.ID) (area.AreaUnit, error) {
 		if key == unit.Id {
 			return unit, nil
 		}
@@ -209,7 +210,7 @@ func Test_AreaDto(t *testing.T) {
 	assert.ErrorIs(t, area.AreaDto{Amount: math.NaN(), Unit: unit.Id}.Validate(), area.ErrAmount)
 
 	_, err = area.AreaDto{Amount: 2.5, Unit: id.Random()}.ToModel(units)
-	assert.ErrorIs(t, err, area.ErrResolve)
+	assert.ErrorIs(t, err, resolve.ErrResolve)
 
 	unitDto := unit.ToDto()
 	assert.NoError(t, unitDto.Validate())

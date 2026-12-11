@@ -3,6 +3,7 @@ package voltage_test
 import (
 	"encoding/json"
 	"errors"
+	"github.com/boundedinfinity/canonical-go/lang/go/resolve"
 	"math"
 	"strings"
 	"testing"
@@ -160,7 +161,7 @@ func Test_VoltageDto(t *testing.T) {
 	assert.NoError(t, err)
 	assert.NotEmpty(t, raw)
 
-	units := voltage.Func[id.ID, voltage.VoltageUnit](func(key id.ID) (voltage.VoltageUnit, error) {
+	units := resolve.Func[id.ID, voltage.VoltageUnit](func(key id.ID) (voltage.VoltageUnit, error) {
 		if key == unit.Id {
 			return unit, nil
 		}
@@ -176,7 +177,7 @@ func Test_VoltageDto(t *testing.T) {
 	assert.ErrorIs(t, voltage.VoltageDto{Amount: math.NaN(), Unit: unit.Id}.Validate(), voltage.ErrAmount)
 
 	_, err = voltage.VoltageDto{Amount: 230, Unit: id.Random()}.ToModel(units)
-	assert.ErrorIs(t, err, voltage.ErrResolve)
+	assert.ErrorIs(t, err, resolve.ErrResolve)
 
 	unitDto := unit.ToDto()
 	assert.NoError(t, unitDto.Validate())

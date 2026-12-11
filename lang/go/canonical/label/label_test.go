@@ -2,6 +2,7 @@ package label_test
 
 import (
 	"encoding/json"
+	"github.com/boundedinfinity/canonical-go/lang/go/resolve"
 	"strings"
 	"testing"
 
@@ -136,7 +137,7 @@ func Test_LabelGroup_JSON_and_DTO(t *testing.T) {
 	dto := actual.ToDto()
 	assert.Equal(t, optioner.Some([]id.ID{dob.Id, ssn.Id}), dto.Labels)
 
-	labels := label.Func[id.ID, label.Label](func(key id.ID) (label.Label, error) {
+	labels := resolve.Func[id.ID, label.Label](func(key id.ID) (label.Label, error) {
 		if key == dob.Id {
 			return dob, nil
 		}
@@ -148,8 +149,8 @@ func Test_LabelGroup_JSON_and_DTO(t *testing.T) {
 	assert.Equal(t, actual, model)
 	assert.Equal(t, dto, model.ToDto())
 
-	_, err = dto.ToModel(label.Func[id.ID, label.Label](func(id.ID) (label.Label, error) {
+	_, err = dto.ToModel(resolve.Func[id.ID, label.Label](func(id.ID) (label.Label, error) {
 		return label.Label{}, assert.AnError
 	}))
-	assert.ErrorIs(t, err, label.ErrResolve)
+	assert.ErrorIs(t, err, resolve.ErrResolve)
 }

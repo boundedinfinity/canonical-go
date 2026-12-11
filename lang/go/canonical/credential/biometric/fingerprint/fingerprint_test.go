@@ -3,6 +3,7 @@ package fingerprint_test
 import (
 	"encoding/json"
 	"errors"
+	"github.com/boundedinfinity/canonical-go/lang/go/resolve"
 	"testing"
 
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/address/email-address"
@@ -168,8 +169,8 @@ func Test_FingerprintDto(t *testing.T) {
 	assert.Equal(t, optioner.Some([]id.ID{l.Id}), dto.Labels)
 	assert.Equal(t, actual.Description, dto.Description)
 
-	people := fingerprint.Func[id.ID, person.Person](func(key id.ID) (person.Person, error) { return p, nil })
-	labels := fingerprint.Func[id.ID, label.Label](func(key id.ID) (label.Label, error) { return l, nil })
+	people := resolve.Func[id.ID, person.Person](func(key id.ID) (person.Person, error) { return p, nil })
+	labels := resolve.Func[id.ID, label.Label](func(key id.ID) (label.Label, error) { return l, nil })
 
 	model, err := dto.ToModel(people, labels)
 	assert.NoError(t, err)
@@ -184,8 +185,8 @@ func Test_FingerprintDto(t *testing.T) {
 	missing := dto
 	missing.Person = optioner.Some(id.Random())
 
-	_, err = missing.ToModel(fingerprint.Func[id.ID, person.Person](func(id.ID) (person.Person, error) {
+	_, err = missing.ToModel(resolve.Func[id.ID, person.Person](func(id.ID) (person.Person, error) {
 		return person.Person{}, errors.New("missing person")
 	}), labels)
-	assert.ErrorIs(t, err, fingerprint.ErrResolve)
+	assert.ErrorIs(t, err, resolve.ErrResolve)
 }

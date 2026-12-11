@@ -10,6 +10,7 @@ import (
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/specification/ieee/ieee-260-1"
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/specification/ucum"
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/util/description"
+	"github.com/boundedinfinity/canonical-go/lang/go/resolve"
 	"github.com/boundedinfinity/go-commoner/errorer"
 	"github.com/boundedinfinity/go-commoner/functional/optioner"
 )
@@ -69,12 +70,12 @@ func (this *VoltageDto) UnmarshalJSON(data []byte) error {
 }
 
 // ToModel resolves Unit and returns the validated Voltage.
-func (this VoltageDto) ToModel(units Resolver[id.ID, VoltageUnit]) (Voltage, error) {
+func (this VoltageDto) ToModel(units resolve.Resolver[id.ID, VoltageUnit]) (Voltage, error) {
 	if err := this.Validate(); err != nil {
 		return ZeroVoltage, err
 	}
 
-	unit, err := resolveOne(units, this.Unit)
+	unit, err := resolve.One(units, this.Unit)
 
 	if err != nil {
 		return ZeroVoltage, err

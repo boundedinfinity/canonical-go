@@ -9,6 +9,7 @@ import (
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/credential/physical/driver-license"
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/credential/physical/passport"
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/id"
+	"github.com/boundedinfinity/canonical-go/lang/go/resolve"
 	"github.com/boundedinfinity/go-commoner/errorer"
 	"github.com/boundedinfinity/go-commoner/functional/optioner"
 )
@@ -107,16 +108,16 @@ func (this PhysicalID) ToDto() PhysicalIDDto {
 
 // ToModel resolves Driver License and Passport in field order and returns the
 // validated PhysicalID.
-func (this PhysicalIDDto) ToModel(driverLicenses Resolver[id.ID, driverlicense.DriverLicense], passports Resolver[id.ID, passport.Passport]) (PhysicalID, error) {
+func (this PhysicalIDDto) ToModel(driverLicenses resolve.Resolver[id.ID, driverlicense.DriverLicense], passports resolve.Resolver[id.ID, passport.Passport]) (PhysicalID, error) {
 	var errs []error
 
-	driverLicense, err := resolveOption(driverLicenses, this.DriverLicense)
+	driverLicense, err := resolve.Option(driverLicenses, this.DriverLicense)
 
 	if err != nil {
 		errs = append(errs, errVariantFn("%s: %w", VariantDriverLicense, err))
 	}
 
-	passportValue, err := resolveOption(passports, this.Passport)
+	passportValue, err := resolve.Option(passports, this.Passport)
 
 	if err != nil {
 		errs = append(errs, errVariantFn("%s: %w", VariantPassport, err))

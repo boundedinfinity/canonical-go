@@ -5,6 +5,7 @@ package repository
 import (
 	"context"
 	"errors"
+	"github.com/boundedinfinity/canonical-go/lang/go/resolve"
 
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/id"
 	"github.com/boundedinfinity/canonical-go/lang/go/database"
@@ -17,6 +18,8 @@ import (
 )
 
 // emailAddressRepository is the EmailAddress operations reachable through Repository.EmailAddress.
+var _ resolve.Resolver[id.ID, emailaddress.EmailAddress] = (*emailAddressRepository)(nil)
+
 type emailAddressRepository struct {
 	store
 }
@@ -174,6 +177,8 @@ func readEmailAddress(ctx context.Context, q database.Querier, d database.Dialec
 }
 
 // mailingAddressRepository is the MailingAddress operations reachable through Repository.MailingAddress.
+var _ resolve.Resolver[id.ID, mailingaddress.MailingAddress] = (*mailingAddressRepository)(nil)
+
 type mailingAddressRepository struct {
 	store
 }

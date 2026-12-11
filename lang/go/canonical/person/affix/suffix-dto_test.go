@@ -3,6 +3,7 @@ package affix_test
 import (
 	"encoding/json"
 	"errors"
+	"github.com/boundedinfinity/canonical-go/lang/go/resolve"
 	"strings"
 	"testing"
 
@@ -70,7 +71,7 @@ func Test_SuffixDto_ToModel(t *testing.T) {
 	invalidCategory := affix.SuffixCategory{Id: id.Random()}
 	errNotFound := errors.New("not found")
 
-	categories := affix.Func[id.ID, affix.SuffixCategory](func(i id.ID) (affix.SuffixCategory, error) {
+	categories := resolve.Func[id.ID, affix.SuffixCategory](func(i id.ID) (affix.SuffixCategory, error) {
 		switch i {
 		case category.Id:
 			return category, nil
@@ -97,7 +98,7 @@ func Test_SuffixDto_ToModel(t *testing.T) {
 	}{
 		{name: "round trip", input: model.ToDto(), expected: model},
 		{name: "invalid dto", input: affix.SuffixDto{}, errs: []error{affix.ErrInvalidSuffix, affix.ErrName}},
-		{name: "unknown category", input: withCategory(id.Random()), errs: []error{affix.ErrResolve, errNotFound}},
+		{name: "unknown category", input: withCategory(id.Random()), errs: []error{resolve.ErrResolve, errNotFound}},
 		{name: "invalid resolved category", input: withCategory(invalidCategory.Id), errs: []error{affix.ErrInvalidSuffix, affix.ErrCategory, affix.ErrInvalidSuffixCategory}},
 	}
 

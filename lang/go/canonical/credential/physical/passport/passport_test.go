@@ -2,6 +2,7 @@ package passport_test
 
 import (
 	"encoding/json"
+	"github.com/boundedinfinity/canonical-go/lang/go/resolve"
 	"strings"
 	"testing"
 
@@ -144,8 +145,8 @@ func Test_Passport_JSON_and_DTO(t *testing.T) {
 	assert.Equal(t, actual, model)
 }
 
-func countryResolver() passport.Resolver[id.ID, country.Country] {
-	return passport.Func[id.ID, country.Country](func(key id.ID) (country.Country, error) {
+func countryResolver() resolve.Resolver[id.ID, country.Country] {
+	return resolve.Func[id.ID, country.Country](func(key id.ID) (country.Country, error) {
 		value := sampleCountry()
 		value.Id = key
 		return value, nil

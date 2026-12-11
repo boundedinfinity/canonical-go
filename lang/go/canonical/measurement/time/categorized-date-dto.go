@@ -8,6 +8,7 @@ import (
 	"fmt"
 
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/id"
+	"github.com/boundedinfinity/canonical-go/lang/go/resolve"
 	"github.com/boundedinfinity/go-commoner/errorer"
 )
 
@@ -71,13 +72,13 @@ func (this *CategorizedDateDto) UnmarshalJSON(data []byte) error {
 }
 
 // ToModel resolves Category and returns the validated CategorizedDate. A
-// resolution failure wraps ErrResolve.
-func (this CategorizedDateDto) ToModel(categories Resolver[id.ID, DateCategory]) (CategorizedDate, error) {
+// resolution failure wraps resolve.ErrResolve.
+func (this CategorizedDateDto) ToModel(categories resolve.Resolver[id.ID, DateCategory]) (CategorizedDate, error) {
 	if err := this.Validate(); err != nil {
 		return CategorizedDate{}, err
 	}
 
-	category, err := resolveOne(categories, this.Category)
+	category, err := resolve.One(categories, this.Category)
 
 	if err != nil {
 		return CategorizedDate{}, fmt.Errorf("category %w", err)

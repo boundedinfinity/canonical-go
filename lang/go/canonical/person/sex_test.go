@@ -2,6 +2,7 @@ package person_test
 
 import (
 	"encoding/json"
+	"github.com/boundedinfinity/canonical-go/lang/go/resolve"
 	"strings"
 	"testing"
 
@@ -81,8 +82,8 @@ func Test_Sex_JSON_and_DTO(t *testing.T) {
 	dto := actual.ToDto()
 	assert.Equal(t, optioner.Some(female.Id), dto.ISOIEC5218)
 
-	isos := person.Func[id.ID, iso.ISOIEC5218](func(id.ID) (iso.ISOIEC5218, error) { return female, nil })
-	genders := person.Func[id.ID, hl7.HL7AdministrativeGender](func(id.ID) (hl7.HL7AdministrativeGender, error) { return gender, nil })
+	isos := resolve.Func[id.ID, iso.ISOIEC5218](func(id.ID) (iso.ISOIEC5218, error) { return female, nil })
+	genders := resolve.Func[id.ID, hl7.HL7AdministrativeGender](func(id.ID) (hl7.HL7AdministrativeGender, error) { return gender, nil })
 
 	model, err := dto.ToModel(isos, genders)
 	assert.NoError(t, err)

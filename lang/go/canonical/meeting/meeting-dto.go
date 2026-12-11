@@ -12,6 +12,7 @@ import (
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/measurement/time"
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/person"
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/util/description"
+	"github.com/boundedinfinity/canonical-go/lang/go/resolve"
 	"github.com/boundedinfinity/canonical-go/lang/go/validation"
 	"github.com/boundedinfinity/go-commoner/errorer"
 	"github.com/boundedinfinity/go-commoner/functional/optioner"
@@ -171,19 +172,19 @@ func (this MeetingDto) ToModel(people personResolver) (Meeting, error) {
 
 	var errs []error
 
-	organizers, err := resolveAll(people, this.Organizers)
+	organizers, err := resolve.All(people, this.Organizers)
 
 	if err != nil {
 		errs = append(errs, fmt.Errorf("organizers %w", err))
 	}
 
-	attendees, err := resolveOptionAll(people, this.Attendees)
+	attendees, err := resolve.OptionAll(people, this.Attendees)
 
 	if err != nil {
 		errs = append(errs, fmt.Errorf("attendees %w", err))
 	}
 
-	parties, err := resolveOptionAll(people, this.InterestedParties)
+	parties, err := resolve.OptionAll(people, this.InterestedParties)
 
 	if err != nil {
 		errs = append(errs, fmt.Errorf("interested-parties %w", err))
@@ -225,7 +226,7 @@ func (this Meeting) ToDto() MeetingDto {
 	}
 }
 
-type personResolver = Resolver[id.ID, person.Person]
+type personResolver = resolve.Resolver[id.ID, person.Person]
 
 func personIds(people []person.Person) []id.ID {
 	ids := make([]id.ID, len(people))

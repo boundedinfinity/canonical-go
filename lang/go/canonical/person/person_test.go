@@ -2,6 +2,7 @@ package person_test
 
 import (
 	"encoding/json"
+	"github.com/boundedinfinity/canonical-go/lang/go/resolve"
 	"testing"
 
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/address/email-address"
@@ -162,12 +163,12 @@ func Test_Person_JSON_and_DTO(t *testing.T) {
 	assert.Len(t, dto.Names, 1)
 	assert.Equal(t, optioner.Some(sex.Id), dto.Sex)
 
-	names := person.Func[id.ID, name.CategorizedName](func(id.ID) (name.CategorizedName, error) { return legal, nil })
-	sexes := person.Func[id.ID, person.Sex](func(id.ID) (person.Sex, error) { return sex, nil })
-	dates := person.Func[id.ID, time.CategorizedDate](func(id.ID) (time.CategorizedDate, error) { return birth, nil })
-	languages := person.Func[id.ID, language.Language](func(id.ID) (language.Language, error) { return lang, nil })
-	emails := person.Func[id.ID, emailaddress.EmailAddress](func(id.ID) (emailaddress.EmailAddress, error) { return email, nil })
-	labels := person.Func[id.ID, label.Label](func(id.ID) (label.Label, error) { return lbl, nil })
+	names := resolve.Func[id.ID, name.CategorizedName](func(id.ID) (name.CategorizedName, error) { return legal, nil })
+	sexes := resolve.Func[id.ID, person.Sex](func(id.ID) (person.Sex, error) { return sex, nil })
+	dates := resolve.Func[id.ID, time.CategorizedDate](func(id.ID) (time.CategorizedDate, error) { return birth, nil })
+	languages := resolve.Func[id.ID, language.Language](func(id.ID) (language.Language, error) { return lang, nil })
+	emails := resolve.Func[id.ID, emailaddress.EmailAddress](func(id.ID) (emailaddress.EmailAddress, error) { return email, nil })
+	labels := resolve.Func[id.ID, label.Label](func(id.ID) (label.Label, error) { return lbl, nil })
 
 	model, err := dto.ToModel(names, sexes, nil, dates, nil, nil, languages, emails, nil, labels)
 	assert.NoError(t, err)

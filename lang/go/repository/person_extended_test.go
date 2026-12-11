@@ -2,6 +2,7 @@ package repository_test
 
 import (
 	"context"
+	"github.com/boundedinfinity/canonical-go/lang/go/resolve"
 	"testing"
 
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/id"
@@ -47,7 +48,7 @@ func Test_Name_And_CategorizedName(t *testing.T) {
 			require.NoError(t, repo.Person().Affix().Prefix().Load(ctx))
 
 			prefixValues, prefixErrs := affix.LoadPrefixes(ctx, affix.PrefixJSON)
-			prefixResolver := affix.Func[id.ID, affix.PrefixCategory](func(key id.ID) (affix.PrefixCategory, error) {
+			prefixResolver := resolve.Func[id.ID, affix.PrefixCategory](func(key id.ID) (affix.PrefixCategory, error) {
 				return readPrefixCategoryForTest(repo, key)
 			})
 

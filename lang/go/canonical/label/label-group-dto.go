@@ -9,6 +9,7 @@ import (
 
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/id"
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/util/description"
+	"github.com/boundedinfinity/canonical-go/lang/go/resolve"
 	"github.com/boundedinfinity/canonical-go/lang/go/validation"
 	"github.com/boundedinfinity/go-commoner/errorer"
 	"github.com/boundedinfinity/go-commoner/functional/optioner"
@@ -119,12 +120,12 @@ func (this *LabelGroupDto) UnmarshalJSON(data []byte) error {
 
 // ToModel resolves Labels and returns the validated LabelGroup. A resolver is
 // only called when Labels is present, so it may be nil otherwise.
-func (this LabelGroupDto) ToModel(labels Resolver[id.ID, Label]) (LabelGroup, error) {
+func (this LabelGroupDto) ToModel(labels resolve.Resolver[id.ID, Label]) (LabelGroup, error) {
 	if err := this.Validate(); err != nil {
 		return LabelGroup{}, err
 	}
 
-	resolved, err := resolveOptionAll(labels, this.Labels)
+	resolved, err := resolve.OptionAll(labels, this.Labels)
 
 	if err != nil {
 		return LabelGroup{}, fmt.Errorf("labels %w", err)

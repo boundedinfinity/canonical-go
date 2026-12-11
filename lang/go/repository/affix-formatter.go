@@ -5,6 +5,7 @@ package repository
 import (
 	"context"
 	"errors"
+	"github.com/boundedinfinity/canonical-go/lang/go/resolve"
 
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/id"
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/person/affix"
@@ -14,6 +15,8 @@ import (
 
 // affixFormatterRepository is the Affix Formatter operations reachable through
 // Repository.AffixFormatter.
+var _ resolve.Resolver[id.ID, affix.AffixFormatter] = (*affixFormatterRepository)(nil)
+
 type affixFormatterRepository struct {
 	store
 }

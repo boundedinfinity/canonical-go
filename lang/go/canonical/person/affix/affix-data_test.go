@@ -3,6 +3,7 @@ package affix_test
 import (
 	"context"
 	"errors"
+	"github.com/boundedinfinity/canonical-go/lang/go/resolve"
 	"testing"
 
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/id"
@@ -56,13 +57,13 @@ func loadAll(t *testing.T) ([]affix.PrefixCategory, []affix.SuffixCategory, []af
 	}
 
 	errNotFound := errors.New("not found")
-	prefixCategoryResolver := affix.Func[id.ID, affix.PrefixCategory](func(i id.ID) (affix.PrefixCategory, error) {
+	prefixCategoryResolver := resolve.Func[id.ID, affix.PrefixCategory](func(i id.ID) (affix.PrefixCategory, error) {
 		if c, ok := prefixCategoryById[i]; ok {
 			return c, nil
 		}
 		return affix.PrefixCategory{}, errNotFound
 	})
-	suffixCategoryResolver := affix.Func[id.ID, affix.SuffixCategory](func(i id.ID) (affix.SuffixCategory, error) {
+	suffixCategoryResolver := resolve.Func[id.ID, affix.SuffixCategory](func(i id.ID) (affix.SuffixCategory, error) {
 		if c, ok := suffixCategoryById[i]; ok {
 			return c, nil
 		}

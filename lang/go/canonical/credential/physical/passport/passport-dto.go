@@ -9,6 +9,7 @@ import (
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/id"
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/location/country"
 	modeltime "github.com/boundedinfinity/canonical-go/lang/go/canonical/measurement/time"
+	"github.com/boundedinfinity/canonical-go/lang/go/resolve"
 	"github.com/boundedinfinity/go-commoner/errorer"
 	"github.com/boundedinfinity/go-commoner/functional/optioner"
 )
@@ -104,8 +105,8 @@ func (this Passport) ToDto() PassportDto {
 }
 
 // ToModel resolves Issuing Country and returns the validated Passport.
-func (this PassportDto) ToModel(countries Resolver[id.ID, country.Country]) (Passport, error) {
-	country, err := resolveOne(countries, this.IssuingCountry)
+func (this PassportDto) ToModel(countries resolve.Resolver[id.ID, country.Country]) (Passport, error) {
+	country, err := resolve.One(countries, this.IssuingCountry)
 
 	if err != nil {
 		return Passport{}, err

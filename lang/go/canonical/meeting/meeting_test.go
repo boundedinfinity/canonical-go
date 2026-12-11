@@ -2,6 +2,7 @@ package meeting_test
 
 import (
 	"encoding/json"
+	"github.com/boundedinfinity/canonical-go/lang/go/resolve"
 	"strings"
 	"testing"
 
@@ -82,11 +83,11 @@ func Test_Meeting_Duration_JSON_DTO(t *testing.T) {
 	dto := actual.ToDto()
 	assert.Equal(t, []id.ID{p.Id}, dto.Organizers)
 
-	people := meeting.Func[id.ID, person.Person](func(id.ID) (person.Person, error) { return p, nil })
+	people := resolve.Func[id.ID, person.Person](func(id.ID) (person.Person, error) { return p, nil })
 	model, err := dto.ToModel(people)
 	assert.NoError(t, err)
 	assert.Equal(t, actual, model)
 
 	_, err = dto.ToModel(nil)
-	assert.ErrorIs(t, err, meeting.ErrResolve)
+	assert.ErrorIs(t, err, resolve.ErrResolve)
 }

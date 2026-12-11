@@ -2,6 +2,7 @@ package language_test
 
 import (
 	"encoding/json"
+	"github.com/boundedinfinity/canonical-go/lang/go/resolve"
 	"strings"
 	"testing"
 
@@ -102,8 +103,8 @@ func Test_LanguageDto(t *testing.T) {
 	assert.Equal(t, optioner.Some(iso.Id), dto.ISO639)
 	assert.Equal(t, optioner.Some(hl.Id), dto.HL7Language)
 
-	codes := language.Func[id.ID, iso639.ISO639](func(key id.ID) (iso639.ISO639, error) { return iso, nil })
-	languages := language.Func[id.ID, hl7.HL7Language](func(key id.ID) (hl7.HL7Language, error) { return hl, nil })
+	codes := resolve.Func[id.ID, iso639.ISO639](func(key id.ID) (iso639.ISO639, error) { return iso, nil })
+	languages := resolve.Func[id.ID, hl7.HL7Language](func(key id.ID) (hl7.HL7Language, error) { return hl, nil })
 
 	model, err := dto.ToModel(codes, languages)
 	assert.NoError(t, err)
@@ -111,7 +112,7 @@ func Test_LanguageDto(t *testing.T) {
 	assert.Equal(t, dto, model.ToDto())
 
 	_, err = dto.ToModel(nil, languages)
-	assert.ErrorIs(t, err, language.ErrResolve)
+	assert.ErrorIs(t, err, resolve.ErrResolve)
 
 	require.NotEmpty(t, iso639.ISO639Languages)
 }

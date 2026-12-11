@@ -5,6 +5,7 @@ package repository
 import (
 	"context"
 	"errors"
+	"github.com/boundedinfinity/canonical-go/lang/go/resolve"
 
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/id"
 	"github.com/boundedinfinity/canonical-go/lang/go/database"
@@ -13,6 +14,8 @@ import (
 )
 
 // dateCategoryRepository is the DateCategory operations reachable through Repository.DateCategory.
+var _ resolve.Resolver[id.ID, time.DateCategory] = (*dateCategoryRepository)(nil)
+
 type dateCategoryRepository struct {
 	store
 }
@@ -126,6 +129,8 @@ func readDateCategory(ctx context.Context, q database.Querier, d database.Dialec
 }
 
 // categorizedDateRepository is the CategorizedDate operations reachable through Repository.CategorizedDate.
+var _ resolve.Resolver[id.ID, time.CategorizedDate] = (*categorizedDateRepository)(nil)
+
 type categorizedDateRepository struct {
 	store
 }

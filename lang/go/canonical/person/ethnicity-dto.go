@@ -12,6 +12,7 @@ import (
 	ombspd15 "github.com/boundedinfinity/canonical-go/lang/go/canonical/specification/omb/omb-spd-15"
 	onsethnicgroup2021 "github.com/boundedinfinity/canonical-go/lang/go/canonical/specification/uk/ons-ethnic-group-2021"
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/util/description"
+	"github.com/boundedinfinity/canonical-go/lang/go/resolve"
 	"github.com/boundedinfinity/go-commoner/errorer"
 	"github.com/boundedinfinity/go-commoner/functional/optioner"
 )
@@ -106,12 +107,12 @@ func (this *EthnicityDto) UnmarshalJSON(data []byte) error {
 
 // ToModel resolves OMBSPD15, CDCRaceAndEthnicity and ONSEthnicGroup2021 in
 // field order and returns the validated Ethnicity. Every resolution failure
-// wraps ErrResolve. A resolver is only called when its field is
+// wraps resolve.ErrResolve. A resolver is only called when its field is
 // present, so it may be nil otherwise.
 func (this EthnicityDto) ToModel(
-	ombEntries Resolver[id.ID, ombspd15.OMBSPD15],
-	cdcEntries Resolver[id.ID, cdcraceandethnicity.CDCRaceAndEthnicity],
-	onsEntries Resolver[id.ID, onsethnicgroup2021.ONSEthnicGroup2021],
+	ombEntries resolve.Resolver[id.ID, ombspd15.OMBSPD15],
+	cdcEntries resolve.Resolver[id.ID, cdcraceandethnicity.CDCRaceAndEthnicity],
+	onsEntries resolve.Resolver[id.ID, onsethnicgroup2021.ONSEthnicGroup2021],
 ) (Ethnicity, error) {
 	if err := this.Validate(); err != nil {
 		return Ethnicity{}, err
@@ -119,19 +120,19 @@ func (this EthnicityDto) ToModel(
 
 	var errs []error
 
-	omb, err := resolveOption(ombEntries, this.OMBSPD15)
+	omb, err := resolve.Option(ombEntries, this.OMBSPD15)
 
 	if err != nil {
 		errs = append(errs, fmt.Errorf("omb-spd-15 %w", err))
 	}
 
-	cdc, err := resolveOption(cdcEntries, this.CDCRaceAndEthnicity)
+	cdc, err := resolve.Option(cdcEntries, this.CDCRaceAndEthnicity)
 
 	if err != nil {
 		errs = append(errs, fmt.Errorf("cdc-race-and-ethnicity %w", err))
 	}
 
-	ons, err := resolveOption(onsEntries, this.ONSEthnicGroup2021)
+	ons, err := resolve.Option(onsEntries, this.ONSEthnicGroup2021)
 
 	if err != nil {
 		errs = append(errs, fmt.Errorf("ons-ethnic-group-2021 %w", err))

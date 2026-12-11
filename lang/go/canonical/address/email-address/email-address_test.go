@@ -2,6 +2,7 @@ package emailaddress_test
 
 import (
 	"encoding/json"
+	"github.com/boundedinfinity/canonical-go/lang/go/resolve"
 	"strings"
 	"testing"
 
@@ -151,7 +152,7 @@ func Test_EmailAddressDto(t *testing.T) {
 	assert.Equal(t, optioner.Some([]id.ID{l.Id}), dto.Labels)
 	assert.Equal(t, testActivePeriod(), dto.ActivePeriod)
 
-	labels := emailaddress.Func[id.ID, label.Label](func(key id.ID) (label.Label, error) { return l, nil })
+	labels := resolve.Func[id.ID, label.Label](func(key id.ID) (label.Label, error) { return l, nil })
 	model, err := dto.ToModel(labels)
 	assert.NoError(t, err)
 	assert.Equal(t, actual, model)
@@ -166,10 +167,10 @@ func Test_EmailAddressDto(t *testing.T) {
 
 	missing := dto
 	missing.Labels = optioner.Some([]id.ID{id.Random()})
-	_, err = missing.ToModel(emailaddress.Func[id.ID, label.Label](func(id.ID) (label.Label, error) {
+	_, err = missing.ToModel(resolve.Func[id.ID, label.Label](func(id.ID) (label.Label, error) {
 		return label.Label{}, errLabelNotFound
 	}))
-	assert.ErrorIs(t, err, emailaddress.ErrResolve)
+	assert.ErrorIs(t, err, resolve.ErrResolve)
 
 	bad := emailaddress.EmailAddressDto{Id: id.MustParse(testId), Address: "nope"}
 	assert.ErrorIs(t, bad.Validate(), emailaddress.ErrAddress)

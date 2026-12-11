@@ -12,6 +12,7 @@ import (
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/label"
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/person"
 	"github.com/boundedinfinity/canonical-go/lang/go/database"
+	"github.com/boundedinfinity/canonical-go/lang/go/resolve"
 	"github.com/boundedinfinity/go-commoner/functional/optioner"
 )
 
@@ -21,7 +22,7 @@ type faceprintRepository struct {
 	store
 }
 
-var _ faceprint.Resolver[id.ID, faceprint.Faceprint] = (*faceprintRepository)(nil)
+var _ resolve.Resolver[id.ID, faceprint.Faceprint] = (*faceprintRepository)(nil)
 
 // Save validates the model, assigns an ID when it is Nil, and writes the model
 // under its ID, inserting the row when it is missing.
@@ -200,7 +201,7 @@ type fingerprintRepository struct {
 	store
 }
 
-var _ fingerprint.Resolver[id.ID, fingerprint.Fingerprint] = (*fingerprintRepository)(nil)
+var _ resolve.Resolver[id.ID, fingerprint.Fingerprint] = (*fingerprintRepository)(nil)
 
 // Save validates the model, assigns an ID when it is None, and writes the model
 // under its ID, inserting the row when it does not exist.

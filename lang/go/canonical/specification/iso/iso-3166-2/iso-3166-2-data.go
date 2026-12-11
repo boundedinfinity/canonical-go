@@ -7,6 +7,7 @@ import (
 	_ "embed"
 	"encoding/json"
 	"fmt"
+	"github.com/boundedinfinity/canonical-go/lang/go/resolve"
 	"slices"
 	"strings"
 
@@ -205,6 +206,6 @@ func mustLoad() ISO31662List {
 	return list
 }
 
-// ISOs is a Resolver[string, ISO31662], so a DTO's Parent can be
+// ISOs is a resolve.Resolver[string, ISO31662], so a DTO's Parent can be
 // resolved from the embedded data.
-var _ Resolver[string, ISO31662] = ISOs
+var _ resolve.Resolver[string, ISO31662] = ISOs

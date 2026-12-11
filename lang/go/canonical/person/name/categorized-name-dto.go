@@ -9,6 +9,7 @@ import (
 
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/id"
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/measurement/time"
+	"github.com/boundedinfinity/canonical-go/lang/go/resolve"
 	"github.com/boundedinfinity/go-commoner/errorer"
 	"github.com/boundedinfinity/go-commoner/functional/optioner"
 )
@@ -83,10 +84,10 @@ func (this *CategorizedNameDto) UnmarshalJSON(data []byte) error {
 
 // ToModel resolves Name and Category and returns the validated
 // CategorizedName. Every resolution failure is reported and wraps
-// ErrResolve.
+// resolve.ErrResolve.
 func (this CategorizedNameDto) ToModel(
-	names Resolver[id.ID, Name],
-	categories Resolver[id.ID, NameCategory],
+	names resolve.Resolver[id.ID, Name],
+	categories resolve.Resolver[id.ID, NameCategory],
 ) (CategorizedName, error) {
 	if err := this.Validate(); err != nil {
 		return CategorizedName{}, err
@@ -94,13 +95,13 @@ func (this CategorizedNameDto) ToModel(
 
 	var errs []error
 
-	name, err := resolveOne(names, this.Name)
+	name, err := resolve.One(names, this.Name)
 
 	if err != nil {
 		errs = append(errs, fmt.Errorf("name %w", err))
 	}
 
-	category, err := resolveOne(categories, this.Category)
+	category, err := resolve.One(categories, this.Category)
 
 	if err != nil {
 		errs = append(errs, fmt.Errorf("category %w", err))

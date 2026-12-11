@@ -5,6 +5,7 @@ package mass
 
 import (
 	"encoding/json"
+	"github.com/boundedinfinity/canonical-go/lang/go/resolve"
 	"math"
 
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/id"
@@ -66,12 +67,12 @@ func (this *MassDto) UnmarshalJSON(data []byte) error {
 }
 
 // ToModel resolves Unit and returns the validated Mass.
-func (this MassDto) ToModel(units Resolver[id.ID, MassUnit]) (Mass, error) {
+func (this MassDto) ToModel(units resolve.Resolver[id.ID, MassUnit]) (Mass, error) {
 	if err := this.Validate(); err != nil {
 		return ZeroMass, err
 	}
 
-	unit, err := resolveOne(units, this.Unit)
+	unit, err := resolve.One(units, this.Unit)
 
 	if err != nil {
 		return ZeroMass, err

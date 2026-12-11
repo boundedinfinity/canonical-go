@@ -12,6 +12,7 @@ import (
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/specification/ucum"
 	uk "github.com/boundedinfinity/canonical-go/lang/go/canonical/specification/uk/uk-weights-and-measures-act-1985"
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/util/description"
+	"github.com/boundedinfinity/canonical-go/lang/go/resolve"
 	"github.com/boundedinfinity/go-commoner/errorer"
 	"github.com/boundedinfinity/go-commoner/functional/optioner"
 )
@@ -73,12 +74,12 @@ func (this *AreaDto) UnmarshalJSON(data []byte) error {
 }
 
 // ToModel resolves Unit and returns the validated Area.
-func (this AreaDto) ToModel(units Resolver[id.ID, AreaUnit]) (Area, error) {
+func (this AreaDto) ToModel(units resolve.Resolver[id.ID, AreaUnit]) (Area, error) {
 	if err := this.Validate(); err != nil {
 		return ZeroArea, err
 	}
 
-	unit, err := resolveOne(units, this.Unit)
+	unit, err := resolve.One(units, this.Unit)
 
 	if err != nil {
 		return ZeroArea, err

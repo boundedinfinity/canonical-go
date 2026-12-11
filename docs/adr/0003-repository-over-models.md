@@ -1,5 +1,9 @@
 # Repository over models, database over DTOs
 
+> Superseded in part by [ADR-0007](0007-shared-resolver-package.md): the
+> resolution helpers live in one shared `lang/go/resolve` package again, not per
+> model. The rest of this decision stands.
+
 The persistence layer is split in two. The `database` package owns the dialect-specific SQL: table definitions, parameter placeholders, and one function per operation for each model. The `repository` package is the only package clients import: it validates models, assigns IDs, runs transactions in the database package, and resolves references. Models are what both layers exchange; DTOs are only for communicating with other systems.
 
 This replaces the earlier plan in [SQL](../global-notes/sql.md), where each model's generated SQL read and wrote its DTO directly. The DTO's job is to hold references as IDs for external callers; that shape was carrying a storage concern it does not need to own.

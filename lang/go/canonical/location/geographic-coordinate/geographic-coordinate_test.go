@@ -2,6 +2,7 @@ package geographiccoordinate_test
 
 import (
 	"encoding/json"
+	"github.com/boundedinfinity/canonical-go/lang/go/resolve"
 	"math/big"
 	"testing"
 
@@ -51,7 +52,7 @@ func Test_GeographicCoordinate_Distance_JSON_DTO(t *testing.T) {
 	assert.True(t, dto.Accuracy.Defined())
 
 	unit := metre(t)
-	units := geographiccoordinate.Func[id.ID, length.LengthUnit](func(id.ID) (length.LengthUnit, error) { return unit, nil })
+	units := resolve.Func[id.ID, length.LengthUnit](func(id.ID) (length.LengthUnit, error) { return unit, nil })
 	model, err := dto.ToModel(units)
 	assert.NoError(t, err)
 	assert.Equal(t, withAccuracy, model)

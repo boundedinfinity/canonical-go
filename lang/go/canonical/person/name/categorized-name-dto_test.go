@@ -3,6 +3,7 @@ package name_test
 import (
 	"encoding/json"
 	"errors"
+	"github.com/boundedinfinity/canonical-go/lang/go/resolve"
 	"testing"
 
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/id"
@@ -65,8 +66,8 @@ func Test_CategorizedNameDto_Validate(t *testing.T) {
 func Test_CategorizedNameDto_ToModel_ActivePeriod(t *testing.T) {
 	n, category := testCategorizedNameParts()
 
-	names := name.Func[id.ID, name.Name](func(key id.ID) (name.Name, error) { return n, nil })
-	categories := name.Func[id.ID, name.NameCategory](func(key id.ID) (name.NameCategory, error) { return category, nil })
+	names := resolve.Func[id.ID, name.Name](func(key id.ID) (name.Name, error) { return n, nil })
+	categories := resolve.Func[id.ID, name.NameCategory](func(key id.ID) (name.NameCategory, error) { return category, nil })
 
 	dto := name.CategorizedNameDto{
 		Id:           id.MustParse(testId),
@@ -88,9 +89,9 @@ func Test_CategorizedNameDto_ToModel_ActivePeriod(t *testing.T) {
 	assert.False(t, actual.ActivePeriod.Defined())
 	assert.Equal(t, absent, actual.ToDto())
 
-	failing := name.Func[id.ID, name.Name](func(id.ID) (name.Name, error) { return name.Name{}, errors.New("missing name") })
+	failing := resolve.Func[id.ID, name.Name](func(id.ID) (name.Name, error) { return name.Name{}, errors.New("missing name") })
 	_, err = dto.ToModel(failing, categories)
-	assert.ErrorIs(t, err, name.ErrResolve)
+	assert.ErrorIs(t, err, resolve.ErrResolve)
 }
 
 func Test_CategorizedNameDto_JSON(t *testing.T) {

@@ -10,6 +10,7 @@ import (
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/specification/ieee/ieee-260-1"
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/specification/ucum"
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/util/description"
+	"github.com/boundedinfinity/canonical-go/lang/go/resolve"
 	"github.com/boundedinfinity/go-commoner/errorer"
 	"github.com/boundedinfinity/go-commoner/functional/optioner"
 )
@@ -69,12 +70,12 @@ func (this *AngleDto) UnmarshalJSON(data []byte) error {
 }
 
 // ToModel resolves Unit and returns the validated Angle.
-func (this AngleDto) ToModel(units Resolver[id.ID, AngleUnit]) (Angle, error) {
+func (this AngleDto) ToModel(units resolve.Resolver[id.ID, AngleUnit]) (Angle, error) {
 	if err := this.Validate(); err != nil {
 		return ZeroAngle, err
 	}
 
-	unit, err := resolveOne(units, this.Unit)
+	unit, err := resolve.One(units, this.Unit)
 
 	if err != nil {
 		return ZeroAngle, err

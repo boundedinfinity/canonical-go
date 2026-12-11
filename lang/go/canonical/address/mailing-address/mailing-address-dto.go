@@ -11,6 +11,7 @@ import (
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/label"
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/location/country"
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/measurement/time"
+	"github.com/boundedinfinity/canonical-go/lang/go/resolve"
 	"github.com/boundedinfinity/canonical-go/lang/go/validation"
 	"github.com/boundedinfinity/go-commoner/errorer"
 	"github.com/boundedinfinity/go-commoner/functional/optioner"
@@ -167,13 +168,13 @@ func (this *MailingAddressDto) UnmarshalJSON(data []byte) error {
 
 // ToModel resolves Subdivision, Country and Labels in field order, then checks
 // the cross-field country rule and validates the rebuilt MailingAddress. Every
-// resolution failure is reported and wraps ErrResolve. Resolvers are
+// resolution failure is reported and wraps resolve.ErrResolve. Resolvers are
 // only called when their field is present, so Subdivision's and Labels' may be
 // nil otherwise.
 func (this MailingAddressDto) ToModel(
-	subdivisions Resolver[id.ID, country.CountrySubdivision],
-	countries Resolver[id.ID, country.Country],
-	labels Resolver[id.ID, label.Label],
+	subdivisions resolve.Resolver[id.ID, country.CountrySubdivision],
+	countries resolve.Resolver[id.ID, country.Country],
+	labels resolve.Resolver[id.ID, label.Label],
 ) (MailingAddress, error) {
 	if err := this.Validate(); err != nil {
 		return MailingAddress{}, err
@@ -181,19 +182,19 @@ func (this MailingAddressDto) ToModel(
 
 	var errs []error
 
-	subdivision, err := resolveOption(subdivisions, this.Subdivision)
+	subdivision, err := resolve.Option(subdivisions, this.Subdivision)
 
 	if err != nil {
 		errs = append(errs, fmt.Errorf("subdivision %w", err))
 	}
 
-	resolvedCountry, err := resolveOne(countries, this.Country)
+	resolvedCountry, err := resolve.One(countries, this.Country)
 
 	if err != nil {
 		errs = append(errs, fmt.Errorf("country %w", err))
 	}
 
-	resolvedLabels, err := resolveOptionAll(labels, this.Labels)
+	resolvedLabels, err := resolve.OptionAll(labels, this.Labels)
 
 	if err != nil {
 		errs = append(errs, fmt.Errorf("labels %w", err))

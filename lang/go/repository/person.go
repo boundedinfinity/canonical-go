@@ -5,6 +5,7 @@ package repository
 import (
 	"context"
 	"errors"
+	"github.com/boundedinfinity/canonical-go/lang/go/resolve"
 
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/id"
 	"github.com/boundedinfinity/canonical-go/lang/go/database"
@@ -19,6 +20,8 @@ import (
 )
 
 // sexRepository is the Sex operations reachable through Repository.Sex.
+var _ resolve.Resolver[id.ID, person.Sex] = (*sexRepository)(nil)
+
 type sexRepository struct {
 	store
 }
@@ -186,6 +189,8 @@ func readSex(ctx context.Context, q database.Querier, d database.Dialect, key id
 }
 
 // ethnicityRepository is the Ethnicity operations reachable through Repository.Ethnicity.
+var _ resolve.Resolver[id.ID, person.Ethnicity] = (*ethnicityRepository)(nil)
+
 type ethnicityRepository struct {
 	store
 }

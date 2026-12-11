@@ -11,6 +11,7 @@ import (
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/label"
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/person"
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/util/description"
+	"github.com/boundedinfinity/canonical-go/lang/go/resolve"
 	"github.com/boundedinfinity/canonical-go/lang/go/validation"
 	"github.com/boundedinfinity/go-commoner/errorer"
 	"github.com/boundedinfinity/go-commoner/functional/optioner"
@@ -110,10 +111,10 @@ func (this *FaceprintDto) UnmarshalJSON(data []byte) error {
 
 // ToModel resolves Person and Labels and returns the validated Faceprint. A
 // resolver is only called when its field is present, so it may be nil
-// otherwise. Every resolution failure is reported and wraps ErrResolve.
+// otherwise. Every resolution failure is reported and wraps resolve.ErrResolve.
 func (this FaceprintDto) ToModel(
-	people Resolver[id.ID, person.Person],
-	labels Resolver[id.ID, label.Label],
+	people resolve.Resolver[id.ID, person.Person],
+	labels resolve.Resolver[id.ID, label.Label],
 ) (Faceprint, error) {
 	if err := this.Validate(); err != nil {
 		return Faceprint{}, err
@@ -121,13 +122,13 @@ func (this FaceprintDto) ToModel(
 
 	var errs []error
 
-	personValue, err := resolveOption(people, this.Person)
+	personValue, err := resolve.Option(people, this.Person)
 
 	if err != nil {
 		errs = append(errs, fmt.Errorf("person %w", err))
 	}
 
-	resolvedLabels, err := resolveOptionAll(labels, this.Labels)
+	resolvedLabels, err := resolve.OptionAll(labels, this.Labels)
 
 	if err != nil {
 		errs = append(errs, fmt.Errorf("labels %w", err))

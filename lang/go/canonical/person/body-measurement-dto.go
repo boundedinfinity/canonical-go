@@ -10,6 +10,7 @@ import (
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/id"
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/measurement/length"
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/measurement/mass"
+	"github.com/boundedinfinity/canonical-go/lang/go/resolve"
 	"github.com/boundedinfinity/go-commoner/errorer"
 	"github.com/boundedinfinity/go-commoner/functional/optioner"
 )
@@ -181,8 +182,8 @@ func (this *BodyMeasurementDto) UnmarshalJSON(data []byte) error {
 // BodyMeasurement. Length fields share the length-unit resolver and Weight uses
 // the mass-unit resolver.
 func (this BodyMeasurementDto) ToModel(
-	lengthUnits Resolver[id.ID, length.LengthUnit],
-	massUnits Resolver[id.ID, mass.MassUnit],
+	lengthUnits resolve.Resolver[id.ID, length.LengthUnit],
+	massUnits resolve.Resolver[id.ID, mass.MassUnit],
 ) (BodyMeasurement, error) {
 	var measurement BodyMeasurement
 	var errs []error

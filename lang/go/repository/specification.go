@@ -4,6 +4,7 @@ package repository
 import (
 	"context"
 	"errors"
+	"github.com/boundedinfinity/canonical-go/lang/go/resolve"
 
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/id"
 	cdcraceandethnicity "github.com/boundedinfinity/canonical-go/lang/go/canonical/specification/cdc/cdc-race-and-ethnicity"
@@ -23,6 +24,8 @@ import (
 )
 
 // hl7AdministrativeGenderRepository is the HL7AdministrativeGender operations reachable through Repository.HL7AdministrativeGender.
+var _ resolve.Resolver[id.ID, hl7administrativegender.HL7AdministrativeGender] = (*hl7AdministrativeGenderRepository)(nil)
+
 type hl7AdministrativeGenderRepository struct {
 	store
 }
@@ -131,6 +134,8 @@ func readHL7AdministrativeGender(ctx context.Context, q database.Querier, d data
 }
 
 // hl7LanguageRepository is the HL7Language operations reachable through Repository.HL7Language.
+var _ resolve.Resolver[id.ID, hl7language.HL7Language] = (*hl7LanguageRepository)(nil)
+
 type hl7LanguageRepository struct {
 	store
 }
@@ -239,6 +244,8 @@ func readHL7Language(ctx context.Context, q database.Querier, d database.Dialect
 }
 
 // isoIEC5218Repository is the ISOIEC5218 operations reachable through Repository.ISOIEC5218.
+var _ resolve.Resolver[id.ID, isoiec5218.ISOIEC5218] = (*isoIEC5218Repository)(nil)
+
 type isoIEC5218Repository struct {
 	store
 }
@@ -347,6 +354,8 @@ func readISOIEC5218(ctx context.Context, q database.Querier, d database.Dialect,
 }
 
 // iso639Repository is the ISO639 operations reachable through Repository.ISO639.
+var _ resolve.Resolver[id.ID, iso639.ISO639] = (*iso639Repository)(nil)
+
 type iso639Repository struct {
 	store
 }
@@ -455,6 +464,8 @@ func readISO639(ctx context.Context, q database.Querier, d database.Dialect, key
 }
 
 // iso3166Repository is the ISO3166 operations reachable through Repository.ISO3166.
+var _ resolve.Resolver[id.ID, iso3166.ISO3166] = (*iso3166Repository)(nil)
+
 type iso3166Repository struct {
 	store
 }
@@ -563,6 +574,8 @@ func readISO3166(ctx context.Context, q database.Querier, d database.Dialect, ke
 }
 
 // ombSPD15Repository is the OMBSPD15 operations reachable through Repository.OMBSPD15.
+var _ resolve.Resolver[id.ID, ombspd15.OMBSPD15] = (*ombSPD15Repository)(nil)
+
 type ombSPD15Repository struct {
 	store
 }
@@ -671,6 +684,8 @@ func readOMBSPD15(ctx context.Context, q database.Querier, d database.Dialect, k
 }
 
 // cdcRaceAndEthnicityRepository is the CDCRaceAndEthnicity operations reachable through Repository.CDCRaceAndEthnicity.
+var _ resolve.Resolver[id.ID, cdcraceandethnicity.CDCRaceAndEthnicity] = (*cdcRaceAndEthnicityRepository)(nil)
+
 type cdcRaceAndEthnicityRepository struct {
 	store
 }
@@ -779,6 +794,8 @@ func readCDCRaceAndEthnicity(ctx context.Context, q database.Querier, d database
 }
 
 // onsEthnicGroup2021Repository is the ONSEthnicGroup2021 operations reachable through Repository.ONSEthnicGroup2021.
+var _ resolve.Resolver[id.ID, onsethnicgroup2021.ONSEthnicGroup2021] = (*onsEthnicGroup2021Repository)(nil)
+
 type onsEthnicGroup2021Repository struct {
 	store
 }
@@ -887,6 +904,8 @@ func readONSEthnicGroup2021(ctx context.Context, q database.Querier, d database.
 }
 
 // countryCodeRepository is the CountryCode operations reachable through Repository.CountryCode.
+var _ resolve.Resolver[id.ID, countrycode.CountryCode] = (*countryCodeRepository)(nil)
+
 type countryCodeRepository struct {
 	store
 }
@@ -995,6 +1014,8 @@ func readCountryCode(ctx context.Context, q database.Querier, d database.Dialect
 }
 
 // nistHandbook44Repository is the NISTHandbook44 operations reachable through Repository.NISTHandbook44.
+var _ resolve.Resolver[id.ID, nisthandbook44.NISTHandbook44] = (*nistHandbook44Repository)(nil)
+
 type nistHandbook44Repository struct {
 	store
 }
@@ -1103,6 +1124,8 @@ func readNISTHandbook44(ctx context.Context, q database.Querier, d database.Dial
 }
 
 // ucumRepository is the UCUM operations reachable through Repository.UCUM.
+var _ resolve.Resolver[id.ID, ucum.UCUM] = (*ucumRepository)(nil)
+
 type ucumRepository struct {
 	store
 }
@@ -1211,6 +1234,8 @@ func readUCUM(ctx context.Context, q database.Querier, d database.Dialect, key i
 }
 
 // ukWeightsAndMeasuresAct1985Repository is the UKWeightsAndMeasuresAct1985 operations reachable through Repository.UKWeightsAndMeasuresAct1985.
+var _ resolve.Resolver[id.ID, uk.UKWeightsAndMeasuresAct1985] = (*ukWeightsAndMeasuresAct1985Repository)(nil)
+
 type ukWeightsAndMeasuresAct1985Repository struct {
 	store
 }
@@ -1319,6 +1344,8 @@ func readUKWeightsAndMeasuresAct1985(ctx context.Context, q database.Querier, d 
 }
 
 // ieee2601Repository is the IEEE2601 operations reachable through Repository.IEEE2601.
+var _ resolve.Resolver[id.ID, ieee2601.IEEE2601] = (*ieee2601Repository)(nil)
+
 type ieee2601Repository struct {
 	store
 }

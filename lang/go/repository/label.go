@@ -10,6 +10,7 @@ import (
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/label"
 	"github.com/boundedinfinity/canonical-go/lang/go/database"
 	"github.com/boundedinfinity/canonical-go/lang/go/query"
+	"github.com/boundedinfinity/canonical-go/lang/go/resolve"
 	"github.com/boundedinfinity/go-commoner/functional/optioner"
 )
 
@@ -18,7 +19,7 @@ type labelRepository struct {
 	store
 }
 
-var _ label.Resolver[id.ID, label.Label] = (*labelRepository)(nil)
+var _ resolve.Resolver[id.ID, label.Label] = (*labelRepository)(nil)
 
 // LabelQuery selects Labels. A nil field or empty query matches every value.
 type LabelQuery struct {

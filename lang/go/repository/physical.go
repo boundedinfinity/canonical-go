@@ -5,6 +5,7 @@ package repository
 import (
 	"context"
 	"errors"
+	"github.com/boundedinfinity/canonical-go/lang/go/resolve"
 
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/credential/physical/driver-license"
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/credential/physical/passport"
@@ -14,6 +15,8 @@ import (
 
 // driverLicenseRepository is the DriverLicense operations reachable through
 // Repository.Credential().Physical().DriverLicense().
+var _ resolve.Resolver[id.ID, driverlicense.DriverLicense] = (*driverLicenseRepository)(nil)
+
 type driverLicenseRepository struct {
 	store
 }
@@ -137,6 +140,8 @@ func readDriverLicense(ctx context.Context, q database.Querier, d database.Diale
 
 // passportRepository is the Passport operations reachable through
 // Repository.Credential().Physical().Passport().
+var _ resolve.Resolver[id.ID, passport.Passport] = (*passportRepository)(nil)
+
 type passportRepository struct {
 	store
 }

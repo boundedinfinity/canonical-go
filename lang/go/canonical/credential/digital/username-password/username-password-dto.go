@@ -12,6 +12,7 @@ import (
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/id"
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/location/url"
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/util/description"
+	"github.com/boundedinfinity/canonical-go/lang/go/resolve"
 	"github.com/boundedinfinity/go-commoner/errorer"
 	"github.com/boundedinfinity/go-commoner/functional/optioner"
 )
@@ -105,10 +106,10 @@ func (this *UsernamePasswordDto) UnmarshalJSON(data []byte) error {
 
 // ToModel resolves ChallengeData and BackupEmail in field order and
 // returns the validated UsernamePassword. Every resolution failure is reported
-// and wraps ErrResolve.
+// and wraps resolve.ErrResolve.
 func (this UsernamePasswordDto) ToModel(
-	challengeData Resolver[id.ID, challengedata.ChallengeData],
-	emails Resolver[id.ID, emailaddress.EmailAddress],
+	challengeData resolve.Resolver[id.ID, challengedata.ChallengeData],
+	emails resolve.Resolver[id.ID, emailaddress.EmailAddress],
 ) (UsernamePassword, error) {
 	if err := this.Validate(); err != nil {
 		return UsernamePassword{}, err
@@ -116,13 +117,13 @@ func (this UsernamePasswordDto) ToModel(
 
 	var errs []error
 
-	resolvedChallenge, err := resolveOption(challengeData, this.ChallengeData)
+	resolvedChallenge, err := resolve.Option(challengeData, this.ChallengeData)
 
 	if err != nil {
 		errs = append(errs, fmt.Errorf("challenge-data %w", err))
 	}
 
-	resolvedEmail, err := resolveOption(emails, this.BackupEmail)
+	resolvedEmail, err := resolve.Option(emails, this.BackupEmail)
 
 	if err != nil {
 		errs = append(errs, fmt.Errorf("backup-email %w", err))

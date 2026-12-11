@@ -6,6 +6,7 @@ package emailaddress
 import (
 	"encoding/json"
 	"fmt"
+	"github.com/boundedinfinity/canonical-go/lang/go/resolve"
 	"strings"
 
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/id"
@@ -112,12 +113,12 @@ func (this *EmailAddressDto) UnmarshalJSON(data []byte) error {
 
 // ToModel resolves Labels and returns the validated EmailAddress. A resolver
 // is only called when Labels is present, so it may be nil otherwise.
-func (this EmailAddressDto) ToModel(labels Resolver[id.ID, label.Label]) (EmailAddress, error) {
+func (this EmailAddressDto) ToModel(labels resolve.Resolver[id.ID, label.Label]) (EmailAddress, error) {
 	if err := this.Validate(); err != nil {
 		return EmailAddress{}, err
 	}
 
-	resolved, err := resolveOptionAll(labels, this.Labels)
+	resolved, err := resolve.OptionAll(labels, this.Labels)
 
 	if err != nil {
 		return EmailAddress{}, fmt.Errorf("labels %w", err)

@@ -5,6 +5,7 @@ package repository
 import (
 	"context"
 	"errors"
+	"github.com/boundedinfinity/canonical-go/lang/go/resolve"
 
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/id"
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/identity/identity-provider"
@@ -13,6 +14,8 @@ import (
 
 // identityProviderRepository is the IdentityProvider operations reachable through
 // Repository.Identity().IdentityProvider().
+var _ resolve.Resolver[id.ID, identityprovider.IdentityProvider] = (*identityProviderRepository)(nil)
+
 type identityProviderRepository struct {
 	store
 }

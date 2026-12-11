@@ -3,6 +3,7 @@ package electriccurrent_test
 import (
 	"encoding/json"
 	"errors"
+	"github.com/boundedinfinity/canonical-go/lang/go/resolve"
 	"math"
 	"strings"
 	"testing"
@@ -160,7 +161,7 @@ func Test_ElectricCurrentDto(t *testing.T) {
 	assert.NoError(t, err)
 	assert.NotEmpty(t, raw)
 
-	units := electriccurrent.Func[id.ID, electriccurrent.ElectricCurrentUnit](func(key id.ID) (electriccurrent.ElectricCurrentUnit, error) {
+	units := resolve.Func[id.ID, electriccurrent.ElectricCurrentUnit](func(key id.ID) (electriccurrent.ElectricCurrentUnit, error) {
 		if key == unit.Id {
 			return unit, nil
 		}
@@ -176,7 +177,7 @@ func Test_ElectricCurrentDto(t *testing.T) {
 	assert.ErrorIs(t, electriccurrent.ElectricCurrentDto{Amount: math.NaN(), Unit: unit.Id}.Validate(), electriccurrent.ErrAmount)
 
 	_, err = electriccurrent.ElectricCurrentDto{Amount: 230, Unit: id.Random()}.ToModel(units)
-	assert.ErrorIs(t, err, electriccurrent.ErrResolve)
+	assert.ErrorIs(t, err, resolve.ErrResolve)
 
 	unitDto := unit.ToDto()
 	assert.NoError(t, unitDto.Validate())

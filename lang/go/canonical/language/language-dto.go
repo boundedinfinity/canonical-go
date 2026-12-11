@@ -10,6 +10,7 @@ import (
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/id"
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/specification/hl7/hl7-language"
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/specification/iso/iso-639"
+	"github.com/boundedinfinity/canonical-go/lang/go/resolve"
 	"github.com/boundedinfinity/go-commoner/errorer"
 	"github.com/boundedinfinity/go-commoner/functional/optioner"
 )
@@ -107,12 +108,12 @@ func (this *LanguageDto) UnmarshalJSON(data []byte) error {
 }
 
 // ToModel resolves ISO639 and HL7Language and returns the validated Language.
-// Every resolution failure is reported and wraps ErrResolve. A
+// Every resolution failure is reported and wraps resolve.ErrResolve. A
 // resolver is only called when its field is present, so it may be nil
 // otherwise.
 func (this LanguageDto) ToModel(
-	codes Resolver[id.ID, iso639.ISO639],
-	hl7Languages Resolver[id.ID, hl7language.HL7Language],
+	codes resolve.Resolver[id.ID, iso639.ISO639],
+	hl7Languages resolve.Resolver[id.ID, hl7language.HL7Language],
 ) (Language, error) {
 	if err := this.Validate(); err != nil {
 		return Language{}, err
@@ -120,13 +121,13 @@ func (this LanguageDto) ToModel(
 
 	var errs []error
 
-	isoEntry, err := resolveOption(codes, this.ISO639)
+	isoEntry, err := resolve.Option(codes, this.ISO639)
 
 	if err != nil {
 		errs = append(errs, fmt.Errorf("iso-639 %w", err))
 	}
 
-	hl7Entry, err := resolveOption(hl7Languages, this.HL7Language)
+	hl7Entry, err := resolve.Option(hl7Languages, this.HL7Language)
 
 	if err != nil {
 		errs = append(errs, fmt.Errorf("hl7-language %w", err))

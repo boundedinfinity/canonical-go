@@ -5,6 +5,7 @@ package repository
 import (
 	"context"
 	"errors"
+	"github.com/boundedinfinity/canonical-go/lang/go/resolve"
 
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/id"
 	"github.com/boundedinfinity/canonical-go/lang/go/database"
@@ -16,6 +17,8 @@ import (
 )
 
 // nameCategoryRepository is the NameCategory operations reachable through Repository.NameCategory.
+var _ resolve.Resolver[id.ID, name.NameCategory] = (*nameCategoryRepository)(nil)
+
 type nameCategoryRepository struct {
 	store
 }
@@ -129,6 +132,8 @@ func readNameCategory(ctx context.Context, q database.Querier, d database.Dialec
 }
 
 // nameRepository is the Name operations reachable through Repository.Name.
+var _ resolve.Resolver[id.ID, name.Name] = (*nameRepository)(nil)
+
 type nameRepository struct {
 	store
 }
@@ -349,6 +354,8 @@ func readName(ctx context.Context, q database.Querier, d database.Dialect, key i
 }
 
 // categorizedNameRepository is the CategorizedName operations reachable through Repository.CategorizedName.
+var _ resolve.Resolver[id.ID, name.CategorizedName] = (*categorizedNameRepository)(nil)
+
 type categorizedNameRepository struct {
 	store
 }
@@ -523,6 +530,8 @@ func readCategorizedName(ctx context.Context, q database.Querier, d database.Dia
 }
 
 // nameFormatterRepository is the NameFormatter operations reachable through Repository.NameFormatter.
+var _ resolve.Resolver[id.ID, name.NameFormatter] = (*nameFormatterRepository)(nil)
+
 type nameFormatterRepository struct {
 	store
 }

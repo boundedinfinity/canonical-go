@@ -127,7 +127,7 @@ func (this ISO3166List) Get(term string) (ISO3166, bool) {
 	return ISO3166{}, false
 }
 
-// Resolve implements Resolver[string, ISO3166] by alpha-2 code.
+// Resolve implements resolve.Resolver[string, ISO3166] by alpha-2 code.
 func (this ISO3166List) Resolve(alpha2 string) (ISO3166, error) {
 	if entry, ok := this.Get(alpha2); ok && entry.Alpha2Code == strings.ToUpper(alpha2) {
 		return entry, nil

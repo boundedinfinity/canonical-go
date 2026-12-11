@@ -2,6 +2,7 @@ package time_test
 
 import (
 	"encoding/json"
+	"github.com/boundedinfinity/canonical-go/lang/go/resolve"
 	"os"
 	"strings"
 	"testing"
@@ -81,15 +82,15 @@ func Test_CategorizedDate_DTO(t *testing.T) {
 	dto := actual.ToDto()
 	assert.Equal(t, category.Id, dto.Category)
 
-	categories := time.Func[id.ID, time.DateCategory](func(key id.ID) (time.DateCategory, error) { return category, nil })
+	categories := resolve.Func[id.ID, time.DateCategory](func(key id.ID) (time.DateCategory, error) { return category, nil })
 	model, err := dto.ToModel(categories)
 	assert.NoError(t, err)
 	assert.Equal(t, actual, model)
 
 	missing := dto
 	missing.Category = id.Random()
-	_, err = missing.ToModel(time.Func[id.ID, time.DateCategory](func(id.ID) (time.DateCategory, error) {
+	_, err = missing.ToModel(resolve.Func[id.ID, time.DateCategory](func(id.ID) (time.DateCategory, error) {
 		return time.DateCategory{}, os.ErrNotExist
 	}))
-	assert.ErrorIs(t, err, time.ErrResolve)
+	assert.ErrorIs(t, err, resolve.ErrResolve)
 }

@@ -3,6 +3,7 @@ package angle_test
 import (
 	"encoding/json"
 	"errors"
+	"github.com/boundedinfinity/canonical-go/lang/go/resolve"
 	"math"
 	"strings"
 	"testing"
@@ -163,7 +164,7 @@ func Test_AngleDto(t *testing.T) {
 	assert.NoError(t, err)
 	assert.NotEmpty(t, raw)
 
-	units := angle.Func[id.ID, angle.AngleUnit](func(key id.ID) (angle.AngleUnit, error) {
+	units := resolve.Func[id.ID, angle.AngleUnit](func(key id.ID) (angle.AngleUnit, error) {
 		if key == unit.Id {
 			return unit, nil
 		}
@@ -179,7 +180,7 @@ func Test_AngleDto(t *testing.T) {
 	assert.ErrorIs(t, angle.AngleDto{Amount: math.NaN(), Unit: unit.Id}.Validate(), angle.ErrAmount)
 
 	_, err = angle.AngleDto{Amount: 45, Unit: id.Random()}.ToModel(units)
-	assert.ErrorIs(t, err, angle.ErrResolve)
+	assert.ErrorIs(t, err, resolve.ErrResolve)
 
 	unitDto := unit.ToDto()
 	assert.NoError(t, unitDto.Validate())

@@ -3,6 +3,7 @@ package volume_test
 import (
 	"encoding/json"
 	"errors"
+	"github.com/boundedinfinity/canonical-go/lang/go/resolve"
 	"math"
 	"strings"
 	"testing"
@@ -193,7 +194,7 @@ func Test_VolumeDto(t *testing.T) {
 	assert.NoError(t, err)
 	assert.NotEmpty(t, raw)
 
-	units := volume.Func[id.ID, volume.VolumeUnit](func(key id.ID) (volume.VolumeUnit, error) {
+	units := resolve.Func[id.ID, volume.VolumeUnit](func(key id.ID) (volume.VolumeUnit, error) {
 		if key == unit.Id {
 			return unit, nil
 		}
@@ -209,7 +210,7 @@ func Test_VolumeDto(t *testing.T) {
 	assert.ErrorIs(t, volume.VolumeDto{Amount: math.NaN(), Unit: unit.Id}.Validate(), volume.ErrAmount)
 
 	_, err = volume.VolumeDto{Amount: 2.5, Unit: id.Random()}.ToModel(units)
-	assert.ErrorIs(t, err, volume.ErrResolve)
+	assert.ErrorIs(t, err, resolve.ErrResolve)
 
 	unitDto := unit.ToDto()
 	assert.NoError(t, unitDto.Validate())
