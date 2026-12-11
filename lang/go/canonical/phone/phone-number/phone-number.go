@@ -72,16 +72,29 @@ func (this PhoneNumber) Validate() error {
 		errs = append(errs, errIdFn("%w", err))
 	}
 
+	countryCodeValid := true
+
 	if err := countryCodeValidation.Validate(this.CountryCode); err != nil {
+		countryCodeValid = false
 		errs = append(errs, errCountryCodeFn("%w", err))
 	}
 
+	nationalValid := true
+
 	if err := nationalSignificantNumberValidation.Validate(this.NationalSignificantNumber); err != nil {
+		nationalValid = false
 		errs = append(errs, errNationalSignificantNumberFn("%w", err))
 	}
 
 	if err := e164Validation.Validate(this.E164); err != nil {
 		errs = append(errs, errE164Fn("%w", err))
+	} else if countryCodeValid && nationalValid {
+		// E.164 is derived, so a literal that carries a contradictory value is
+		// an error, not something to silently overwrite.
+		if expected := e164Of(this.CountryCode, this.NationalSignificantNumber); this.E164 != expected {
+			errs = append(errs, errE164Fn("must be %q for this country code and national significant number, got %q",
+				e164Of(this.CountryCode, this.NationalSignificantNumber), this.E164))
+		}
 	}
 
 	if err := this.Region.Validate(); err != nil {

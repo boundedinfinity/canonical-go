@@ -2,6 +2,7 @@ package phonenumber_test
 
 import (
 	"encoding/json"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -29,6 +30,12 @@ func Test_PhoneNumber_Validate(t *testing.T) {
 			Region:                    region,
 		}
 		fn(&number)
+
+		// E.164 is derived, so a row that changes CountryCode or the national
+		// number keeps it consistent; rows that want a wrong or missing value
+		// overwrite it after calling this.
+		number.E164 = "+" + strconv.Itoa(number.CountryCode) + number.NationalSignificantNumber
+
 		return number
 	}
 
@@ -50,7 +57,16 @@ func Test_PhoneNumber_Validate(t *testing.T) {
 		{name: "country code above maximum", input: valid(func(n *phonenumber.PhoneNumber) { n.CountryCode = 1000 }), errs: []error{phonenumber.ErrCountryCode}},
 		{name: "national number empty", input: valid(func(n *phonenumber.PhoneNumber) { n.NationalSignificantNumber = "" }), errs: []error{phonenumber.ErrNationalSignificantNumber}},
 		{name: "national number not digits", input: valid(func(n *phonenumber.PhoneNumber) { n.NationalSignificantNumber = "415 555 2671" }), errs: []error{phonenumber.ErrNationalSignificantNumber}},
-		{name: "e164 missing", input: valid(func(n *phonenumber.PhoneNumber) { n.E164 = "" }), errs: []error{phonenumber.ErrE164}},
+		{name: "e164 missing", input: func() phonenumber.PhoneNumber {
+			n := valid(func(*phonenumber.PhoneNumber) {})
+			n.E164 = ""
+			return n
+		}(), errs: []error{phonenumber.ErrE164}},
+		{name: "e164 disagrees with the derivation", input: func() phonenumber.PhoneNumber {
+			n := valid(func(*phonenumber.PhoneNumber) {})
+			n.E164 = "+44" + n.NationalSignificantNumber
+			return n
+		}(), errs: []error{phonenumber.ErrE164}},
 		{name: "region missing", input: valid(func(n *phonenumber.PhoneNumber) { n.Region = iso3166.ISO3166{} }), errs: []error{phonenumber.ErrRegion, iso3166.ErrInvalid}},
 		{name: "extension empty", input: valid(func(n *phonenumber.PhoneNumber) { n.Extension = optioner.Some("") }), errs: []error{phonenumber.ErrExtension}},
 		{name: "extension 41 runes", input: valid(func(n *phonenumber.PhoneNumber) { n.Extension = optioner.Some(strings.Repeat("é", 41)) }), errs: []error{phonenumber.ErrExtension}},
