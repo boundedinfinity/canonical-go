@@ -1,6 +1,6 @@
-package physicalid
+package physicalcredential
 
-// Source of truth: canonical-entities/docs/credential/physical/physical-id.md
+// Source of truth: canonical-entities/docs/credential/physical/physical-credential.md
 //
 // The registry is the one place that maps a variant name to its type, in both
 // directions: Decode reads a payload, and Parse walks the same list to see which
@@ -14,24 +14,30 @@ import (
 
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/credential/physical/driver-license"
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/credential/physical/passport"
+	"github.com/boundedinfinity/canonical-go/lang/go/canonical/id"
 	"github.com/boundedinfinity/go-commoner/errorer"
 )
 
 // Variant is one entry of the registry: the spec's variant name and the decode
-// that turns its payload into a PhysicalID.
+// that turns its payload into a PhysicalCredential.
 type Variant struct {
 	// Name is the variant name, the spec's `one of:` value and the JSON key its
 	// payload is written under.
 	Name string
 	// Decode reads the variant's payload.
-	Decode func(payload json.RawMessage) (PhysicalID, error)
+	Decode func(payload json.RawMessage) (PhysicalCredential, error)
+	// Key returns the variant's reference from a DTO. Each entry reads its own
+	// field, so no code outside the registry switches over variant names.
+	Key func(value PhysicalCredentialDto) (id.ID, bool)
+	// Resolve reads the variant's reference through the Resolvers map.
+	Resolve func(resolvers Resolvers, key id.ID) (PhysicalCredential, error)
 }
 
 // Variants is the registry, in the spec's declared order.
 var Variants = []Variant{
 	{
 		Name: VariantDriverLicense,
-		Decode: func(payload json.RawMessage) (PhysicalID, error) {
+		Decode: func(payload json.RawMessage) (PhysicalCredential, error) {
 			var value driverlicense.DriverLicense
 
 			if err := json.Unmarshal(payload, &value); err != nil {
@@ -40,14 +46,58 @@ var Variants = []Variant{
 
 			return DriverLicenseVariant{License: value}, nil
 		},
+		Key: func(value PhysicalCredentialDto) (id.ID, bool) {
+			if !value.DriverLicense.Defined() {
+				return id.Zero(), false
+			}
+
+			return value.DriverLicense.Get(), true
+		},
+		Resolve: func(resolvers Resolvers, key id.ID) (PhysicalCredential, error) {
+			raw, err := resolvers.resolve(VariantDriverLicense, key)
+
+			if err != nil {
+				return nil, errVariantFn("%s: %w", VariantDriverLicense, err)
+			}
+
+			value, ok := raw.(driverlicense.DriverLicense)
+
+			if !ok {
+				return nil, errVariantFn("%s: resolver returned %T", VariantDriverLicense, raw)
+			}
+
+			return DriverLicenseVariant{License: value}, nil
+		},
 	},
 	{
 		Name: VariantPassport,
-		Decode: func(payload json.RawMessage) (PhysicalID, error) {
+		Decode: func(payload json.RawMessage) (PhysicalCredential, error) {
 			var value passport.Passport
 
 			if err := json.Unmarshal(payload, &value); err != nil {
 				return nil, errVariantFn("%s: %w", VariantPassport, err)
+			}
+
+			return PassportVariant{Passport: value}, nil
+		},
+		Key: func(value PhysicalCredentialDto) (id.ID, bool) {
+			if !value.Passport.Defined() {
+				return id.Zero(), false
+			}
+
+			return value.Passport.Get(), true
+		},
+		Resolve: func(resolvers Resolvers, key id.ID) (PhysicalCredential, error) {
+			raw, err := resolvers.resolve(VariantPassport, key)
+
+			if err != nil {
+				return nil, errVariantFn("%s: %w", VariantPassport, err)
+			}
+
+			value, ok := raw.(passport.Passport)
+
+			if !ok {
+				return nil, errVariantFn("%s: resolver returned %T", VariantPassport, raw)
 			}
 
 			return PassportVariant{Passport: value}, nil
@@ -85,7 +135,7 @@ func payloadOf(fields map[string]json.RawMessage, name string) json.RawMessage {
 //
 // Decoding is a second entrance, so this is where the exactly-one rule is
 // enforced; the constructors already make a mismatch unrepresentable.
-func Parse(data []byte) (PhysicalID, error) {
+func Parse(data []byte) (PhysicalCredential, error) {
 	if string(data) == "null" {
 		return nil, errVariantFn("must not be null")
 	}
@@ -165,7 +215,7 @@ func variantNames() string {
 
 // ParseVariant reads one variant's payload directly, for callers that already
 // know the variant and hold only its object.
-func ParseVariant(name string, payload []byte) (PhysicalID, error) {
+func ParseVariant(name string, payload []byte) (PhysicalCredential, error) {
 	variant, ok := variantByName(name)
 
 	if !ok {
