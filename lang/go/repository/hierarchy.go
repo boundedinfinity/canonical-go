@@ -13,6 +13,7 @@ import (
 	country "github.com/boundedinfinity/canonical-go/lang/go/canonical/location/country"
 	person "github.com/boundedinfinity/canonical-go/lang/go/canonical/person"
 	name "github.com/boundedinfinity/canonical-go/lang/go/canonical/person/name"
+	phonenumber "github.com/boundedinfinity/canonical-go/lang/go/canonical/phone/phone-number"
 	iso3166 "github.com/boundedinfinity/canonical-go/lang/go/canonical/specification/iso/iso-3166"
 	iso31662 "github.com/boundedinfinity/canonical-go/lang/go/canonical/specification/iso/iso-3166-2"
 	iso639 "github.com/boundedinfinity/canonical-go/lang/go/canonical/specification/iso/iso-639"
@@ -727,6 +728,62 @@ func (this *nameNode) Delete(ctx context.Context, key id.ID) error {
 // Resolve proxies the Name namespace.
 func (this *nameNode) Resolve(key id.ID) (name.Name, error) {
 	return this.Name().Resolve(key)
+}
+
+// phoneNode mirrors one directory of the canonical package tree.
+type phoneNode struct {
+	store
+
+	phoneNumberOnce sync.Once
+	phoneNumber     *phoneNumberNode
+}
+
+// PhoneNumber returns the PhoneNumber operations.
+func (this *phoneNode) PhoneNumber() *phoneNumberNode {
+	this.phoneNumberOnce.Do(func() {
+		this.phoneNumber = &phoneNumberNode{store: this.store}
+	})
+
+	return this.phoneNumber
+}
+
+// phoneNumberNode mirrors one directory of the canonical package tree.
+var _ resolve.Resolver[id.ID, phonenumber.PhoneNumber] = (*phoneNumberNode)(nil)
+
+type phoneNumberNode struct {
+	store
+
+	phoneNumberOnce sync.Once
+	phoneNumber     *phoneNumberRepository
+}
+
+// PhoneNumber returns the PhoneNumber operations.
+func (this *phoneNumberNode) PhoneNumber() *phoneNumberRepository {
+	this.phoneNumberOnce.Do(func() {
+		this.phoneNumber = &phoneNumberRepository{store: this.store}
+	})
+
+	return this.phoneNumber
+}
+
+// Save proxies the PhoneNumber namespace.
+func (this *phoneNumberNode) Save(ctx context.Context, value phonenumber.PhoneNumber) (phonenumber.PhoneNumber, error) {
+	return this.PhoneNumber().Save(ctx, value)
+}
+
+// Get proxies the PhoneNumber namespace.
+func (this *phoneNumberNode) Get(ctx context.Context, key id.ID) (phonenumber.PhoneNumber, error) {
+	return this.PhoneNumber().Get(ctx, key)
+}
+
+// Delete proxies the PhoneNumber namespace.
+func (this *phoneNumberNode) Delete(ctx context.Context, key id.ID) error {
+	return this.PhoneNumber().Delete(ctx, key)
+}
+
+// Resolve proxies the PhoneNumber namespace.
+func (this *phoneNumberNode) Resolve(key id.ID) (phonenumber.PhoneNumber, error) {
+	return this.PhoneNumber().Resolve(key)
 }
 
 // specificationNode mirrors one directory of the canonical package tree.

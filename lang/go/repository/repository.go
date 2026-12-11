@@ -68,6 +68,9 @@ type Repository struct {
 	personOnce sync.Once
 	person     *personNode
 
+	phoneOnce sync.Once
+	phone     *phoneNode
+
 	specificationOnce sync.Once
 	specification     *specificationNode
 }
@@ -156,6 +159,15 @@ func (this *Repository) Person() *personNode {
 	})
 
 	return this.person
+}
+
+// Phone returns the phone package namespace.
+func (this *Repository) Phone() *phoneNode {
+	this.phoneOnce.Do(func() {
+		this.phone = &phoneNode{store: this.store}
+	})
+
+	return this.phone
 }
 
 // Specification returns the specification package namespace.
@@ -734,6 +746,18 @@ func (this *Repository) ensureTables(ctx context.Context) error {
 
 	if !exists {
 		if err := database.CreateUsernamePasswordTables(ctx, this.db, this.dialect); err != nil {
+			return err
+		}
+	}
+
+	exists, err = database.TableExists(ctx, this.db, this.dialect, "phone_number")
+
+	if err != nil {
+		return err
+	}
+
+	if !exists {
+		if err := database.CreatePhoneNumberTables(ctx, this.db, this.dialect); err != nil {
 			return err
 		}
 	}
