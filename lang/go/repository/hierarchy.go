@@ -86,6 +86,9 @@ type credentialNode struct {
 
 	digitalOnce sync.Once
 	digital     *digitalNode
+
+	physicalOnce sync.Once
+	physical     *physicalNode
 }
 
 // Biometric returns the biometric namespace.
@@ -104,6 +107,44 @@ func (this *credentialNode) Digital() *digitalNode {
 	})
 
 	return this.digital
+}
+
+// Physical returns the physical document namespace.
+func (this *credentialNode) Physical() *physicalNode {
+	this.physicalOnce.Do(func() {
+		this.physical = &physicalNode{store: this.store}
+	})
+
+	return this.physical
+}
+
+// physicalNode mirrors one directory of the canonical package tree.
+type physicalNode struct {
+	store
+
+	driverLicenseOnce sync.Once
+	driverLicense     *driverLicenseRepository
+
+	passportOnce sync.Once
+	passport     *passportRepository
+}
+
+// DriverLicense returns the DriverLicense operations.
+func (this *physicalNode) DriverLicense() *driverLicenseRepository {
+	this.driverLicenseOnce.Do(func() {
+		this.driverLicense = &driverLicenseRepository{store: this.store}
+	})
+
+	return this.driverLicense
+}
+
+// Passport returns the Passport operations.
+func (this *physicalNode) Passport() *passportRepository {
+	this.passportOnce.Do(func() {
+		this.passport = &passportRepository{store: this.store}
+	})
+
+	return this.passport
 }
 
 // digitalNode mirrors one directory of the canonical package tree.

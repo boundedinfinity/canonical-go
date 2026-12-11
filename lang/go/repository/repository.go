@@ -702,6 +702,30 @@ func (this *Repository) ensureTables(ctx context.Context) error {
 		}
 	}
 
+	exists, err = database.TableExists(ctx, this.db, this.dialect, "driver_license")
+
+	if err != nil {
+		return err
+	}
+
+	if !exists {
+		if err := database.CreateDriverLicenseTables(ctx, this.db, this.dialect); err != nil {
+			return err
+		}
+	}
+
+	exists, err = database.TableExists(ctx, this.db, this.dialect, "passport")
+
+	if err != nil {
+		return err
+	}
+
+	if !exists {
+		if err := database.CreatePassportTables(ctx, this.db, this.dialect); err != nil {
+			return err
+		}
+	}
+
 	exists, err = database.TableExists(ctx, this.db, this.dialect, "username_password")
 
 	if err != nil {
