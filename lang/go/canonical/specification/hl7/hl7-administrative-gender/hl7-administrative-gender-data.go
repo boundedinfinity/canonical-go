@@ -1,4 +1,4 @@
-package hl7administrativegender
+package hl7_administrative_gender
 
 // Source of truth: the ## Notes section of
 // canonical-entities/docs/specifications/hl7/hl7-administrative-gender.md
@@ -54,7 +54,7 @@ func mustLoadHL7AdministrativeGenders() hl7AdministrativeGenderDataset {
 	var rows []hl7AdministrativeGenderRow
 
 	if err := json.Unmarshal(HL7AdministrativeGenderJSON, &rows); err != nil {
-		panic(fmt.Errorf("hl7administrativegender: loading hl7-administrative-gender.json: %w", err))
+		panic(fmt.Errorf("hl7_administrative_gender: loading hl7-administrative-gender.json: %w", err))
 	}
 
 	dataset := hl7AdministrativeGenderDataset{

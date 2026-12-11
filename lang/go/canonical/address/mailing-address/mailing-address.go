@@ -1,7 +1,7 @@
-// Package mailingaddress implements the MailingAddress entity.
+// Package mailing_address implements the MailingAddress entity.
 //
 // Source of truth: canonical-entities/docs/address/mailing-address.md
-package mailingaddress
+package mailing_address
 
 import (
 	"encoding/json"

@@ -25,7 +25,7 @@ func Test_Physical_CRUD(t *testing.T) {
 			issuing, err := repo.Location().Country().Save(ctx, country.Country{Name: optioner.Some("Canada")})
 			require.NoError(t, err)
 
-			license, err := driverlicense.New(
+			license, err := driver_license.New(
 				"S99900001234",
 				issuing,
 				optioner.Some(time.MustParseDate("2019-03-01")),
@@ -65,7 +65,7 @@ func Test_Physical_CRUD(t *testing.T) {
 			invalid.ExpiryDate = optioner.Some(time.MustParseDate("2029-01-01"))
 
 			_, err = repo.Credential().Physical().DriverLicense().Save(ctx, invalid)
-			assert.ErrorIs(t, err, driverlicense.ErrDates)
+			assert.ErrorIs(t, err, driver_license.ErrDates)
 
 			pass, err := passport.New(
 				"X1234567",

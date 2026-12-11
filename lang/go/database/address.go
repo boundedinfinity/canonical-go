@@ -32,7 +32,7 @@ func CreateEmailAddressTables(ctx context.Context, q Querier, d Dialect) error {
 
 // InsertEmailAddress writes a EmailAddress. The caller must supply an ID; every reference
 // must already be stored.
-func InsertEmailAddress(ctx context.Context, q Querier, d Dialect, value emailaddress.EmailAddress) error {
+func InsertEmailAddress(ctx context.Context, q Querier, d Dialect, value email_address.EmailAddress) error {
 	if err := requireId(value.Id, "email_address id"); err != nil {
 		return err
 	}
@@ -65,7 +65,7 @@ func InsertEmailAddress(ctx context.Context, q Querier, d Dialect, value emailad
 }
 
 // UpdateEmailAddress rewrites a EmailAddress by ID, replacing its child rows.
-func UpdateEmailAddress(ctx context.Context, q Querier, d Dialect, value emailaddress.EmailAddress) error {
+func UpdateEmailAddress(ctx context.Context, q Querier, d Dialect, value email_address.EmailAddress) error {
 	if err := requireId(value.Id, "email_address id"); err != nil {
 		return err
 	}
@@ -104,7 +104,7 @@ func UpdateEmailAddress(ctx context.Context, q Querier, d Dialect, value emailad
 }
 
 // UpsertEmailAddress writes a EmailAddress by ID, inserting it when the row is missing.
-func UpsertEmailAddress(ctx context.Context, q Querier, d Dialect, value emailaddress.EmailAddress) error {
+func UpsertEmailAddress(ctx context.Context, q Querier, d Dialect, value email_address.EmailAddress) error {
 	if err := requireId(value.Id, "email_address id"); err != nil {
 		return err
 	}
@@ -340,7 +340,7 @@ func CreateMailingAddressTables(ctx context.Context, q Querier, d Dialect) error
 
 // InsertMailingAddress writes a MailingAddress. The caller must supply an ID; every reference
 // must already be stored.
-func InsertMailingAddress(ctx context.Context, q Querier, d Dialect, value mailingaddress.MailingAddress) error {
+func InsertMailingAddress(ctx context.Context, q Querier, d Dialect, value mailing_address.MailingAddress) error {
 	if err := requireId(value.Id, "mailing_address id"); err != nil {
 		return err
 	}
@@ -381,7 +381,7 @@ func InsertMailingAddress(ctx context.Context, q Querier, d Dialect, value maili
 }
 
 // UpdateMailingAddress rewrites a MailingAddress by ID, replacing its child rows.
-func UpdateMailingAddress(ctx context.Context, q Querier, d Dialect, value mailingaddress.MailingAddress) error {
+func UpdateMailingAddress(ctx context.Context, q Querier, d Dialect, value mailing_address.MailingAddress) error {
 	if err := requireId(value.Id, "mailing_address id"); err != nil {
 		return err
 	}
@@ -428,7 +428,7 @@ func UpdateMailingAddress(ctx context.Context, q Querier, d Dialect, value maili
 }
 
 // UpsertMailingAddress writes a MailingAddress by ID, inserting it when the row is missing.
-func UpsertMailingAddress(ctx context.Context, q Querier, d Dialect, value mailingaddress.MailingAddress) error {
+func UpsertMailingAddress(ctx context.Context, q Querier, d Dialect, value mailing_address.MailingAddress) error {
 	if err := requireId(value.Id, "mailing_address id"); err != nil {
 		return err
 	}

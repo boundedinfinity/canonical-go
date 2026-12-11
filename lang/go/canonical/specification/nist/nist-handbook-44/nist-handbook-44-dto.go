@@ -1,4 +1,4 @@
-package nisthandbook44
+package nist_handbook_44
 
 // Source of truth: canonical-entities/docs/specifications/nist/nist-handbook-44.md,
 // docs/global-notes/dto.md

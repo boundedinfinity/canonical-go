@@ -7,18 +7,18 @@ import (
 
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/id"
 
-	cdcraceandethnicity "github.com/boundedinfinity/canonical-go/lang/go/canonical/specification/cdc/cdc-race-and-ethnicity"
-	countrycode "github.com/boundedinfinity/canonical-go/lang/go/canonical/specification/commonwealth-sport/country-code"
-	hl7administrativegender "github.com/boundedinfinity/canonical-go/lang/go/canonical/specification/hl7/hl7-administrative-gender"
-	hl7language "github.com/boundedinfinity/canonical-go/lang/go/canonical/specification/hl7/hl7-language"
-	ieee2601 "github.com/boundedinfinity/canonical-go/lang/go/canonical/specification/ieee/ieee-260-1"
-	iso3166 "github.com/boundedinfinity/canonical-go/lang/go/canonical/specification/iso/iso-3166"
-	iso639 "github.com/boundedinfinity/canonical-go/lang/go/canonical/specification/iso/iso-639"
-	isoiec5218 "github.com/boundedinfinity/canonical-go/lang/go/canonical/specification/iso/iso-iec-5218"
-	nisthandbook44 "github.com/boundedinfinity/canonical-go/lang/go/canonical/specification/nist/nist-handbook-44"
-	ombspd15 "github.com/boundedinfinity/canonical-go/lang/go/canonical/specification/omb/omb-spd-15"
+	cdc_race_and_ethnicity "github.com/boundedinfinity/canonical-go/lang/go/canonical/specification/cdc/cdc-race-and-ethnicity"
+	country_code "github.com/boundedinfinity/canonical-go/lang/go/canonical/specification/commonwealth-sport/country-code"
+	hl7_administrative_gender "github.com/boundedinfinity/canonical-go/lang/go/canonical/specification/hl7/hl7-administrative-gender"
+	hl7_language "github.com/boundedinfinity/canonical-go/lang/go/canonical/specification/hl7/hl7-language"
+	ieee_260_1 "github.com/boundedinfinity/canonical-go/lang/go/canonical/specification/ieee/ieee-260-1"
+	iso_3166 "github.com/boundedinfinity/canonical-go/lang/go/canonical/specification/iso/iso-3166"
+	iso_639 "github.com/boundedinfinity/canonical-go/lang/go/canonical/specification/iso/iso-639"
+	iso_iec_5218 "github.com/boundedinfinity/canonical-go/lang/go/canonical/specification/iso/iso-iec-5218"
+	nist_handbook_44 "github.com/boundedinfinity/canonical-go/lang/go/canonical/specification/nist/nist-handbook-44"
+	omb_spd_15 "github.com/boundedinfinity/canonical-go/lang/go/canonical/specification/omb/omb-spd-15"
 	ucum "github.com/boundedinfinity/canonical-go/lang/go/canonical/specification/ucum"
-	onsethnicgroup2021 "github.com/boundedinfinity/canonical-go/lang/go/canonical/specification/uk/ons-ethnic-group-2021"
+	ons_ethnic_group_2021 "github.com/boundedinfinity/canonical-go/lang/go/canonical/specification/uk/ons-ethnic-group-2021"
 	uk "github.com/boundedinfinity/canonical-go/lang/go/canonical/specification/uk/uk-weights-and-measures-act-1985"
 )
 
@@ -32,7 +32,7 @@ func CreateHL7AdministrativeGenderTables(ctx context.Context, q Querier, d Diale
 }
 
 // InsertHL7AdministrativeGender writes a HL7AdministrativeGender. The caller must supply an ID.
-func InsertHL7AdministrativeGender(ctx context.Context, q Querier, d Dialect, value hl7administrativegender.HL7AdministrativeGender) error {
+func InsertHL7AdministrativeGender(ctx context.Context, q Querier, d Dialect, value hl7_administrative_gender.HL7AdministrativeGender) error {
 	if err := requireId(value.Id, "hl7_administrative_gender id"); err != nil {
 		return err
 	}
@@ -44,7 +44,7 @@ func InsertHL7AdministrativeGender(ctx context.Context, q Querier, d Dialect, va
 }
 
 // UpdateHL7AdministrativeGender rewrites a HL7AdministrativeGender by ID.
-func UpdateHL7AdministrativeGender(ctx context.Context, q Querier, d Dialect, value hl7administrativegender.HL7AdministrativeGender) error {
+func UpdateHL7AdministrativeGender(ctx context.Context, q Querier, d Dialect, value hl7_administrative_gender.HL7AdministrativeGender) error {
 	if err := requireId(value.Id, "hl7_administrative_gender id"); err != nil {
 		return err
 	}
@@ -62,7 +62,7 @@ func UpdateHL7AdministrativeGender(ctx context.Context, q Querier, d Dialect, va
 }
 
 // UpsertHL7AdministrativeGender writes a HL7AdministrativeGender by ID, inserting it when the row is missing.
-func UpsertHL7AdministrativeGender(ctx context.Context, q Querier, d Dialect, value hl7administrativegender.HL7AdministrativeGender) error {
+func UpsertHL7AdministrativeGender(ctx context.Context, q Querier, d Dialect, value hl7_administrative_gender.HL7AdministrativeGender) error {
 	if err := requireId(value.Id, "hl7_administrative_gender id"); err != nil {
 		return err
 	}
@@ -74,7 +74,7 @@ func UpsertHL7AdministrativeGender(ctx context.Context, q Querier, d Dialect, va
 }
 
 // GetHL7AdministrativeGender reads a HL7AdministrativeGender by ID.
-func GetHL7AdministrativeGender(ctx context.Context, q Querier, d Dialect, key id.ID) (hl7administrativegender.HL7AdministrativeGender, error) {
+func GetHL7AdministrativeGender(ctx context.Context, q Querier, d Dialect, key id.ID) (hl7_administrative_gender.HL7AdministrativeGender, error) {
 	var codeVar string
 	var nameVar string
 	var descriptionVar sql.NullString
@@ -82,14 +82,14 @@ func GetHL7AdministrativeGender(ctx context.Context, q Querier, d Dialect, key i
 	found, err := selectColumns(ctx, q, d, "hl7_administrative_gender", key, []string{"code", "name", "description"}, &codeVar, &nameVar, &descriptionVar)
 
 	if err != nil {
-		return hl7administrativegender.HL7AdministrativeGender{}, err
+		return hl7_administrative_gender.HL7AdministrativeGender{}, err
 	}
 
 	if !found {
-		return hl7administrativegender.HL7AdministrativeGender{}, ErrNotFound
+		return hl7_administrative_gender.HL7AdministrativeGender{}, ErrNotFound
 	}
 
-	actual := hl7administrativegender.HL7AdministrativeGender{
+	actual := hl7_administrative_gender.HL7AdministrativeGender{
 		Id:          key,
 		Code:        codeVar,
 		Name:        nameVar,
@@ -123,7 +123,7 @@ func CreateHL7LanguageTables(ctx context.Context, q Querier, d Dialect) error {
 }
 
 // InsertHL7Language writes a HL7Language. The caller must supply an ID.
-func InsertHL7Language(ctx context.Context, q Querier, d Dialect, value hl7language.HL7Language) error {
+func InsertHL7Language(ctx context.Context, q Querier, d Dialect, value hl7_language.HL7Language) error {
 	if err := requireId(value.Id, "hl7_language id"); err != nil {
 		return err
 	}
@@ -135,7 +135,7 @@ func InsertHL7Language(ctx context.Context, q Querier, d Dialect, value hl7langu
 }
 
 // UpdateHL7Language rewrites a HL7Language by ID.
-func UpdateHL7Language(ctx context.Context, q Querier, d Dialect, value hl7language.HL7Language) error {
+func UpdateHL7Language(ctx context.Context, q Querier, d Dialect, value hl7_language.HL7Language) error {
 	if err := requireId(value.Id, "hl7_language id"); err != nil {
 		return err
 	}
@@ -153,7 +153,7 @@ func UpdateHL7Language(ctx context.Context, q Querier, d Dialect, value hl7langu
 }
 
 // UpsertHL7Language writes a HL7Language by ID, inserting it when the row is missing.
-func UpsertHL7Language(ctx context.Context, q Querier, d Dialect, value hl7language.HL7Language) error {
+func UpsertHL7Language(ctx context.Context, q Querier, d Dialect, value hl7_language.HL7Language) error {
 	if err := requireId(value.Id, "hl7_language id"); err != nil {
 		return err
 	}
@@ -165,21 +165,21 @@ func UpsertHL7Language(ctx context.Context, q Querier, d Dialect, value hl7langu
 }
 
 // GetHL7Language reads a HL7Language by ID.
-func GetHL7Language(ctx context.Context, q Querier, d Dialect, key id.ID) (hl7language.HL7Language, error) {
+func GetHL7Language(ctx context.Context, q Querier, d Dialect, key id.ID) (hl7_language.HL7Language, error) {
 	var codeVar string
 	var nameVar string
 
 	found, err := selectColumns(ctx, q, d, "hl7_language", key, []string{"code", "name"}, &codeVar, &nameVar)
 
 	if err != nil {
-		return hl7language.HL7Language{}, err
+		return hl7_language.HL7Language{}, err
 	}
 
 	if !found {
-		return hl7language.HL7Language{}, ErrNotFound
+		return hl7_language.HL7Language{}, ErrNotFound
 	}
 
-	actual := hl7language.HL7Language{
+	actual := hl7_language.HL7Language{
 		Id:   key,
 		Code: codeVar,
 		Name: nameVar,
@@ -213,7 +213,7 @@ func CreateISOIEC5218Tables(ctx context.Context, q Querier, d Dialect) error {
 }
 
 // InsertISOIEC5218 writes a ISOIEC5218. The caller must supply an ID.
-func InsertISOIEC5218(ctx context.Context, q Querier, d Dialect, value isoiec5218.ISOIEC5218) error {
+func InsertISOIEC5218(ctx context.Context, q Querier, d Dialect, value iso_iec_5218.ISOIEC5218) error {
 	if err := requireId(value.Id, "iso_iec_5218 id"); err != nil {
 		return err
 	}
@@ -225,7 +225,7 @@ func InsertISOIEC5218(ctx context.Context, q Querier, d Dialect, value isoiec521
 }
 
 // UpdateISOIEC5218 rewrites a ISOIEC5218 by ID.
-func UpdateISOIEC5218(ctx context.Context, q Querier, d Dialect, value isoiec5218.ISOIEC5218) error {
+func UpdateISOIEC5218(ctx context.Context, q Querier, d Dialect, value iso_iec_5218.ISOIEC5218) error {
 	if err := requireId(value.Id, "iso_iec_5218 id"); err != nil {
 		return err
 	}
@@ -243,7 +243,7 @@ func UpdateISOIEC5218(ctx context.Context, q Querier, d Dialect, value isoiec521
 }
 
 // UpsertISOIEC5218 writes a ISOIEC5218 by ID, inserting it when the row is missing.
-func UpsertISOIEC5218(ctx context.Context, q Querier, d Dialect, value isoiec5218.ISOIEC5218) error {
+func UpsertISOIEC5218(ctx context.Context, q Querier, d Dialect, value iso_iec_5218.ISOIEC5218) error {
 	if err := requireId(value.Id, "iso_iec_5218 id"); err != nil {
 		return err
 	}
@@ -255,7 +255,7 @@ func UpsertISOIEC5218(ctx context.Context, q Querier, d Dialect, value isoiec521
 }
 
 // GetISOIEC5218 reads a ISOIEC5218 by ID.
-func GetISOIEC5218(ctx context.Context, q Querier, d Dialect, key id.ID) (isoiec5218.ISOIEC5218, error) {
+func GetISOIEC5218(ctx context.Context, q Querier, d Dialect, key id.ID) (iso_iec_5218.ISOIEC5218, error) {
 	var codeVar string
 	var nameVar string
 	var descriptionVar sql.NullString
@@ -263,14 +263,14 @@ func GetISOIEC5218(ctx context.Context, q Querier, d Dialect, key id.ID) (isoiec
 	found, err := selectColumns(ctx, q, d, "iso_iec_5218", key, []string{"code", "name", "description"}, &codeVar, &nameVar, &descriptionVar)
 
 	if err != nil {
-		return isoiec5218.ISOIEC5218{}, err
+		return iso_iec_5218.ISOIEC5218{}, err
 	}
 
 	if !found {
-		return isoiec5218.ISOIEC5218{}, ErrNotFound
+		return iso_iec_5218.ISOIEC5218{}, ErrNotFound
 	}
 
-	actual := isoiec5218.ISOIEC5218{
+	actual := iso_iec_5218.ISOIEC5218{
 		Id:          key,
 		Code:        codeVar,
 		Name:        nameVar,
@@ -309,7 +309,7 @@ func CreateISO639Tables(ctx context.Context, q Querier, d Dialect) error {
 }
 
 // InsertISO639 writes a ISO639. The caller must supply an ID.
-func InsertISO639(ctx context.Context, q Querier, d Dialect, value iso639.ISO639) error {
+func InsertISO639(ctx context.Context, q Querier, d Dialect, value iso_639.ISO639) error {
 	if err := requireId(value.Id, "iso_639 id"); err != nil {
 		return err
 	}
@@ -321,7 +321,7 @@ func InsertISO639(ctx context.Context, q Querier, d Dialect, value iso639.ISO639
 }
 
 // UpdateISO639 rewrites a ISO639 by ID.
-func UpdateISO639(ctx context.Context, q Querier, d Dialect, value iso639.ISO639) error {
+func UpdateISO639(ctx context.Context, q Querier, d Dialect, value iso_639.ISO639) error {
 	if err := requireId(value.Id, "iso_639 id"); err != nil {
 		return err
 	}
@@ -339,7 +339,7 @@ func UpdateISO639(ctx context.Context, q Querier, d Dialect, value iso639.ISO639
 }
 
 // UpsertISO639 writes a ISO639 by ID, inserting it when the row is missing.
-func UpsertISO639(ctx context.Context, q Querier, d Dialect, value iso639.ISO639) error {
+func UpsertISO639(ctx context.Context, q Querier, d Dialect, value iso_639.ISO639) error {
 	if err := requireId(value.Id, "iso_639 id"); err != nil {
 		return err
 	}
@@ -351,7 +351,7 @@ func UpsertISO639(ctx context.Context, q Querier, d Dialect, value iso639.ISO639
 }
 
 // GetISO639 reads a ISO639 by ID.
-func GetISO639(ctx context.Context, q Querier, d Dialect, key id.ID) (iso639.ISO639, error) {
+func GetISO639(ctx context.Context, q Querier, d Dialect, key id.ID) (iso_639.ISO639, error) {
 	var set3CodeVar string
 	var set2BibliographicCodeVar sql.NullString
 	var set2TerminologyCodeVar sql.NullString
@@ -363,14 +363,14 @@ func GetISO639(ctx context.Context, q Querier, d Dialect, key id.ID) (iso639.ISO
 	found, err := selectColumns(ctx, q, d, "iso_639", key, []string{"set_3_code", "set_2_bibliographic_code", "set_2_terminology_code", "set_1_code", "scope", "type", "name"}, &set3CodeVar, &set2BibliographicCodeVar, &set2TerminologyCodeVar, &set1CodeVar, &scopeVar, &typeVar, &nameVar)
 
 	if err != nil {
-		return iso639.ISO639{}, err
+		return iso_639.ISO639{}, err
 	}
 
 	if !found {
-		return iso639.ISO639{}, ErrNotFound
+		return iso_639.ISO639{}, ErrNotFound
 	}
 
-	actual := iso639.ISO639{
+	actual := iso_639.ISO639{
 		Id:                    key,
 		Set3Code:              set3CodeVar,
 		Set2BibliographicCode: stringOption(set2BibliographicCodeVar),
@@ -412,7 +412,7 @@ func CreateISO3166Tables(ctx context.Context, q Querier, d Dialect) error {
 }
 
 // InsertISO3166 writes a ISO3166. The caller must supply an ID.
-func InsertISO3166(ctx context.Context, q Querier, d Dialect, value iso3166.ISO3166) error {
+func InsertISO3166(ctx context.Context, q Querier, d Dialect, value iso_3166.ISO3166) error {
 	if err := requireId(value.Id, "iso_3166 id"); err != nil {
 		return err
 	}
@@ -424,7 +424,7 @@ func InsertISO3166(ctx context.Context, q Querier, d Dialect, value iso3166.ISO3
 }
 
 // UpdateISO3166 rewrites a ISO3166 by ID.
-func UpdateISO3166(ctx context.Context, q Querier, d Dialect, value iso3166.ISO3166) error {
+func UpdateISO3166(ctx context.Context, q Querier, d Dialect, value iso_3166.ISO3166) error {
 	if err := requireId(value.Id, "iso_3166 id"); err != nil {
 		return err
 	}
@@ -442,7 +442,7 @@ func UpdateISO3166(ctx context.Context, q Querier, d Dialect, value iso3166.ISO3
 }
 
 // UpsertISO3166 writes a ISO3166 by ID, inserting it when the row is missing.
-func UpsertISO3166(ctx context.Context, q Querier, d Dialect, value iso3166.ISO3166) error {
+func UpsertISO3166(ctx context.Context, q Querier, d Dialect, value iso_3166.ISO3166) error {
 	if err := requireId(value.Id, "iso_3166 id"); err != nil {
 		return err
 	}
@@ -454,7 +454,7 @@ func UpsertISO3166(ctx context.Context, q Querier, d Dialect, value iso3166.ISO3
 }
 
 // GetISO3166 reads a ISO3166 by ID.
-func GetISO3166(ctx context.Context, q Querier, d Dialect, key id.ID) (iso3166.ISO3166, error) {
+func GetISO3166(ctx context.Context, q Querier, d Dialect, key id.ID) (iso_3166.ISO3166, error) {
 	var alpha2CodeVar string
 	var alpha3CodeVar string
 	var numericCodeVar string
@@ -465,14 +465,14 @@ func GetISO3166(ctx context.Context, q Querier, d Dialect, key id.ID) (iso3166.I
 	found, err := selectColumns(ctx, q, d, "iso_3166", key, []string{"alpha_2_code", "alpha_3_code", "numeric_code", "short_name", "full_name", "independent"}, &alpha2CodeVar, &alpha3CodeVar, &numericCodeVar, &shortNameVar, &fullNameVar, &independentVar)
 
 	if err != nil {
-		return iso3166.ISO3166{}, err
+		return iso_3166.ISO3166{}, err
 	}
 
 	if !found {
-		return iso3166.ISO3166{}, ErrNotFound
+		return iso_3166.ISO3166{}, ErrNotFound
 	}
 
-	actual := iso3166.ISO3166{
+	actual := iso_3166.ISO3166{
 		Id:          key,
 		Alpha2Code:  alpha2CodeVar,
 		Alpha3Code:  alpha3CodeVar,
@@ -509,7 +509,7 @@ func CreateOMBSPD15Tables(ctx context.Context, q Querier, d Dialect) error {
 }
 
 // InsertOMBSPD15 writes a OMBSPD15. The caller must supply an ID.
-func InsertOMBSPD15(ctx context.Context, q Querier, d Dialect, value ombspd15.OMBSPD15) error {
+func InsertOMBSPD15(ctx context.Context, q Querier, d Dialect, value omb_spd_15.OMBSPD15) error {
 	if err := requireId(value.Id, "omb_spd_15 id"); err != nil {
 		return err
 	}
@@ -521,7 +521,7 @@ func InsertOMBSPD15(ctx context.Context, q Querier, d Dialect, value ombspd15.OM
 }
 
 // UpdateOMBSPD15 rewrites a OMBSPD15 by ID.
-func UpdateOMBSPD15(ctx context.Context, q Querier, d Dialect, value ombspd15.OMBSPD15) error {
+func UpdateOMBSPD15(ctx context.Context, q Querier, d Dialect, value omb_spd_15.OMBSPD15) error {
 	if err := requireId(value.Id, "omb_spd_15 id"); err != nil {
 		return err
 	}
@@ -539,7 +539,7 @@ func UpdateOMBSPD15(ctx context.Context, q Querier, d Dialect, value ombspd15.OM
 }
 
 // UpsertOMBSPD15 writes a OMBSPD15 by ID, inserting it when the row is missing.
-func UpsertOMBSPD15(ctx context.Context, q Querier, d Dialect, value ombspd15.OMBSPD15) error {
+func UpsertOMBSPD15(ctx context.Context, q Querier, d Dialect, value omb_spd_15.OMBSPD15) error {
 	if err := requireId(value.Id, "omb_spd_15 id"); err != nil {
 		return err
 	}
@@ -551,21 +551,21 @@ func UpsertOMBSPD15(ctx context.Context, q Querier, d Dialect, value ombspd15.OM
 }
 
 // GetOMBSPD15 reads a OMBSPD15 by ID.
-func GetOMBSPD15(ctx context.Context, q Querier, d Dialect, key id.ID) (ombspd15.OMBSPD15, error) {
+func GetOMBSPD15(ctx context.Context, q Querier, d Dialect, key id.ID) (omb_spd_15.OMBSPD15, error) {
 	var nameVar string
 	var definitionVar string
 
 	found, err := selectColumns(ctx, q, d, "omb_spd_15", key, []string{"name", "definition"}, &nameVar, &definitionVar)
 
 	if err != nil {
-		return ombspd15.OMBSPD15{}, err
+		return omb_spd_15.OMBSPD15{}, err
 	}
 
 	if !found {
-		return ombspd15.OMBSPD15{}, ErrNotFound
+		return omb_spd_15.OMBSPD15{}, ErrNotFound
 	}
 
-	actual := ombspd15.OMBSPD15{
+	actual := omb_spd_15.OMBSPD15{
 		Id:         key,
 		Name:       nameVar,
 		Definition: definitionVar,
@@ -599,7 +599,7 @@ func CreateCDCRaceAndEthnicityTables(ctx context.Context, q Querier, d Dialect) 
 }
 
 // InsertCDCRaceAndEthnicity writes a CDCRaceAndEthnicity. The caller must supply an ID.
-func InsertCDCRaceAndEthnicity(ctx context.Context, q Querier, d Dialect, value cdcraceandethnicity.CDCRaceAndEthnicity) error {
+func InsertCDCRaceAndEthnicity(ctx context.Context, q Querier, d Dialect, value cdc_race_and_ethnicity.CDCRaceAndEthnicity) error {
 	if err := requireId(value.Id, "cdc_race_and_ethnicity id"); err != nil {
 		return err
 	}
@@ -611,7 +611,7 @@ func InsertCDCRaceAndEthnicity(ctx context.Context, q Querier, d Dialect, value 
 }
 
 // UpdateCDCRaceAndEthnicity rewrites a CDCRaceAndEthnicity by ID.
-func UpdateCDCRaceAndEthnicity(ctx context.Context, q Querier, d Dialect, value cdcraceandethnicity.CDCRaceAndEthnicity) error {
+func UpdateCDCRaceAndEthnicity(ctx context.Context, q Querier, d Dialect, value cdc_race_and_ethnicity.CDCRaceAndEthnicity) error {
 	if err := requireId(value.Id, "cdc_race_and_ethnicity id"); err != nil {
 		return err
 	}
@@ -629,7 +629,7 @@ func UpdateCDCRaceAndEthnicity(ctx context.Context, q Querier, d Dialect, value 
 }
 
 // UpsertCDCRaceAndEthnicity writes a CDCRaceAndEthnicity by ID, inserting it when the row is missing.
-func UpsertCDCRaceAndEthnicity(ctx context.Context, q Querier, d Dialect, value cdcraceandethnicity.CDCRaceAndEthnicity) error {
+func UpsertCDCRaceAndEthnicity(ctx context.Context, q Querier, d Dialect, value cdc_race_and_ethnicity.CDCRaceAndEthnicity) error {
 	if err := requireId(value.Id, "cdc_race_and_ethnicity id"); err != nil {
 		return err
 	}
@@ -641,7 +641,7 @@ func UpsertCDCRaceAndEthnicity(ctx context.Context, q Querier, d Dialect, value 
 }
 
 // GetCDCRaceAndEthnicity reads a CDCRaceAndEthnicity by ID.
-func GetCDCRaceAndEthnicity(ctx context.Context, q Querier, d Dialect, key id.ID) (cdcraceandethnicity.CDCRaceAndEthnicity, error) {
+func GetCDCRaceAndEthnicity(ctx context.Context, q Querier, d Dialect, key id.ID) (cdc_race_and_ethnicity.CDCRaceAndEthnicity, error) {
 	var codeVar string
 	var nameVar string
 	var parentCodeVar sql.NullString
@@ -649,14 +649,14 @@ func GetCDCRaceAndEthnicity(ctx context.Context, q Querier, d Dialect, key id.ID
 	found, err := selectColumns(ctx, q, d, "cdc_race_and_ethnicity", key, []string{"code", "name", "parent_code"}, &codeVar, &nameVar, &parentCodeVar)
 
 	if err != nil {
-		return cdcraceandethnicity.CDCRaceAndEthnicity{}, err
+		return cdc_race_and_ethnicity.CDCRaceAndEthnicity{}, err
 	}
 
 	if !found {
-		return cdcraceandethnicity.CDCRaceAndEthnicity{}, ErrNotFound
+		return cdc_race_and_ethnicity.CDCRaceAndEthnicity{}, ErrNotFound
 	}
 
-	actual := cdcraceandethnicity.CDCRaceAndEthnicity{
+	actual := cdc_race_and_ethnicity.CDCRaceAndEthnicity{
 		Id:         key,
 		Code:       codeVar,
 		Name:       nameVar,
@@ -692,7 +692,7 @@ func CreateONSEthnicGroup2021Tables(ctx context.Context, q Querier, d Dialect) e
 }
 
 // InsertONSEthnicGroup2021 writes a ONSEthnicGroup2021. The caller must supply an ID.
-func InsertONSEthnicGroup2021(ctx context.Context, q Querier, d Dialect, value onsethnicgroup2021.ONSEthnicGroup2021) error {
+func InsertONSEthnicGroup2021(ctx context.Context, q Querier, d Dialect, value ons_ethnic_group_2021.ONSEthnicGroup2021) error {
 	if err := requireId(value.Id, "ons_ethnic_group_2021 id"); err != nil {
 		return err
 	}
@@ -704,7 +704,7 @@ func InsertONSEthnicGroup2021(ctx context.Context, q Querier, d Dialect, value o
 }
 
 // UpdateONSEthnicGroup2021 rewrites a ONSEthnicGroup2021 by ID.
-func UpdateONSEthnicGroup2021(ctx context.Context, q Querier, d Dialect, value onsethnicgroup2021.ONSEthnicGroup2021) error {
+func UpdateONSEthnicGroup2021(ctx context.Context, q Querier, d Dialect, value ons_ethnic_group_2021.ONSEthnicGroup2021) error {
 	if err := requireId(value.Id, "ons_ethnic_group_2021 id"); err != nil {
 		return err
 	}
@@ -722,7 +722,7 @@ func UpdateONSEthnicGroup2021(ctx context.Context, q Querier, d Dialect, value o
 }
 
 // UpsertONSEthnicGroup2021 writes a ONSEthnicGroup2021 by ID, inserting it when the row is missing.
-func UpsertONSEthnicGroup2021(ctx context.Context, q Querier, d Dialect, value onsethnicgroup2021.ONSEthnicGroup2021) error {
+func UpsertONSEthnicGroup2021(ctx context.Context, q Querier, d Dialect, value ons_ethnic_group_2021.ONSEthnicGroup2021) error {
 	if err := requireId(value.Id, "ons_ethnic_group_2021 id"); err != nil {
 		return err
 	}
@@ -734,7 +734,7 @@ func UpsertONSEthnicGroup2021(ctx context.Context, q Querier, d Dialect, value o
 }
 
 // GetONSEthnicGroup2021 reads a ONSEthnicGroup2021 by ID.
-func GetONSEthnicGroup2021(ctx context.Context, q Querier, d Dialect, key id.ID) (onsethnicgroup2021.ONSEthnicGroup2021, error) {
+func GetONSEthnicGroup2021(ctx context.Context, q Querier, d Dialect, key id.ID) (ons_ethnic_group_2021.ONSEthnicGroup2021, error) {
 	var codeVar int64
 	var nameVar string
 	var groupCodeVar int64
@@ -743,14 +743,14 @@ func GetONSEthnicGroup2021(ctx context.Context, q Querier, d Dialect, key id.ID)
 	found, err := selectColumns(ctx, q, d, "ons_ethnic_group_2021", key, []string{"code", "name", "group_code", "group_name"}, &codeVar, &nameVar, &groupCodeVar, &groupNameVar)
 
 	if err != nil {
-		return onsethnicgroup2021.ONSEthnicGroup2021{}, err
+		return ons_ethnic_group_2021.ONSEthnicGroup2021{}, err
 	}
 
 	if !found {
-		return onsethnicgroup2021.ONSEthnicGroup2021{}, ErrNotFound
+		return ons_ethnic_group_2021.ONSEthnicGroup2021{}, ErrNotFound
 	}
 
-	actual := onsethnicgroup2021.ONSEthnicGroup2021{
+	actual := ons_ethnic_group_2021.ONSEthnicGroup2021{
 		Id:        key,
 		Code:      int(codeVar),
 		Name:      nameVar,
@@ -785,7 +785,7 @@ func CreateCountryCodeTables(ctx context.Context, q Querier, d Dialect) error {
 }
 
 // InsertCountryCode writes a CountryCode. The caller must supply an ID.
-func InsertCountryCode(ctx context.Context, q Querier, d Dialect, value countrycode.CountryCode) error {
+func InsertCountryCode(ctx context.Context, q Querier, d Dialect, value country_code.CountryCode) error {
 	if err := requireId(value.Id, "country_code id"); err != nil {
 		return err
 	}
@@ -797,7 +797,7 @@ func InsertCountryCode(ctx context.Context, q Querier, d Dialect, value countryc
 }
 
 // UpdateCountryCode rewrites a CountryCode by ID.
-func UpdateCountryCode(ctx context.Context, q Querier, d Dialect, value countrycode.CountryCode) error {
+func UpdateCountryCode(ctx context.Context, q Querier, d Dialect, value country_code.CountryCode) error {
 	if err := requireId(value.Id, "country_code id"); err != nil {
 		return err
 	}
@@ -815,7 +815,7 @@ func UpdateCountryCode(ctx context.Context, q Querier, d Dialect, value countryc
 }
 
 // UpsertCountryCode writes a CountryCode by ID, inserting it when the row is missing.
-func UpsertCountryCode(ctx context.Context, q Querier, d Dialect, value countrycode.CountryCode) error {
+func UpsertCountryCode(ctx context.Context, q Querier, d Dialect, value country_code.CountryCode) error {
 	if err := requireId(value.Id, "country_code id"); err != nil {
 		return err
 	}
@@ -827,21 +827,21 @@ func UpsertCountryCode(ctx context.Context, q Querier, d Dialect, value countryc
 }
 
 // GetCountryCode reads a CountryCode by ID.
-func GetCountryCode(ctx context.Context, q Querier, d Dialect, key id.ID) (countrycode.CountryCode, error) {
+func GetCountryCode(ctx context.Context, q Querier, d Dialect, key id.ID) (country_code.CountryCode, error) {
 	var codeVar string
 	var nameVar string
 
 	found, err := selectColumns(ctx, q, d, "country_code", key, []string{"code", "name"}, &codeVar, &nameVar)
 
 	if err != nil {
-		return countrycode.CountryCode{}, err
+		return country_code.CountryCode{}, err
 	}
 
 	if !found {
-		return countrycode.CountryCode{}, ErrNotFound
+		return country_code.CountryCode{}, ErrNotFound
 	}
 
-	actual := countrycode.CountryCode{
+	actual := country_code.CountryCode{
 		Id:   key,
 		Code: codeVar,
 		Name: nameVar,
@@ -880,7 +880,7 @@ func CreateNISTHandbook44Tables(ctx context.Context, q Querier, d Dialect) error
 }
 
 // InsertNISTHandbook44 writes a NISTHandbook44. The caller must supply an ID.
-func InsertNISTHandbook44(ctx context.Context, q Querier, d Dialect, value nisthandbook44.NISTHandbook44) error {
+func InsertNISTHandbook44(ctx context.Context, q Querier, d Dialect, value nist_handbook_44.NISTHandbook44) error {
 	if err := requireId(value.Id, "nist_handbook_44 id"); err != nil {
 		return err
 	}
@@ -907,7 +907,7 @@ func InsertNISTHandbook44(ctx context.Context, q Querier, d Dialect, value nisth
 }
 
 // UpdateNISTHandbook44 rewrites a NISTHandbook44 by ID.
-func UpdateNISTHandbook44(ctx context.Context, q Querier, d Dialect, value nisthandbook44.NISTHandbook44) error {
+func UpdateNISTHandbook44(ctx context.Context, q Querier, d Dialect, value nist_handbook_44.NISTHandbook44) error {
 	if err := requireId(value.Id, "nist_handbook_44 id"); err != nil {
 		return err
 	}
@@ -940,7 +940,7 @@ func UpdateNISTHandbook44(ctx context.Context, q Querier, d Dialect, value nisth
 }
 
 // UpsertNISTHandbook44 writes a NISTHandbook44 by ID, inserting it when the row is missing.
-func UpsertNISTHandbook44(ctx context.Context, q Querier, d Dialect, value nisthandbook44.NISTHandbook44) error {
+func UpsertNISTHandbook44(ctx context.Context, q Querier, d Dialect, value nist_handbook_44.NISTHandbook44) error {
 	if err := requireId(value.Id, "nist_handbook_44 id"); err != nil {
 		return err
 	}
@@ -967,7 +967,7 @@ func UpsertNISTHandbook44(ctx context.Context, q Querier, d Dialect, value nisth
 }
 
 // GetNISTHandbook44 reads a NISTHandbook44 by ID.
-func GetNISTHandbook44(ctx context.Context, q Querier, d Dialect, key id.ID) (nisthandbook44.NISTHandbook44, error) {
+func GetNISTHandbook44(ctx context.Context, q Querier, d Dialect, key id.ID) (nist_handbook_44.NISTHandbook44, error) {
 	var nameVar string
 	var quantityVar string
 	var systemVar string
@@ -977,14 +977,14 @@ func GetNISTHandbook44(ctx context.Context, q Querier, d Dialect, key id.ID) (ni
 	found, err := selectColumns(ctx, q, d, "nist_handbook_44", key, []string{"name", "quantity", "system", "si_value", "si_ratio"}, &nameVar, &quantityVar, &systemVar, &sIValueVar, &sIRatioVar)
 
 	if err != nil {
-		return nisthandbook44.NISTHandbook44{}, err
+		return nist_handbook_44.NISTHandbook44{}, err
 	}
 
 	if !found {
-		return nisthandbook44.NISTHandbook44{}, ErrNotFound
+		return nist_handbook_44.NISTHandbook44{}, ErrNotFound
 	}
 
-	actual := nisthandbook44.NISTHandbook44{
+	actual := nist_handbook_44.NISTHandbook44{
 		Id:       key,
 		Name:     nameVar,
 		Quantity: quantityVar,
@@ -996,13 +996,13 @@ func GetNISTHandbook44(ctx context.Context, q Querier, d Dialect, key id.ID) (ni
 	quotedAliases, err := d.Quote("nist_handbook_44__aliases")
 
 	if err != nil {
-		return nisthandbook44.NISTHandbook44{}, err
+		return nist_handbook_44.NISTHandbook44{}, err
 	}
 
 	aliases, err := childStrings(ctx, q, d, quotedAliases, "nist_handbook_44", key)
 
 	if err != nil {
-		return nisthandbook44.NISTHandbook44{}, err
+		return nist_handbook_44.NISTHandbook44{}, err
 	}
 
 	actual.Aliases = aliases
@@ -1010,13 +1010,13 @@ func GetNISTHandbook44(ctx context.Context, q Querier, d Dialect, key id.ID) (ni
 	quotedAbbreviations, err := d.Quote("nist_handbook_44__abbreviations")
 
 	if err != nil {
-		return nisthandbook44.NISTHandbook44{}, err
+		return nist_handbook_44.NISTHandbook44{}, err
 	}
 
 	abbreviations, err := childStrings(ctx, q, d, quotedAbbreviations, "nist_handbook_44", key)
 
 	if err != nil {
-		return nisthandbook44.NISTHandbook44{}, err
+		return nist_handbook_44.NISTHandbook44{}, err
 	}
 
 	actual.Abbreviations = abbreviations
@@ -1361,7 +1361,7 @@ func CreateIEEE2601Tables(ctx context.Context, q Querier, d Dialect) error {
 }
 
 // InsertIEEE2601 writes a IEEE2601. The caller must supply an ID.
-func InsertIEEE2601(ctx context.Context, q Querier, d Dialect, value ieee2601.IEEE2601) error {
+func InsertIEEE2601(ctx context.Context, q Querier, d Dialect, value ieee_260_1.IEEE2601) error {
 	if err := requireId(value.Id, "ieee_260_1 id"); err != nil {
 		return err
 	}
@@ -1373,7 +1373,7 @@ func InsertIEEE2601(ctx context.Context, q Querier, d Dialect, value ieee2601.IE
 }
 
 // UpdateIEEE2601 rewrites a IEEE2601 by ID.
-func UpdateIEEE2601(ctx context.Context, q Querier, d Dialect, value ieee2601.IEEE2601) error {
+func UpdateIEEE2601(ctx context.Context, q Querier, d Dialect, value ieee_260_1.IEEE2601) error {
 	if err := requireId(value.Id, "ieee_260_1 id"); err != nil {
 		return err
 	}
@@ -1391,7 +1391,7 @@ func UpdateIEEE2601(ctx context.Context, q Querier, d Dialect, value ieee2601.IE
 }
 
 // UpsertIEEE2601 writes a IEEE2601 by ID, inserting it when the row is missing.
-func UpsertIEEE2601(ctx context.Context, q Querier, d Dialect, value ieee2601.IEEE2601) error {
+func UpsertIEEE2601(ctx context.Context, q Querier, d Dialect, value ieee_260_1.IEEE2601) error {
 	if err := requireId(value.Id, "ieee_260_1 id"); err != nil {
 		return err
 	}
@@ -1403,7 +1403,7 @@ func UpsertIEEE2601(ctx context.Context, q Querier, d Dialect, value ieee2601.IE
 }
 
 // GetIEEE2601 reads a IEEE2601 by ID.
-func GetIEEE2601(ctx context.Context, q Querier, d Dialect, key id.ID) (ieee2601.IEEE2601, error) {
+func GetIEEE2601(ctx context.Context, q Querier, d Dialect, key id.ID) (ieee_260_1.IEEE2601, error) {
 	var nameVar string
 	var symbolVar string
 	var quantityVar string
@@ -1411,14 +1411,14 @@ func GetIEEE2601(ctx context.Context, q Querier, d Dialect, key id.ID) (ieee2601
 	found, err := selectColumns(ctx, q, d, "ieee_260_1", key, []string{"name", "symbol", "quantity"}, &nameVar, &symbolVar, &quantityVar)
 
 	if err != nil {
-		return ieee2601.IEEE2601{}, err
+		return ieee_260_1.IEEE2601{}, err
 	}
 
 	if !found {
-		return ieee2601.IEEE2601{}, ErrNotFound
+		return ieee_260_1.IEEE2601{}, ErrNotFound
 	}
 
-	actual := ieee2601.IEEE2601{
+	actual := ieee_260_1.IEEE2601{
 		Id:       key,
 		Name:     nameVar,
 		Symbol:   symbolVar,

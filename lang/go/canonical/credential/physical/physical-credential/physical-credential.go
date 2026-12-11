@@ -1,4 +1,4 @@
-// Package physicalcredential implements the Physical Credential canonical-union.
+// Package physical_credential implements the Physical Credential canonical-union.
 //
 // Source of truth: canonical-entities/docs/credential/physical/physical-credential.md
 //
@@ -6,7 +6,7 @@
 // discriminator that disagrees with its payload cannot be built or decoded.
 // JSON keeps the flat wire form {"variant":"passport","passport":{…}}; use
 // Parse to decode it, since an interface value cannot unmarshal itself.
-package physicalcredential
+package physical_credential
 
 import (
 	"encoding/json"
@@ -59,7 +59,7 @@ type PhysicalCredential interface {
 
 // DriverLicenseVariant is a Physical Credential holding a driver's license.
 type DriverLicenseVariant struct {
-	License driverlicense.DriverLicense
+	License driver_license.DriverLicense
 }
 
 var _ PhysicalCredential = DriverLicenseVariant{}
@@ -81,8 +81,8 @@ func (this DriverLicenseVariant) Validate() error {
 // MarshalJSON writes {"variant":"driver-license","driver-license":{…}}.
 func (this DriverLicenseVariant) MarshalJSON() ([]byte, error) {
 	type wire struct {
-		Variant       string                      `json:"variant"`
-		DriverLicense driverlicense.DriverLicense `json:"driver-license"`
+		Variant       string                       `json:"variant"`
+		DriverLicense driver_license.DriverLicense `json:"driver-license"`
 	}
 
 	return json.Marshal(wire{Variant: VariantDriverLicense, DriverLicense: this.License})
@@ -140,12 +140,12 @@ func (this PassportVariant) ToDto() PhysicalCredentialDto {
 func (this PassportVariant) physicalCredential() {}
 
 // NewDriverLicense returns a validated Physical Credential holding the driver's license.
-func NewDriverLicense(value driverlicense.DriverLicense) (PhysicalCredential, error) {
+func NewDriverLicense(value driver_license.DriverLicense) (PhysicalCredential, error) {
 	return create(DriverLicenseVariant{License: value})
 }
 
 // MustNewDriverLicense is like NewDriverLicense but panics on error.
-func MustNewDriverLicense(value driverlicense.DriverLicense) PhysicalCredential {
+func MustNewDriverLicense(value driver_license.DriverLicense) PhysicalCredential {
 	result, err := NewDriverLicense(value)
 
 	if err != nil {

@@ -1,4 +1,4 @@
-package iso3166
+package iso_3166
 
 // Source of truth: canonical-entities/docs/specifications/iso/iso-3166.md
 
@@ -50,7 +50,7 @@ func loadISO3166s() []ISO3166 {
 	var rows []iso3166Row
 
 	if err := json.Unmarshal(ISO3166JSON, &rows); err != nil {
-		panic(fmt.Errorf("iso3166: loading iso-3166-1.json: %w", err))
+		panic(fmt.Errorf("iso_3166: loading iso-3166-1.json: %w", err))
 	}
 
 	entries := make([]ISO3166, len(rows))

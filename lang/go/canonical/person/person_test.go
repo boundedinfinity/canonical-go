@@ -13,10 +13,10 @@ import (
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/measurement/time"
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/person"
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/person/name"
-	hl7administrativegender "github.com/boundedinfinity/canonical-go/lang/go/canonical/specification/hl7/hl7-administrative-gender"
-	hl7language "github.com/boundedinfinity/canonical-go/lang/go/canonical/specification/hl7/hl7-language"
-	iso639 "github.com/boundedinfinity/canonical-go/lang/go/canonical/specification/iso/iso-639"
-	isoiec5218 "github.com/boundedinfinity/canonical-go/lang/go/canonical/specification/iso/iso-iec-5218"
+	hl7_administrative_gender "github.com/boundedinfinity/canonical-go/lang/go/canonical/specification/hl7/hl7-administrative-gender"
+	hl7_language "github.com/boundedinfinity/canonical-go/lang/go/canonical/specification/hl7/hl7-language"
+	iso_639 "github.com/boundedinfinity/canonical-go/lang/go/canonical/specification/iso/iso-639"
+	iso_iec_5218 "github.com/boundedinfinity/canonical-go/lang/go/canonical/specification/iso/iso-iec-5218"
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/util/description"
 	"github.com/boundedinfinity/go-commoner/functional/optioner"
 	"github.com/stretchr/testify/assert"
@@ -33,11 +33,11 @@ func birthDate() time.CategorizedDate {
 }
 
 func english() language.Language {
-	return language.MustNew(optioner.Some("English"), optioner.None[[]string](), optioner.None[iso639.ISO639](), optioner.None[hl7language.HL7Language]())
+	return language.MustNew(optioner.Some("English"), optioner.None[[]string](), optioner.None[iso_639.ISO639](), optioner.None[hl7_language.HL7Language]())
 }
 
-func postNameTest() emailaddress.EmailAddress {
-	return emailaddress.MustNew("mary@example.com", "", nil, optioner.None[time.DateTimeRange]())
+func postNameTest() email_address.EmailAddress {
+	return email_address.MustNew("mary@example.com", "", nil, optioner.None[time.DateTimeRange]())
 }
 
 func customerLabel() label.Label {
@@ -45,7 +45,7 @@ func customerLabel() label.Label {
 }
 
 func female() person.Sex {
-	return person.MustNewSex(optioner.Some("Female"), optioner.None[description.Description](), optioner.None[isoiec5218.ISOIEC5218](), optioner.None[hl7administrativegender.HL7AdministrativeGender]())
+	return person.MustNewSex(optioner.Some("Female"), optioner.None[description.Description](), optioner.None[iso_iec_5218.ISOIEC5218](), optioner.None[hl7_administrative_gender.HL7AdministrativeGender]())
 }
 
 func minimalPerson(fn func(*person.Person)) person.Person {
@@ -56,7 +56,7 @@ func minimalPerson(fn func(*person.Person)) person.Person {
 
 func Test_Person_Validate(t *testing.T) {
 	other := name.MustNewCategorizedName(name.MustNew(nil, "Molly", nil, "", nil, nil), name.MustNewNameCategory("Nickname", ""), optioner.None[time.DateTimeRange]())
-	otherEmail := emailaddress.MustNew("molly@example.com", "", nil, optioner.None[time.DateTimeRange]())
+	otherEmail := email_address.MustNew("molly@example.com", "", nil, optioner.None[time.DateTimeRange]())
 	duplicateEmail := postNameTest()
 	duplicateLang := english()
 	duplicateLabel := customerLabel()
@@ -73,7 +73,7 @@ func Test_Person_Validate(t *testing.T) {
 			p.Dates = optioner.Some([]time.CategorizedDate{birthDate()})
 			p.Languages = optioner.Some([]language.Language{english()})
 			p.PreferredLanguage = optioner.Some(0)
-			p.EmailAddresses = optioner.Some([]emailaddress.EmailAddress{postNameTest()})
+			p.EmailAddresses = optioner.Some([]email_address.EmailAddress{postNameTest()})
 			p.PreferredEmailAddress = optioner.Some(0)
 			p.Description = optioner.Some(description.Description("A person."))
 			p.Labels = optioner.Some([]label.Label{customerLabel()})
@@ -97,14 +97,14 @@ func Test_Person_Validate(t *testing.T) {
 		}), errs: []error{person.ErrPreferredLanguage}},
 		{name: "preferred email without addresses", input: minimalPerson(func(p *person.Person) { p.PreferredEmailAddress = optioner.Some(0) }), errs: []error{person.ErrPreferredEmailAddress}},
 		{name: "duplicate email addresses", input: minimalPerson(func(p *person.Person) {
-			p.EmailAddresses = optioner.Some([]emailaddress.EmailAddress{duplicateEmail, duplicateEmail})
+			p.EmailAddresses = optioner.Some([]email_address.EmailAddress{duplicateEmail, duplicateEmail})
 		}), errs: []error{person.ErrEmailAddresses}},
 		{name: "duplicate labels", input: minimalPerson(func(p *person.Person) { p.Labels = optioner.Some([]label.Label{duplicateLabel, duplicateLabel}) }), errs: []error{person.ErrLabels}},
 		{name: "description empty", input: minimalPerson(func(p *person.Person) { p.Description = optioner.Some(description.Description("")) }), errs: []error{person.ErrDescription, description.ErrInvalid}},
 		{name: "duplicate languages", input: minimalPerson(func(p *person.Person) { p.Languages = optioner.Some([]language.Language{duplicateLang, duplicateLang}) }), errs: []error{person.ErrLanguages}},
 		{name: "distinct names are valid", input: minimalPerson(func(p *person.Person) { p.Names = []name.CategorizedName{legalName(), other} })},
 		{name: "distinct emails are valid", input: minimalPerson(func(p *person.Person) {
-			p.EmailAddresses = optioner.Some([]emailaddress.EmailAddress{postNameTest(), otherEmail})
+			p.EmailAddresses = optioner.Some([]email_address.EmailAddress{postNameTest(), otherEmail})
 			p.PreferredEmailAddress = optioner.Some(1)
 		})},
 	}
@@ -144,9 +144,9 @@ func Test_Person_JSON_and_DTO(t *testing.T) {
 		optioner.None[person.BodyMeasurement](),
 		optioner.Some([]language.Language{lang}),
 		optioner.Some(0),
-		optioner.Some([]emailaddress.EmailAddress{email}),
+		optioner.Some([]email_address.EmailAddress{email}),
 		optioner.Some(0),
-		optioner.None[[]mailingaddress.MailingAddress](),
+		optioner.None[[]mailing_address.MailingAddress](),
 		optioner.None[int](),
 		optioner.Some(desc),
 		optioner.Some([]label.Label{lbl}),
@@ -167,7 +167,7 @@ func Test_Person_JSON_and_DTO(t *testing.T) {
 	sexes := resolve.Func[id.ID, person.Sex](func(id.ID) (person.Sex, error) { return sex, nil })
 	dates := resolve.Func[id.ID, time.CategorizedDate](func(id.ID) (time.CategorizedDate, error) { return birth, nil })
 	languages := resolve.Func[id.ID, language.Language](func(id.ID) (language.Language, error) { return lang, nil })
-	emails := resolve.Func[id.ID, emailaddress.EmailAddress](func(id.ID) (emailaddress.EmailAddress, error) { return email, nil })
+	emails := resolve.Func[id.ID, email_address.EmailAddress](func(id.ID) (email_address.EmailAddress, error) { return email, nil })
 	labels := resolve.Func[id.ID, label.Label](func(id.ID) (label.Label, error) { return lbl, nil })
 
 	model, err := dto.ToModel(names, sexes, nil, dates, nil, nil, languages, emails, nil, labels)

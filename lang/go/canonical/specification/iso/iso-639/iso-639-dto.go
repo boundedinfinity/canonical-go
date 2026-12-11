@@ -1,4 +1,4 @@
-package iso639
+package iso_639
 
 // Source of truth: canonical-entities/docs/specifications/iso/iso-639.md,
 // docs/global-notes/dto.md

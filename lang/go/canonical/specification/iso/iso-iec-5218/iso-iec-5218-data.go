@@ -1,4 +1,4 @@
-package isoiec5218
+package iso_iec_5218
 
 // Source of truth: the ## Notes section of
 // canonical-entities/docs/specifications/iso/iso-iec-5218.md
@@ -51,7 +51,7 @@ func mustLoadISOIEC5218s() isoIEC5218Dataset {
 	var rows []isoIEC5218Row
 
 	if err := json.Unmarshal(ISOIEC5218JSON, &rows); err != nil {
-		panic(fmt.Errorf("isoiec5218: loading iso-iec-5218.json: %w", err))
+		panic(fmt.Errorf("iso_iec_5218: loading iso-iec-5218.json: %w", err))
 	}
 
 	dataset := isoIEC5218Dataset{

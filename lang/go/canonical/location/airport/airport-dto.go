@@ -8,7 +8,7 @@ import (
 
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/id"
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/location/country"
-	geographiccoordinate "github.com/boundedinfinity/canonical-go/lang/go/canonical/location/geographic-coordinate"
+	geographic_coordinate "github.com/boundedinfinity/canonical-go/lang/go/canonical/location/geographic-coordinate"
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/measurement/length"
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/specification/iata"
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/specification/icao"
@@ -20,12 +20,12 @@ import (
 // AirportDto holds every reference as an ID: the country, the geographic
 // coordinate's accuracy unit (through its own DTO), and the IATA and ICAO codes.
 type AirportDto struct {
-	Id                   id.ID                                                         `json:"id"`
-	Name                 string                                                        `json:"name"`
-	Country              id.ID                                                         `json:"country"`
-	GeographicCoordinate optioner.Option[geographiccoordinate.GeographicCoordinateDto] `json:"geographic-coordinate,omitzero"`
-	IATA                 optioner.Option[id.ID]                                        `json:"iata-airport-code,omitzero"`
-	ICAO                 optioner.Option[id.ID]                                        `json:"icao-location-indicator,omitzero"`
+	Id                   id.ID                                                          `json:"id"`
+	Name                 string                                                         `json:"name"`
+	Country              id.ID                                                          `json:"country"`
+	GeographicCoordinate optioner.Option[geographic_coordinate.GeographicCoordinateDto] `json:"geographic-coordinate,omitzero"`
+	IATA                 optioner.Option[id.ID]                                         `json:"iata-airport-code,omitzero"`
+	ICAO                 optioner.Option[id.ID]                                         `json:"icao-location-indicator,omitzero"`
 }
 
 // Validate applies the Airport rules, checking each reference as an ID.
@@ -112,7 +112,7 @@ func (this AirportDto) ToModel(
 		Id:                   this.Id,
 		Name:                 this.Name,
 		Country:              resolvedCountry,
-		GeographicCoordinate: optioner.None[geographiccoordinate.GeographicCoordinate](),
+		GeographicCoordinate: optioner.None[geographic_coordinate.GeographicCoordinate](),
 		IATA:                 optioner.None[iata.AirportCode](),
 		ICAO:                 optioner.None[icao.LocationIndicator](),
 	}
@@ -160,7 +160,7 @@ func (this Airport) ToDto() AirportDto {
 		Id:                   this.Id,
 		Name:                 this.Name,
 		Country:              this.Country.Id,
-		GeographicCoordinate: optioner.None[geographiccoordinate.GeographicCoordinateDto](),
+		GeographicCoordinate: optioner.None[geographic_coordinate.GeographicCoordinateDto](),
 		IATA:                 optioner.None[id.ID](),
 		ICAO:                 optioner.None[id.ID](),
 	}

@@ -37,7 +37,7 @@ func InsertLengthUnit(ctx context.Context, q Querier, d Dialect, value length.Le
 		return err
 	}
 
-	if err := insertColumns(ctx, q, d, "length_unit", []string{"id", "name", "description", "ieee_260_1", "nist_handbook_44", "uk_weights_and_measures_act_1985", "ucum"}, []any{value.Id.String(), stringValue(value.Name), descriptionValue(value.Description), referenceOption("ieee_260_1", optioner.Map(value.IEEE, func(v ieee2601.IEEE2601) id.ID { return v.Id })), referenceOption("nist_handbook_44", optioner.Map(value.NIST, func(v nisthandbook44.NISTHandbook44) id.ID { return v.Id })), referenceOption("uk_weights_and_measures_act_1985", optioner.Map(value.UKWeightsAndMeasuresAct, func(v uk.UKWeightsAndMeasuresAct1985) id.ID { return v.Id })), referenceOption("ucum", optioner.Map(value.UCUM, func(v ucum.UCUM) id.ID { return v.Id }))}); err != nil {
+	if err := insertColumns(ctx, q, d, "length_unit", []string{"id", "name", "description", "ieee_260_1", "nist_handbook_44", "uk_weights_and_measures_act_1985", "ucum"}, []any{value.Id.String(), stringValue(value.Name), descriptionValue(value.Description), referenceOption("ieee_260_1", optioner.Map(value.IEEE, func(v ieee_260_1.IEEE2601) id.ID { return v.Id })), referenceOption("nist_handbook_44", optioner.Map(value.NIST, func(v nist_handbook_44.NISTHandbook44) id.ID { return v.Id })), referenceOption("uk_weights_and_measures_act_1985", optioner.Map(value.UKWeightsAndMeasuresAct, func(v uk.UKWeightsAndMeasuresAct1985) id.ID { return v.Id })), referenceOption("ucum", optioner.Map(value.UCUM, func(v ucum.UCUM) id.ID { return v.Id }))}); err != nil {
 		return err
 	}
 	return nil
@@ -49,7 +49,7 @@ func UpdateLengthUnit(ctx context.Context, q Querier, d Dialect, value length.Le
 		return err
 	}
 
-	affected, err := updateColumns(ctx, q, d, "length_unit", value.Id, []string{"name", "description", "ieee_260_1", "nist_handbook_44", "uk_weights_and_measures_act_1985", "ucum"}, []any{stringValue(value.Name), descriptionValue(value.Description), referenceOption("ieee_260_1", optioner.Map(value.IEEE, func(v ieee2601.IEEE2601) id.ID { return v.Id })), referenceOption("nist_handbook_44", optioner.Map(value.NIST, func(v nisthandbook44.NISTHandbook44) id.ID { return v.Id })), referenceOption("uk_weights_and_measures_act_1985", optioner.Map(value.UKWeightsAndMeasuresAct, func(v uk.UKWeightsAndMeasuresAct1985) id.ID { return v.Id })), referenceOption("ucum", optioner.Map(value.UCUM, func(v ucum.UCUM) id.ID { return v.Id }))})
+	affected, err := updateColumns(ctx, q, d, "length_unit", value.Id, []string{"name", "description", "ieee_260_1", "nist_handbook_44", "uk_weights_and_measures_act_1985", "ucum"}, []any{stringValue(value.Name), descriptionValue(value.Description), referenceOption("ieee_260_1", optioner.Map(value.IEEE, func(v ieee_260_1.IEEE2601) id.ID { return v.Id })), referenceOption("nist_handbook_44", optioner.Map(value.NIST, func(v nist_handbook_44.NISTHandbook44) id.ID { return v.Id })), referenceOption("uk_weights_and_measures_act_1985", optioner.Map(value.UKWeightsAndMeasuresAct, func(v uk.UKWeightsAndMeasuresAct1985) id.ID { return v.Id })), referenceOption("ucum", optioner.Map(value.UCUM, func(v ucum.UCUM) id.ID { return v.Id }))})
 
 	if err != nil {
 		return err
@@ -67,7 +67,7 @@ func UpsertLengthUnit(ctx context.Context, q Querier, d Dialect, value length.Le
 		return err
 	}
 
-	if err := upsertColumns(ctx, q, d, "length_unit", []string{"id", "name", "description", "ieee_260_1", "nist_handbook_44", "uk_weights_and_measures_act_1985", "ucum"}, []any{value.Id.String(), stringValue(value.Name), descriptionValue(value.Description), referenceOption("ieee_260_1", optioner.Map(value.IEEE, func(v ieee2601.IEEE2601) id.ID { return v.Id })), referenceOption("nist_handbook_44", optioner.Map(value.NIST, func(v nisthandbook44.NISTHandbook44) id.ID { return v.Id })), referenceOption("uk_weights_and_measures_act_1985", optioner.Map(value.UKWeightsAndMeasuresAct, func(v uk.UKWeightsAndMeasuresAct1985) id.ID { return v.Id })), referenceOption("ucum", optioner.Map(value.UCUM, func(v ucum.UCUM) id.ID { return v.Id }))}, []string{"name", "description", "ieee_260_1", "nist_handbook_44", "uk_weights_and_measures_act_1985", "ucum"}); err != nil {
+	if err := upsertColumns(ctx, q, d, "length_unit", []string{"id", "name", "description", "ieee_260_1", "nist_handbook_44", "uk_weights_and_measures_act_1985", "ucum"}, []any{value.Id.String(), stringValue(value.Name), descriptionValue(value.Description), referenceOption("ieee_260_1", optioner.Map(value.IEEE, func(v ieee_260_1.IEEE2601) id.ID { return v.Id })), referenceOption("nist_handbook_44", optioner.Map(value.NIST, func(v nist_handbook_44.NISTHandbook44) id.ID { return v.Id })), referenceOption("uk_weights_and_measures_act_1985", optioner.Map(value.UKWeightsAndMeasuresAct, func(v uk.UKWeightsAndMeasuresAct1985) id.ID { return v.Id })), referenceOption("ucum", optioner.Map(value.UCUM, func(v ucum.UCUM) id.ID { return v.Id }))}, []string{"name", "description", "ieee_260_1", "nist_handbook_44", "uk_weights_and_measures_act_1985", "ucum"}); err != nil {
 		return err
 	}
 	return nil
@@ -151,7 +151,7 @@ func InsertMassUnit(ctx context.Context, q Querier, d Dialect, value mass.MassUn
 		return err
 	}
 
-	if err := insertColumns(ctx, q, d, "mass_unit", []string{"id", "name", "description", "ieee_260_1", "nist_handbook_44", "uk_weights_and_measures_act_1985", "ucum"}, []any{value.Id.String(), stringValue(value.Name), descriptionValue(value.Description), referenceOption("ieee_260_1", optioner.Map(value.IEEE, func(v ieee2601.IEEE2601) id.ID { return v.Id })), referenceOption("nist_handbook_44", optioner.Map(value.NIST, func(v nisthandbook44.NISTHandbook44) id.ID { return v.Id })), referenceOption("uk_weights_and_measures_act_1985", optioner.Map(value.UKWeightsAndMeasuresAct, func(v uk.UKWeightsAndMeasuresAct1985) id.ID { return v.Id })), referenceOption("ucum", optioner.Map(value.UCUM, func(v ucum.UCUM) id.ID { return v.Id }))}); err != nil {
+	if err := insertColumns(ctx, q, d, "mass_unit", []string{"id", "name", "description", "ieee_260_1", "nist_handbook_44", "uk_weights_and_measures_act_1985", "ucum"}, []any{value.Id.String(), stringValue(value.Name), descriptionValue(value.Description), referenceOption("ieee_260_1", optioner.Map(value.IEEE, func(v ieee_260_1.IEEE2601) id.ID { return v.Id })), referenceOption("nist_handbook_44", optioner.Map(value.NIST, func(v nist_handbook_44.NISTHandbook44) id.ID { return v.Id })), referenceOption("uk_weights_and_measures_act_1985", optioner.Map(value.UKWeightsAndMeasuresAct, func(v uk.UKWeightsAndMeasuresAct1985) id.ID { return v.Id })), referenceOption("ucum", optioner.Map(value.UCUM, func(v ucum.UCUM) id.ID { return v.Id }))}); err != nil {
 		return err
 	}
 	return nil
@@ -163,7 +163,7 @@ func UpdateMassUnit(ctx context.Context, q Querier, d Dialect, value mass.MassUn
 		return err
 	}
 
-	affected, err := updateColumns(ctx, q, d, "mass_unit", value.Id, []string{"name", "description", "ieee_260_1", "nist_handbook_44", "uk_weights_and_measures_act_1985", "ucum"}, []any{stringValue(value.Name), descriptionValue(value.Description), referenceOption("ieee_260_1", optioner.Map(value.IEEE, func(v ieee2601.IEEE2601) id.ID { return v.Id })), referenceOption("nist_handbook_44", optioner.Map(value.NIST, func(v nisthandbook44.NISTHandbook44) id.ID { return v.Id })), referenceOption("uk_weights_and_measures_act_1985", optioner.Map(value.UKWeightsAndMeasuresAct, func(v uk.UKWeightsAndMeasuresAct1985) id.ID { return v.Id })), referenceOption("ucum", optioner.Map(value.UCUM, func(v ucum.UCUM) id.ID { return v.Id }))})
+	affected, err := updateColumns(ctx, q, d, "mass_unit", value.Id, []string{"name", "description", "ieee_260_1", "nist_handbook_44", "uk_weights_and_measures_act_1985", "ucum"}, []any{stringValue(value.Name), descriptionValue(value.Description), referenceOption("ieee_260_1", optioner.Map(value.IEEE, func(v ieee_260_1.IEEE2601) id.ID { return v.Id })), referenceOption("nist_handbook_44", optioner.Map(value.NIST, func(v nist_handbook_44.NISTHandbook44) id.ID { return v.Id })), referenceOption("uk_weights_and_measures_act_1985", optioner.Map(value.UKWeightsAndMeasuresAct, func(v uk.UKWeightsAndMeasuresAct1985) id.ID { return v.Id })), referenceOption("ucum", optioner.Map(value.UCUM, func(v ucum.UCUM) id.ID { return v.Id }))})
 
 	if err != nil {
 		return err
@@ -181,7 +181,7 @@ func UpsertMassUnit(ctx context.Context, q Querier, d Dialect, value mass.MassUn
 		return err
 	}
 
-	if err := upsertColumns(ctx, q, d, "mass_unit", []string{"id", "name", "description", "ieee_260_1", "nist_handbook_44", "uk_weights_and_measures_act_1985", "ucum"}, []any{value.Id.String(), stringValue(value.Name), descriptionValue(value.Description), referenceOption("ieee_260_1", optioner.Map(value.IEEE, func(v ieee2601.IEEE2601) id.ID { return v.Id })), referenceOption("nist_handbook_44", optioner.Map(value.NIST, func(v nisthandbook44.NISTHandbook44) id.ID { return v.Id })), referenceOption("uk_weights_and_measures_act_1985", optioner.Map(value.UKWeightsAndMeasuresAct, func(v uk.UKWeightsAndMeasuresAct1985) id.ID { return v.Id })), referenceOption("ucum", optioner.Map(value.UCUM, func(v ucum.UCUM) id.ID { return v.Id }))}, []string{"name", "description", "ieee_260_1", "nist_handbook_44", "uk_weights_and_measures_act_1985", "ucum"}); err != nil {
+	if err := upsertColumns(ctx, q, d, "mass_unit", []string{"id", "name", "description", "ieee_260_1", "nist_handbook_44", "uk_weights_and_measures_act_1985", "ucum"}, []any{value.Id.String(), stringValue(value.Name), descriptionValue(value.Description), referenceOption("ieee_260_1", optioner.Map(value.IEEE, func(v ieee_260_1.IEEE2601) id.ID { return v.Id })), referenceOption("nist_handbook_44", optioner.Map(value.NIST, func(v nist_handbook_44.NISTHandbook44) id.ID { return v.Id })), referenceOption("uk_weights_and_measures_act_1985", optioner.Map(value.UKWeightsAndMeasuresAct, func(v uk.UKWeightsAndMeasuresAct1985) id.ID { return v.Id })), referenceOption("ucum", optioner.Map(value.UCUM, func(v ucum.UCUM) id.ID { return v.Id }))}, []string{"name", "description", "ieee_260_1", "nist_handbook_44", "uk_weights_and_measures_act_1985", "ucum"}); err != nil {
 		return err
 	}
 	return nil

@@ -1,7 +1,7 @@
-// Package onsethnicgroup2021 implements the ONSEthnicGroup2021 data type.
+// Package ons_ethnic_group_2021 implements the ONSEthnicGroup2021 data type.
 //
 // Source of truth: canonical-entities/docs/specifications/uk/ons-ethnic-group-2021.md
-package onsethnicgroup2021
+package ons_ethnic_group_2021
 
 import (
 	"encoding/json"

@@ -1,7 +1,7 @@
-// Package x509certificate implements the X.509 Certificate entity.
+// Package x509_certificate implements the X.509 Certificate entity.
 //
 // Source of truth: canonical-entities/docs/credential/digital/x509-certificate.md
-package x509certificate
+package x509_certificate
 
 import (
 	"encoding/json"

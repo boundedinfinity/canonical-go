@@ -1,4 +1,4 @@
-package phonenumber
+package phone_number
 
 // Source of truth: canonical-entities/docs/phone/phone-number.md,
 // docs/global-notes/dto.md
@@ -8,7 +8,7 @@ import (
 	"fmt"
 
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/id"
-	iso3166 "github.com/boundedinfinity/canonical-go/lang/go/canonical/specification/iso/iso-3166"
+	iso_3166 "github.com/boundedinfinity/canonical-go/lang/go/canonical/specification/iso/iso-3166"
 	"github.com/boundedinfinity/canonical-go/lang/go/resolve"
 	"github.com/boundedinfinity/go-commoner/errorer"
 	"github.com/boundedinfinity/go-commoner/functional/optioner"
@@ -97,7 +97,7 @@ func (this *PhoneNumberDto) UnmarshalJSON(data []byte) error {
 // ToModel resolves Region and returns the validated PhoneNumber. E164 is
 // computed from CountryCode and NationalSignificantNumber. A resolution failure
 // wraps resolve.ErrResolve.
-func (this PhoneNumberDto) ToModel(regions resolve.Resolver[id.ID, iso3166.ISO3166]) (PhoneNumber, error) {
+func (this PhoneNumberDto) ToModel(regions resolve.Resolver[id.ID, iso_3166.ISO3166]) (PhoneNumber, error) {
 	if err := this.Validate(); err != nil {
 		return PhoneNumber{}, err
 	}

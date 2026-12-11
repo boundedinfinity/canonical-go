@@ -1,8 +1,8 @@
-// Package personalidentificationnumber implements the Personal Identification
+// Package personal_identification_number implements the Personal Identification
 // Number entity.
 //
 // Source of truth: canonical-entities/docs/credential/digital/personal-identification-number.md
-package personalidentificationnumber
+package personal_identification_number
 
 import (
 	"encoding/json"

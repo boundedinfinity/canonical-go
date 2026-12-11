@@ -15,7 +15,7 @@ import (
 
 // driverLicenseRepository is the DriverLicense operations reachable through
 // Repository.Credential().Physical().DriverLicense().
-var _ resolve.Resolver[id.ID, driverlicense.DriverLicense] = (*driverLicenseRepository)(nil)
+var _ resolve.Resolver[id.ID, driver_license.DriverLicense] = (*driverLicenseRepository)(nil)
 
 type driverLicenseRepository struct {
 	store
@@ -23,7 +23,7 @@ type driverLicenseRepository struct {
 
 // Save validates the model, assigns an ID when it is Nil, and writes the model
 // under its ID, inserting the row when it is missing.
-func (this *driverLicenseRepository) Save(ctx context.Context, value driverlicense.DriverLicense) (driverlicense.DriverLicense, error) {
+func (this *driverLicenseRepository) Save(ctx context.Context, value driver_license.DriverLicense) (driver_license.DriverLicense, error) {
 	if value.Id.IsZero() {
 		return this.insert(ctx, value)
 	}
@@ -37,13 +37,13 @@ func (this *driverLicenseRepository) Save(ctx context.Context, value driverlicen
 	return saved, err
 }
 
-func (this *driverLicenseRepository) insert(ctx context.Context, value driverlicense.DriverLicense) (driverlicense.DriverLicense, error) {
+func (this *driverLicenseRepository) insert(ctx context.Context, value driver_license.DriverLicense) (driver_license.DriverLicense, error) {
 	if value.Id.IsZero() {
 		value.Id = id.Random()
 	}
 
 	if err := value.Validate(); err != nil {
-		return driverlicense.DriverLicense{}, err
+		return driver_license.DriverLicense{}, err
 	}
 
 	err := this.withTx(ctx, func(q database.Querier) error {
@@ -51,19 +51,19 @@ func (this *driverLicenseRepository) insert(ctx context.Context, value driverlic
 	})
 
 	if err != nil {
-		return driverlicense.DriverLicense{}, err
+		return driver_license.DriverLicense{}, err
 	}
 
 	return value, nil
 }
 
-func (this *driverLicenseRepository) update(ctx context.Context, value driverlicense.DriverLicense) (driverlicense.DriverLicense, error) {
+func (this *driverLicenseRepository) update(ctx context.Context, value driver_license.DriverLicense) (driver_license.DriverLicense, error) {
 	if value.Id.IsZero() {
-		return driverlicense.DriverLicense{}, errInvalidIdFn("DriverLicense id is not assigned")
+		return driver_license.DriverLicense{}, errInvalidIdFn("DriverLicense id is not assigned")
 	}
 
 	if err := value.Validate(); err != nil {
-		return driverlicense.DriverLicense{}, err
+		return driver_license.DriverLicense{}, err
 	}
 
 	err := this.withTx(ctx, func(q database.Querier) error {
@@ -71,18 +71,18 @@ func (this *driverLicenseRepository) update(ctx context.Context, value driverlic
 	})
 
 	if errors.Is(err, database.ErrNotFound) {
-		return driverlicense.DriverLicense{}, errNotFoundFn("DriverLicense %s", value.Id)
+		return driver_license.DriverLicense{}, errNotFoundFn("DriverLicense %s", value.Id)
 	}
 
 	if err != nil {
-		return driverlicense.DriverLicense{}, err
+		return driver_license.DriverLicense{}, err
 	}
 
 	return value, nil
 }
 
 // Get reads a DriverLicense by ID and validates it.
-func (this *driverLicenseRepository) Get(ctx context.Context, key id.ID) (driverlicense.DriverLicense, error) {
+func (this *driverLicenseRepository) Get(ctx context.Context, key id.ID) (driver_license.DriverLicense, error) {
 	return readDriverLicense(ctx, this.db, this.dialect, key)
 }
 
@@ -100,30 +100,30 @@ func (this *driverLicenseRepository) Delete(ctx context.Context, key id.ID) erro
 }
 
 // Resolve returns the driver's license with the given ID.
-func (this *driverLicenseRepository) Resolve(key id.ID) (driverlicense.DriverLicense, error) {
+func (this *driverLicenseRepository) Resolve(key id.ID) (driver_license.DriverLicense, error) {
 	return this.Get(context.Background(), key)
 }
 
 // readDriverLicense reads a DriverLicense by ID, resolves its issuing country,
 // and validates it.
-func readDriverLicense(ctx context.Context, q database.Querier, d database.Dialect, key id.ID) (driverlicense.DriverLicense, error) {
+func readDriverLicense(ctx context.Context, q database.Querier, d database.Dialect, key id.ID) (driver_license.DriverLicense, error) {
 	row, err := database.GetDriverLicense(ctx, q, d, key)
 
 	if errors.Is(err, database.ErrNotFound) {
-		return driverlicense.DriverLicense{}, errNotFoundFn("DriverLicense %s", key)
+		return driver_license.DriverLicense{}, errNotFoundFn("DriverLicense %s", key)
 	}
 
 	if err != nil {
-		return driverlicense.DriverLicense{}, err
+		return driver_license.DriverLicense{}, err
 	}
 
 	issuingCountry, err := readCountry(ctx, q, d, row.IssuingCountry)
 
 	if err != nil {
-		return driverlicense.DriverLicense{}, err
+		return driver_license.DriverLicense{}, err
 	}
 
-	actual := driverlicense.DriverLicense{
+	actual := driver_license.DriverLicense{
 		Id:             row.Id,
 		Number:         row.Number,
 		IssuingCountry: issuingCountry,
@@ -132,7 +132,7 @@ func readDriverLicense(ctx context.Context, q database.Querier, d database.Diale
 	}
 
 	if err := actual.Validate(); err != nil {
-		return driverlicense.DriverLicense{}, errInvalidStoredFn("DriverLicense %s: %w", key, err)
+		return driver_license.DriverLicense{}, errInvalidStoredFn("DriverLicense %s: %w", key, err)
 	}
 
 	return actual, nil

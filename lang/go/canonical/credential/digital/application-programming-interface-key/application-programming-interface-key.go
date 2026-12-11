@@ -1,8 +1,8 @@
-// Package applicationprogramminginterfacekey implements the Application
+// Package application_programming_interface_key implements the Application
 // Programming Interface Key entity.
 //
 // Source of truth: canonical-entities/docs/credential/digital/application-programming-interface-key.md
-package applicationprogramminginterfacekey
+package application_programming_interface_key
 
 import (
 	"encoding/json"

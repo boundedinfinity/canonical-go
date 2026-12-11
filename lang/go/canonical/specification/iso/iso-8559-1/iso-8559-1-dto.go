@@ -1,4 +1,4 @@
-package iso85591
+package iso_8559_1
 
 // Source of truth: canonical-entities/docs/specifications/iso/iso-8559-1.md,
 // docs/global-notes/dto.md

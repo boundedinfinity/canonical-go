@@ -1,4 +1,4 @@
-package driverlicense_test
+package driver_license_test
 
 import (
 	"encoding/json"
@@ -23,8 +23,8 @@ func sampleCountry() country.Country {
 	}
 }
 
-func validLicense(fn func(*driverlicense.DriverLicense)) driverlicense.DriverLicense {
-	value := driverlicense.DriverLicense{
+func validLicense(fn func(*driver_license.DriverLicense)) driver_license.DriverLicense {
+	value := driver_license.DriverLicense{
 		Id:             id.MustParse(testId),
 		Number:         "S99900001234",
 		IssuingCountry: sampleCountry(),
@@ -46,33 +46,33 @@ func expiry() optioner.Option[time.Date] {
 func Test_DriverLicense_Validate(t *testing.T) {
 	tcs := []struct {
 		name  string
-		input driverlicense.DriverLicense
+		input driver_license.DriverLicense
 		errs  []error
 	}{
-		{name: "number and country", input: validLicense(func(*driverlicense.DriverLicense) {})},
-		{name: "all fields", input: validLicense(func(l *driverlicense.DriverLicense) {
+		{name: "number and country", input: validLicense(func(*driver_license.DriverLicense) {})},
+		{name: "all fields", input: validLicense(func(l *driver_license.DriverLicense) {
 			l.IssuedDate = issued()
 			l.ExpiryDate = expiry()
 		})},
-		{name: "issued only", input: validLicense(func(l *driverlicense.DriverLicense) { l.IssuedDate = issued() })},
-		{name: "expiry only", input: validLicense(func(l *driverlicense.DriverLicense) { l.ExpiryDate = expiry() })},
-		{name: "expiry equal to issued", input: validLicense(func(l *driverlicense.DriverLicense) {
+		{name: "issued only", input: validLicense(func(l *driver_license.DriverLicense) { l.IssuedDate = issued() })},
+		{name: "expiry only", input: validLicense(func(l *driver_license.DriverLicense) { l.ExpiryDate = expiry() })},
+		{name: "expiry equal to issued", input: validLicense(func(l *driver_license.DriverLicense) {
 			l.IssuedDate = issued()
 			l.ExpiryDate = issued()
 		})},
-		{name: "number empty", input: validLicense(func(l *driverlicense.DriverLicense) { l.Number = "" }), errs: []error{driverlicense.ErrNumber}},
-		{name: "number too long", input: validLicense(func(l *driverlicense.DriverLicense) {
+		{name: "number empty", input: validLicense(func(l *driver_license.DriverLicense) { l.Number = "" }), errs: []error{driver_license.ErrNumber}},
+		{name: "number too long", input: validLicense(func(l *driver_license.DriverLicense) {
 			l.Number = strings.Repeat("a", 31)
-		}), errs: []error{driverlicense.ErrNumber}},
-		{name: "number 30 runes", input: validLicense(func(l *driverlicense.DriverLicense) {
+		}), errs: []error{driver_license.ErrNumber}},
+		{name: "number 30 runes", input: validLicense(func(l *driver_license.DriverLicense) {
 			l.Number = strings.Repeat("é", 30)
 		})},
-		{name: "country missing", input: validLicense(func(l *driverlicense.DriverLicense) { l.IssuingCountry = country.Country{} }), errs: []error{driverlicense.ErrCountry}},
-		{name: "zero id is valid", input: validLicense(func(l *driverlicense.DriverLicense) { l.Id = id.Zero() })},
-		{name: "expiry before issued", input: validLicense(func(l *driverlicense.DriverLicense) {
+		{name: "country missing", input: validLicense(func(l *driver_license.DriverLicense) { l.IssuingCountry = country.Country{} }), errs: []error{driver_license.ErrCountry}},
+		{name: "zero id is valid", input: validLicense(func(l *driver_license.DriverLicense) { l.Id = id.Zero() })},
+		{name: "expiry before issued", input: validLicense(func(l *driver_license.DriverLicense) {
 			l.IssuedDate = expiry()
 			l.ExpiryDate = issued()
-		}), errs: []error{driverlicense.ErrDates}},
+		}), errs: []error{driver_license.ErrDates}},
 	}
 
 	for _, tc := range tcs {
@@ -80,7 +80,7 @@ func Test_DriverLicense_Validate(t *testing.T) {
 			err := tc.input.Validate()
 
 			if len(tc.errs) > 0 {
-				assert.ErrorIs(tt, err, driverlicense.ErrInvalid)
+				assert.ErrorIs(tt, err, driver_license.ErrInvalid)
 
 				for _, e := range tc.errs {
 					assert.ErrorIs(tt, err, e)
@@ -95,20 +95,20 @@ func Test_DriverLicense_Validate(t *testing.T) {
 }
 
 func Test_DriverLicense_New(t *testing.T) {
-	actual, err := driverlicense.New("S99900001234", sampleCountry(), issued(), expiry())
+	actual, err := driver_license.New("S99900001234", sampleCountry(), issued(), expiry())
 	assert.NoError(t, err)
 	assert.False(t, actual.Id.IsZero())
 
-	_, err = driverlicense.New("", sampleCountry(), issued(), expiry())
-	assert.ErrorIs(t, err, driverlicense.ErrNumber)
+	_, err = driver_license.New("", sampleCountry(), issued(), expiry())
+	assert.ErrorIs(t, err, driver_license.ErrNumber)
 
 	assert.Panics(t, func() {
-		driverlicense.MustNew("", sampleCountry(), issued(), expiry())
+		driver_license.MustNew("", sampleCountry(), issued(), expiry())
 	})
 }
 
 func Test_DriverLicense_JSON_and_DTO(t *testing.T) {
-	actual := validLicense(func(l *driverlicense.DriverLicense) {
+	actual := validLicense(func(l *driver_license.DriverLicense) {
 		l.IssuedDate = issued()
 		l.ExpiryDate = expiry()
 	})
@@ -123,11 +123,11 @@ func Test_DriverLicense_JSON_and_DTO(t *testing.T) {
 	assert.Contains(t, fields, "issued-date")
 	assert.Contains(t, fields, "expiry-date")
 
-	var decoded driverlicense.DriverLicense
+	var decoded driver_license.DriverLicense
 	assert.NoError(t, json.Unmarshal(raw, &decoded))
 	assert.Equal(t, actual, decoded)
 
-	bare := validLicense(func(*driverlicense.DriverLicense) {})
+	bare := validLicense(func(*driver_license.DriverLicense) {})
 
 	raw, err = json.Marshal(bare)
 	assert.NoError(t, err)

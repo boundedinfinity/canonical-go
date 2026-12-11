@@ -38,12 +38,12 @@ var (
 // Airport is a physical airport, identified by its name and the country it
 // sits in, with optional coordinates and IATA and ICAO codes.
 type Airport struct {
-	Id                   id.ID                                                      `json:"id"`
-	Name                 string                                                     `json:"name"`
-	Country              country.Country                                            `json:"country"`
-	GeographicCoordinate optioner.Option[geographiccoordinate.GeographicCoordinate] `json:"geographic-coordinate,omitzero"`
-	IATA                 optioner.Option[iata.AirportCode]                          `json:"iata-airport-code,omitzero"`
-	ICAO                 optioner.Option[icao.LocationIndicator]                    `json:"icao-location-indicator,omitzero"`
+	Id                   id.ID                                                       `json:"id"`
+	Name                 string                                                      `json:"name"`
+	Country              country.Country                                             `json:"country"`
+	GeographicCoordinate optioner.Option[geographic_coordinate.GeographicCoordinate] `json:"geographic-coordinate,omitzero"`
+	IATA                 optioner.Option[iata.AirportCode]                           `json:"iata-airport-code,omitzero"`
+	ICAO                 optioner.Option[icao.LocationIndicator]                     `json:"icao-location-indicator,omitzero"`
 }
 
 // Validate checks every field and returns all failures joined together.
@@ -113,7 +113,7 @@ func (this *Airport) UnmarshalJSON(data []byte) error {
 }
 
 // New returns a validated Airport with a new ID.
-func New(name string, countryValue country.Country, coordinate optioner.Option[geographiccoordinate.GeographicCoordinate], iataCode optioner.Option[iata.AirportCode], icaoCode optioner.Option[icao.LocationIndicator]) (Airport, error) {
+func New(name string, countryValue country.Country, coordinate optioner.Option[geographic_coordinate.GeographicCoordinate], iataCode optioner.Option[iata.AirportCode], icaoCode optioner.Option[icao.LocationIndicator]) (Airport, error) {
 	airport := Airport{
 		Id:                   id.Random(),
 		Name:                 name,
@@ -131,7 +131,7 @@ func New(name string, countryValue country.Country, coordinate optioner.Option[g
 }
 
 // MustNew is like New but panics if the Airport is invalid.
-func MustNew(name string, countryValue country.Country, coordinate optioner.Option[geographiccoordinate.GeographicCoordinate], iataCode optioner.Option[iata.AirportCode], icaoCode optioner.Option[icao.LocationIndicator]) Airport {
+func MustNew(name string, countryValue country.Country, coordinate optioner.Option[geographic_coordinate.GeographicCoordinate], iataCode optioner.Option[iata.AirportCode], icaoCode optioner.Option[icao.LocationIndicator]) Airport {
 	airport, err := New(name, countryValue, coordinate, iataCode, icaoCode)
 
 	if err != nil {

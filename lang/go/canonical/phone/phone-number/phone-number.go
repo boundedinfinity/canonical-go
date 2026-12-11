@@ -1,7 +1,7 @@
-// Package phonenumber implements the PhoneNumber canonical-entity.
+// Package phone_number implements the PhoneNumber canonical-entity.
 //
 // Source of truth: canonical-entities/docs/phone/phone-number.md
-package phonenumber
+package phone_number
 
 import (
 	"encoding/json"
@@ -9,7 +9,7 @@ import (
 	"strconv"
 
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/id"
-	iso3166 "github.com/boundedinfinity/canonical-go/lang/go/canonical/specification/iso/iso-3166"
+	iso_3166 "github.com/boundedinfinity/canonical-go/lang/go/canonical/specification/iso/iso-3166"
 	"github.com/boundedinfinity/canonical-go/lang/go/validation"
 	"github.com/boundedinfinity/go-commoner/errorer"
 	"github.com/boundedinfinity/go-commoner/functional/optioner"
@@ -58,7 +58,7 @@ type PhoneNumber struct {
 	CountryCode               int                     `json:"country-code"`
 	NationalSignificantNumber string                  `json:"national-significant-number"`
 	E164                      string                  `json:"e164"`
-	Region                    iso3166.ISO3166         `json:"region"`
+	Region                    iso_3166.ISO3166        `json:"region"`
 	Extension                 optioner.Option[string] `json:"extension,omitzero"`
 }
 
@@ -146,7 +146,7 @@ func (this *PhoneNumber) UnmarshalJSON(data []byte) error {
 // New returns a validated PhoneNumber with a new ID. E164 is computed from the
 // country code and national significant number. An empty extension is treated
 // as not present.
-func New(countryCode int, nationalSignificantNumber string, region iso3166.ISO3166, extension string) (PhoneNumber, error) {
+func New(countryCode int, nationalSignificantNumber string, region iso_3166.ISO3166, extension string) (PhoneNumber, error) {
 	phoneNumber := PhoneNumber{
 		Id:                        id.Random(),
 		CountryCode:               countryCode,
@@ -164,7 +164,7 @@ func New(countryCode int, nationalSignificantNumber string, region iso3166.ISO31
 }
 
 // MustNew is like New but panics if the PhoneNumber is invalid.
-func MustNew(countryCode int, nationalSignificantNumber string, region iso3166.ISO3166, extension string) PhoneNumber {
+func MustNew(countryCode int, nationalSignificantNumber string, region iso_3166.ISO3166, extension string) PhoneNumber {
 	phoneNumber, err := New(countryCode, nationalSignificantNumber, region, extension)
 
 	if err != nil {

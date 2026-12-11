@@ -112,8 +112,8 @@ func (this *LanguageDto) UnmarshalJSON(data []byte) error {
 // resolver is only called when its field is present, so it may be nil
 // otherwise.
 func (this LanguageDto) ToModel(
-	codes resolve.Resolver[id.ID, iso639.ISO639],
-	hl7Languages resolve.Resolver[id.ID, hl7language.HL7Language],
+	codes resolve.Resolver[id.ID, iso_639.ISO639],
+	hl7Languages resolve.Resolver[id.ID, hl7_language.HL7Language],
 ) (Language, error) {
 	if err := this.Validate(); err != nil {
 		return Language{}, err
@@ -158,7 +158,7 @@ func (this Language) ToDto() LanguageDto {
 		Id:          this.Id,
 		Name:        this.Name,
 		Aliases:     this.Aliases,
-		ISO639:      optioner.Map(this.ISO639, func(v iso639.ISO639) id.ID { return v.Id }),
-		HL7Language: optioner.Map(this.HL7Language, func(v hl7language.HL7Language) id.ID { return v.Id }),
+		ISO639:      optioner.Map(this.ISO639, func(v iso_639.ISO639) id.ID { return v.Id }),
+		HL7Language: optioner.Map(this.HL7Language, func(v hl7_language.HL7Language) id.ID { return v.Id }),
 	}
 }

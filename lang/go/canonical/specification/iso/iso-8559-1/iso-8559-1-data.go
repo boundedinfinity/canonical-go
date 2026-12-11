@@ -1,4 +1,4 @@
-package iso85591
+package iso_8559_1
 
 // Source of truth: canonical-entities/docs/specifications/iso/iso-8559-1.md
 
@@ -47,7 +47,7 @@ func loadISO85591s() []ISO85591 {
 	var rows []iso85591Row
 
 	if err := json.Unmarshal(ISO85591JSON, &rows); err != nil {
-		panic(fmt.Errorf("iso85591: loading iso-8559-1.json: %w", err))
+		panic(fmt.Errorf("iso_8559_1: loading iso-8559-1.json: %w", err))
 	}
 
 	measurements := make([]ISO85591, len(rows))
@@ -65,7 +65,7 @@ func loadISO85591Names() map[string]bool {
 	}
 
 	if err := json.Unmarshal(ISO85591JSON, &rows); err != nil {
-		panic(fmt.Errorf("iso85591: loading iso-8559-1.json: %w", err))
+		panic(fmt.Errorf("iso_8559_1: loading iso-8559-1.json: %w", err))
 	}
 
 	names := make(map[string]bool, len(rows))

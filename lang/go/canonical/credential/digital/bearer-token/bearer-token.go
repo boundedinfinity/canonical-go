@@ -1,7 +1,7 @@
-// Package bearertoken implements the Bearer Token entity.
+// Package bearer_token implements the Bearer Token entity.
 //
 // Source of truth: canonical-entities/docs/credential/digital/bearer-token.md
-package bearertoken
+package bearer_token
 
 import (
 	"encoding/json"

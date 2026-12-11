@@ -1,9 +1,9 @@
-package nisthandbook44_test
+package nist_handbook_44_test
 
 import (
 	"testing"
 
-	nisthandbook44 "github.com/boundedinfinity/canonical-go/lang/go/canonical/specification/nist/nist-handbook-44"
+	nist_handbook_44 "github.com/boundedinfinity/canonical-go/lang/go/canonical/specification/nist/nist-handbook-44"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -12,12 +12,12 @@ import (
 // drifts from the source of truth. Run `go generate ./lang/go/canonical/specification/...`
 // to refresh it.
 func Test_data_loads(t *testing.T) {
-	require.NotEmpty(t, nisthandbook44.NISTHandbook44JSON)
-	assert.Len(t, nisthandbook44.NISTHandbook44s, 108)
+	require.NotEmpty(t, nist_handbook_44.NISTHandbook44JSON)
+	assert.Len(t, nist_handbook_44.NISTHandbook44s, 108)
 
 	seen := map[string]bool{}
 
-	for _, unit := range nisthandbook44.NISTHandbook44s {
+	for _, unit := range nist_handbook_44.NISTHandbook44s {
 		assert.NoError(t, unit.Validate(), unit.Name)
 		assert.False(t, unit.Id.IsZero(), unit.Name)
 
@@ -29,9 +29,9 @@ func Test_data_loads(t *testing.T) {
 }
 
 func Test_data_loads_lookups(t *testing.T) {
-	var pound nisthandbook44.NISTHandbook44
+	var pound nist_handbook_44.NISTHandbook44
 
-	for _, unit := range nisthandbook44.NISTHandbook44s {
+	for _, unit := range nist_handbook_44.NISTHandbook44s {
 		if unit.Name == "avoirdupois pound" {
 			pound = unit
 		}

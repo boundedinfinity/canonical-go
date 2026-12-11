@@ -1,4 +1,4 @@
-package hl7administrativegender
+package hl7_administrative_gender
 
 // Source of truth: canonical-entities/docs/specifications/hl7/hl7-administrative-gender.md,
 // docs/global-notes/dto.md

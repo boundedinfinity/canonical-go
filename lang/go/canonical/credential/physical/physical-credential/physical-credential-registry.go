@@ -1,4 +1,4 @@
-package physicalcredential
+package physical_credential
 
 // Source of truth: canonical-entities/docs/credential/physical/physical-credential.md
 //
@@ -38,7 +38,7 @@ var Variants = []Variant{
 	{
 		Name: VariantDriverLicense,
 		Decode: func(payload json.RawMessage) (PhysicalCredential, error) {
-			var value driverlicense.DriverLicense
+			var value driver_license.DriverLicense
 
 			if err := json.Unmarshal(payload, &value); err != nil {
 				return nil, errVariantFn("%s: %w", VariantDriverLicense, err)
@@ -60,7 +60,7 @@ var Variants = []Variant{
 				return nil, errVariantFn("%s: %w", VariantDriverLicense, err)
 			}
 
-			value, ok := raw.(driverlicense.DriverLicense)
+			value, ok := raw.(driver_license.DriverLicense)
 
 			if !ok {
 				return nil, errVariantFn("%s: resolver returned %T", VariantDriverLicense, raw)

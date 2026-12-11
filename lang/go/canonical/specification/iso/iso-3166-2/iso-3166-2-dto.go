@@ -1,4 +1,4 @@
-package iso31662
+package iso_3166_2
 
 // Source of truth: canonical-entities/docs/specifications/iso/iso-3166-2.md,
 // docs/global-notes/dto.md
@@ -8,7 +8,7 @@ import (
 	"fmt"
 
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/id"
-	iso3166 "github.com/boundedinfinity/canonical-go/lang/go/canonical/specification/iso/iso-3166"
+	iso_3166 "github.com/boundedinfinity/canonical-go/lang/go/canonical/specification/iso/iso-3166"
 	"github.com/boundedinfinity/canonical-go/lang/go/resolve"
 	"github.com/boundedinfinity/go-commoner/errorer"
 	"github.com/boundedinfinity/go-commoner/functional/optioner"
@@ -136,7 +136,7 @@ func (this *ISO31662Dto) UnmarshalJSON(data []byte) error {
 // resolve.ErrResolve. The subdivisions resolver is only called when Parent is
 // present, so it may be nil otherwise.
 func (this ISO31662Dto) ToModel(
-	countries resolve.Resolver[string, iso3166.ISO3166],
+	countries resolve.Resolver[string, iso_3166.ISO3166],
 	subdivisions resolve.Resolver[string, ISO31662],
 ) (ISO31662, error) {
 	if err := this.Validate(); err != nil {

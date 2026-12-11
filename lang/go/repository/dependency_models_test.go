@@ -27,7 +27,7 @@ import (
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/specification/nist/nist-handbook-44"
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/specification/omb/omb-spd-15"
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/specification/ucum"
-	onsethnicgroup2021 "github.com/boundedinfinity/canonical-go/lang/go/canonical/specification/uk/ons-ethnic-group-2021"
+	ons_ethnic_group_2021 "github.com/boundedinfinity/canonical-go/lang/go/canonical/specification/uk/ons-ethnic-group-2021"
 	uk "github.com/boundedinfinity/canonical-go/lang/go/canonical/specification/uk/uk-weights-and-measures-act-1985"
 	"github.com/boundedinfinity/canonical-go/lang/go/database/dbtest"
 	"github.com/boundedinfinity/canonical-go/lang/go/repository"
@@ -93,30 +93,30 @@ func runDependencyCRUD(t *testing.T, cases []dependencyCase) {
 }
 
 func Test_Dependency_CodeSets(t *testing.T) {
-	require.GreaterOrEqual(t, len(hl7administrativegender.HL7AdministrativeGenders), 2)
-	require.GreaterOrEqual(t, len(hl7language.HL7Languages), 2)
-	require.GreaterOrEqual(t, len(isoiec5218.ISOIEC5218s), 2)
-	require.GreaterOrEqual(t, len(iso639.ISO639Languages), 2)
-	require.GreaterOrEqual(t, len(iso3166.ISO3166s), 2)
-	require.GreaterOrEqual(t, len(ombspd15.OMBSPD15s), 2)
-	require.GreaterOrEqual(t, len(cdcraceandethnicity.CDCRaceAndEthnicities), 2)
-	require.GreaterOrEqual(t, len(onsethnicgroup2021.ONSEthnicGroup2021s), 2)
-	require.GreaterOrEqual(t, len(countrycode.CountryCodes), 2)
-	require.GreaterOrEqual(t, len(nisthandbook44.NISTHandbook44s), 2)
+	require.GreaterOrEqual(t, len(hl7_administrative_gender.HL7AdministrativeGenders), 2)
+	require.GreaterOrEqual(t, len(hl7_language.HL7Languages), 2)
+	require.GreaterOrEqual(t, len(iso_iec_5218.ISOIEC5218s), 2)
+	require.GreaterOrEqual(t, len(iso_639.ISO639Languages), 2)
+	require.GreaterOrEqual(t, len(iso_3166.ISO3166s), 2)
+	require.GreaterOrEqual(t, len(omb_spd_15.OMBSPD15s), 2)
+	require.GreaterOrEqual(t, len(cdc_race_and_ethnicity.CDCRaceAndEthnicities), 2)
+	require.GreaterOrEqual(t, len(ons_ethnic_group_2021.ONSEthnicGroup2021s), 2)
+	require.GreaterOrEqual(t, len(country_code.CountryCodes), 2)
+	require.GreaterOrEqual(t, len(nist_handbook_44.NISTHandbook44s), 2)
 	require.GreaterOrEqual(t, len(ucum.UCUMs), 2)
 	require.GreaterOrEqual(t, len(uk.UKWeightsAndMeasuresAct1985s), 2)
 
 	cases := []dependencyCase{
 		{
 			name:   "HL7AdministrativeGender",
-			sample: func() any { return hl7administrativegender.HL7AdministrativeGenders[0] },
+			sample: func() any { return hl7_administrative_gender.HL7AdministrativeGenders[0] },
 			updated: func(key id.ID) any {
-				value := hl7administrativegender.HL7AdministrativeGenders[1]
+				value := hl7_administrative_gender.HL7AdministrativeGenders[1]
 				value.Id = key
 				return value
 			},
 			save: func(ctx context.Context, r *repository.Repository, v any) (any, error) {
-				return r.Specification().HL7().HL7AdministrativeGender().Save(ctx, v.(hl7administrativegender.HL7AdministrativeGender))
+				return r.Specification().HL7().HL7AdministrativeGender().Save(ctx, v.(hl7_administrative_gender.HL7AdministrativeGender))
 			},
 			get: func(ctx context.Context, r *repository.Repository, key id.ID) (any, error) {
 				return r.Specification().HL7().HL7AdministrativeGender().Get(ctx, key)
@@ -124,18 +124,18 @@ func Test_Dependency_CodeSets(t *testing.T) {
 			delete: func(ctx context.Context, r *repository.Repository, key id.ID) error {
 				return r.Specification().HL7().HL7AdministrativeGender().Delete(ctx, key)
 			},
-			idOf: func(v any) id.ID { return v.(hl7administrativegender.HL7AdministrativeGender).Id },
+			idOf: func(v any) id.ID { return v.(hl7_administrative_gender.HL7AdministrativeGender).Id },
 		},
 		{
 			name:   "HL7Language",
-			sample: func() any { return hl7language.HL7Languages[0] },
+			sample: func() any { return hl7_language.HL7Languages[0] },
 			updated: func(key id.ID) any {
-				value := hl7language.HL7Languages[1]
+				value := hl7_language.HL7Languages[1]
 				value.Id = key
 				return value
 			},
 			save: func(ctx context.Context, r *repository.Repository, v any) (any, error) {
-				return r.Specification().HL7().HL7Language().Save(ctx, v.(hl7language.HL7Language))
+				return r.Specification().HL7().HL7Language().Save(ctx, v.(hl7_language.HL7Language))
 			},
 			get: func(ctx context.Context, r *repository.Repository, key id.ID) (any, error) {
 				return r.Specification().HL7().HL7Language().Get(ctx, key)
@@ -143,18 +143,18 @@ func Test_Dependency_CodeSets(t *testing.T) {
 			delete: func(ctx context.Context, r *repository.Repository, key id.ID) error {
 				return r.Specification().HL7().HL7Language().Delete(ctx, key)
 			},
-			idOf: func(v any) id.ID { return v.(hl7language.HL7Language).Id },
+			idOf: func(v any) id.ID { return v.(hl7_language.HL7Language).Id },
 		},
 		{
 			name:   "ISOIEC5218",
-			sample: func() any { return isoiec5218.ISOIEC5218s[0] },
+			sample: func() any { return iso_iec_5218.ISOIEC5218s[0] },
 			updated: func(key id.ID) any {
-				value := isoiec5218.ISOIEC5218s[1]
+				value := iso_iec_5218.ISOIEC5218s[1]
 				value.Id = key
 				return value
 			},
 			save: func(ctx context.Context, r *repository.Repository, v any) (any, error) {
-				return r.Specification().ISO().ISOIEC5218().Save(ctx, v.(isoiec5218.ISOIEC5218))
+				return r.Specification().ISO().ISOIEC5218().Save(ctx, v.(iso_iec_5218.ISOIEC5218))
 			},
 			get: func(ctx context.Context, r *repository.Repository, key id.ID) (any, error) {
 				return r.Specification().ISO().ISOIEC5218().Get(ctx, key)
@@ -162,18 +162,18 @@ func Test_Dependency_CodeSets(t *testing.T) {
 			delete: func(ctx context.Context, r *repository.Repository, key id.ID) error {
 				return r.Specification().ISO().ISOIEC5218().Delete(ctx, key)
 			},
-			idOf: func(v any) id.ID { return v.(isoiec5218.ISOIEC5218).Id },
+			idOf: func(v any) id.ID { return v.(iso_iec_5218.ISOIEC5218).Id },
 		},
 		{
 			name:   "ISO639",
-			sample: func() any { return iso639.ISO639Languages[0] },
+			sample: func() any { return iso_639.ISO639Languages[0] },
 			updated: func(key id.ID) any {
-				value := iso639.ISO639Languages[1]
+				value := iso_639.ISO639Languages[1]
 				value.Id = key
 				return value
 			},
 			save: func(ctx context.Context, r *repository.Repository, v any) (any, error) {
-				return r.Specification().ISO().ISO639().Save(ctx, v.(iso639.ISO639))
+				return r.Specification().ISO().ISO639().Save(ctx, v.(iso_639.ISO639))
 			},
 			get: func(ctx context.Context, r *repository.Repository, key id.ID) (any, error) {
 				return r.Specification().ISO().ISO639().Get(ctx, key)
@@ -181,18 +181,18 @@ func Test_Dependency_CodeSets(t *testing.T) {
 			delete: func(ctx context.Context, r *repository.Repository, key id.ID) error {
 				return r.Specification().ISO().ISO639().Delete(ctx, key)
 			},
-			idOf: func(v any) id.ID { return v.(iso639.ISO639).Id },
+			idOf: func(v any) id.ID { return v.(iso_639.ISO639).Id },
 		},
 		{
 			name:   "ISO3166",
-			sample: func() any { return iso3166.ISO3166s[0] },
+			sample: func() any { return iso_3166.ISO3166s[0] },
 			updated: func(key id.ID) any {
-				value := iso3166.ISO3166s[1]
+				value := iso_3166.ISO3166s[1]
 				value.Id = key
 				return value
 			},
 			save: func(ctx context.Context, r *repository.Repository, v any) (any, error) {
-				return r.Specification().ISO().ISO3166().Save(ctx, v.(iso3166.ISO3166))
+				return r.Specification().ISO().ISO3166().Save(ctx, v.(iso_3166.ISO3166))
 			},
 			get: func(ctx context.Context, r *repository.Repository, key id.ID) (any, error) {
 				return r.Specification().ISO().ISO3166().Get(ctx, key)
@@ -200,18 +200,18 @@ func Test_Dependency_CodeSets(t *testing.T) {
 			delete: func(ctx context.Context, r *repository.Repository, key id.ID) error {
 				return r.Specification().ISO().ISO3166().Delete(ctx, key)
 			},
-			idOf: func(v any) id.ID { return v.(iso3166.ISO3166).Id },
+			idOf: func(v any) id.ID { return v.(iso_3166.ISO3166).Id },
 		},
 		{
 			name:   "OMBSPD15",
-			sample: func() any { return ombspd15.OMBSPD15s[0] },
+			sample: func() any { return omb_spd_15.OMBSPD15s[0] },
 			updated: func(key id.ID) any {
-				value := ombspd15.OMBSPD15s[1]
+				value := omb_spd_15.OMBSPD15s[1]
 				value.Id = key
 				return value
 			},
 			save: func(ctx context.Context, r *repository.Repository, v any) (any, error) {
-				return r.Specification().OMB().OMBSPD15().Save(ctx, v.(ombspd15.OMBSPD15))
+				return r.Specification().OMB().OMBSPD15().Save(ctx, v.(omb_spd_15.OMBSPD15))
 			},
 			get: func(ctx context.Context, r *repository.Repository, key id.ID) (any, error) {
 				return r.Specification().OMB().OMBSPD15().Get(ctx, key)
@@ -219,18 +219,18 @@ func Test_Dependency_CodeSets(t *testing.T) {
 			delete: func(ctx context.Context, r *repository.Repository, key id.ID) error {
 				return r.Specification().OMB().OMBSPD15().Delete(ctx, key)
 			},
-			idOf: func(v any) id.ID { return v.(ombspd15.OMBSPD15).Id },
+			idOf: func(v any) id.ID { return v.(omb_spd_15.OMBSPD15).Id },
 		},
 		{
 			name:   "CDCRaceAndEthnicity",
-			sample: func() any { return cdcraceandethnicity.CDCRaceAndEthnicities[0] },
+			sample: func() any { return cdc_race_and_ethnicity.CDCRaceAndEthnicities[0] },
 			updated: func(key id.ID) any {
-				value := cdcraceandethnicity.CDCRaceAndEthnicities[1]
+				value := cdc_race_and_ethnicity.CDCRaceAndEthnicities[1]
 				value.Id = key
 				return value
 			},
 			save: func(ctx context.Context, r *repository.Repository, v any) (any, error) {
-				return r.Specification().CDC().CDCRaceAndEthnicity().Save(ctx, v.(cdcraceandethnicity.CDCRaceAndEthnicity))
+				return r.Specification().CDC().CDCRaceAndEthnicity().Save(ctx, v.(cdc_race_and_ethnicity.CDCRaceAndEthnicity))
 			},
 			get: func(ctx context.Context, r *repository.Repository, key id.ID) (any, error) {
 				return r.Specification().CDC().CDCRaceAndEthnicity().Get(ctx, key)
@@ -238,7 +238,7 @@ func Test_Dependency_CodeSets(t *testing.T) {
 			delete: func(ctx context.Context, r *repository.Repository, key id.ID) error {
 				return r.Specification().CDC().CDCRaceAndEthnicity().Delete(ctx, key)
 			},
-			idOf: func(v any) id.ID { return v.(cdcraceandethnicity.CDCRaceAndEthnicity).Id },
+			idOf: func(v any) id.ID { return v.(cdc_race_and_ethnicity.CDCRaceAndEthnicity).Id },
 		},
 		{
 			name:   "ONSEthnicGroup2021",
@@ -249,7 +249,7 @@ func Test_Dependency_CodeSets(t *testing.T) {
 				return value
 			},
 			save: func(ctx context.Context, r *repository.Repository, v any) (any, error) {
-				return r.Specification().UK().ONSEthnicGroup2021().Save(ctx, v.(onsethnicgroup2021.ONSEthnicGroup2021))
+				return r.Specification().UK().ONSEthnicGroup2021().Save(ctx, v.(ons_ethnic_group_2021.ONSEthnicGroup2021))
 			},
 			get: func(ctx context.Context, r *repository.Repository, key id.ID) (any, error) {
 				return r.Specification().UK().ONSEthnicGroup2021().Get(ctx, key)
@@ -257,18 +257,18 @@ func Test_Dependency_CodeSets(t *testing.T) {
 			delete: func(ctx context.Context, r *repository.Repository, key id.ID) error {
 				return r.Specification().UK().ONSEthnicGroup2021().Delete(ctx, key)
 			},
-			idOf: func(v any) id.ID { return v.(onsethnicgroup2021.ONSEthnicGroup2021).Id },
+			idOf: func(v any) id.ID { return v.(ons_ethnic_group_2021.ONSEthnicGroup2021).Id },
 		},
 		{
 			name:   "CountryCode",
-			sample: func() any { return countrycode.CountryCodes[0] },
+			sample: func() any { return country_code.CountryCodes[0] },
 			updated: func(key id.ID) any {
-				value := countrycode.CountryCodes[1]
+				value := country_code.CountryCodes[1]
 				value.Id = key
 				return value
 			},
 			save: func(ctx context.Context, r *repository.Repository, v any) (any, error) {
-				return r.Specification().CommonwealthSport().CountryCode().Save(ctx, v.(countrycode.CountryCode))
+				return r.Specification().CommonwealthSport().CountryCode().Save(ctx, v.(country_code.CountryCode))
 			},
 			get: func(ctx context.Context, r *repository.Repository, key id.ID) (any, error) {
 				return r.Specification().CommonwealthSport().CountryCode().Get(ctx, key)
@@ -276,18 +276,18 @@ func Test_Dependency_CodeSets(t *testing.T) {
 			delete: func(ctx context.Context, r *repository.Repository, key id.ID) error {
 				return r.Specification().CommonwealthSport().CountryCode().Delete(ctx, key)
 			},
-			idOf: func(v any) id.ID { return v.(countrycode.CountryCode).Id },
+			idOf: func(v any) id.ID { return v.(country_code.CountryCode).Id },
 		},
 		{
 			name:   "NISTHandbook44",
-			sample: func() any { return nisthandbook44.NISTHandbook44s[0] },
+			sample: func() any { return nist_handbook_44.NISTHandbook44s[0] },
 			updated: func(key id.ID) any {
-				value := nisthandbook44.NISTHandbook44s[1]
+				value := nist_handbook_44.NISTHandbook44s[1]
 				value.Id = key
 				return value
 			},
 			save: func(ctx context.Context, r *repository.Repository, v any) (any, error) {
-				return r.Specification().NIST().NISTHandbook44().Save(ctx, v.(nisthandbook44.NISTHandbook44))
+				return r.Specification().NIST().NISTHandbook44().Save(ctx, v.(nist_handbook_44.NISTHandbook44))
 			},
 			get: func(ctx context.Context, r *repository.Repository, key id.ID) (any, error) {
 				return r.Specification().NIST().NISTHandbook44().Get(ctx, key)
@@ -295,7 +295,7 @@ func Test_Dependency_CodeSets(t *testing.T) {
 			delete: func(ctx context.Context, r *repository.Repository, key id.ID) error {
 				return r.Specification().NIST().NISTHandbook44().Delete(ctx, key)
 			},
-			idOf: func(v any) id.ID { return v.(nisthandbook44.NISTHandbook44).Id },
+			idOf: func(v any) id.ID { return v.(nist_handbook_44.NISTHandbook44).Id },
 		},
 		{
 			name:   "UCUM",
@@ -338,13 +338,13 @@ func Test_Dependency_CodeSets(t *testing.T) {
 		{
 			name: "IEEE2601",
 			sample: func() any {
-				return ieee2601.IEEE2601{Name: "metre", Symbol: "m", Quantity: "length"}
+				return ieee_260_1.IEEE2601{Name: "metre", Symbol: "m", Quantity: "length"}
 			},
 			updated: func(key id.ID) any {
-				return ieee2601.IEEE2601{Id: key, Name: "kilogram", Symbol: "kg", Quantity: "mass"}
+				return ieee_260_1.IEEE2601{Id: key, Name: "kilogram", Symbol: "kg", Quantity: "mass"}
 			},
 			save: func(ctx context.Context, r *repository.Repository, v any) (any, error) {
-				return r.Specification().IEEE().IEEE2601().Save(ctx, v.(ieee2601.IEEE2601))
+				return r.Specification().IEEE().IEEE2601().Save(ctx, v.(ieee_260_1.IEEE2601))
 			},
 			get: func(ctx context.Context, r *repository.Repository, key id.ID) (any, error) {
 				return r.Specification().IEEE().IEEE2601().Get(ctx, key)
@@ -352,7 +352,7 @@ func Test_Dependency_CodeSets(t *testing.T) {
 			delete: func(ctx context.Context, r *repository.Repository, key id.ID) error {
 				return r.Specification().IEEE().IEEE2601().Delete(ctx, key)
 			},
-			idOf: func(v any) id.ID { return v.(ieee2601.IEEE2601).Id },
+			idOf: func(v any) id.ID { return v.(ieee_260_1.IEEE2601).Id },
 		},
 	}
 
@@ -452,12 +452,12 @@ func Test_Dependency_MeasurementAndAddress(t *testing.T) {
 		},
 		{
 			name:   "EmailAddress",
-			sample: func() any { return emailaddress.EmailAddress{Address: "first@example.com"} },
+			sample: func() any { return email_address.EmailAddress{Address: "first@example.com"} },
 			updated: func(key id.ID) any {
-				return emailaddress.EmailAddress{Id: key, Address: "second@example.com"}
+				return email_address.EmailAddress{Id: key, Address: "second@example.com"}
 			},
 			save: func(ctx context.Context, r *repository.Repository, v any) (any, error) {
-				return r.Address().EmailAddress().Save(ctx, v.(emailaddress.EmailAddress))
+				return r.Address().EmailAddress().Save(ctx, v.(email_address.EmailAddress))
 			},
 			get: func(ctx context.Context, r *repository.Repository, key id.ID) (any, error) {
 				return r.Address().EmailAddress().Get(ctx, key)
@@ -465,7 +465,7 @@ func Test_Dependency_MeasurementAndAddress(t *testing.T) {
 			delete: func(ctx context.Context, r *repository.Repository, key id.ID) error {
 				return r.Address().EmailAddress().Delete(ctx, key)
 			},
-			idOf: func(v any) id.ID { return v.(emailaddress.EmailAddress).Id },
+			idOf: func(v any) id.ID { return v.(email_address.EmailAddress).Id },
 		},
 	}
 
@@ -532,7 +532,7 @@ func Test_Dependency_CountrySubdivision_And_MailingAddress(t *testing.T) {
 			require.NoError(t, err)
 			assert.Equal(t, updatedSubdivision, readSubdivision)
 
-			address, err := repo.Address().MailingAddress().Save(ctx, mailingaddress.MailingAddress{
+			address, err := repo.Address().MailingAddress().Save(ctx, mailing_address.MailingAddress{
 				AddressLines: []string{"1 Main St"},
 				Country:      savedCountry,
 			})
@@ -562,9 +562,9 @@ func Test_Dependency_ISO31662(t *testing.T) {
 			ctx := context.Background()
 			repo := dbtest.Repository(t, dialect)
 
-			var entry iso31662.ISO31662
+			var entry iso_3166_2.ISO31662
 
-			for _, candidate := range iso31662.ISOs.All() {
+			for _, candidate := range iso_3166_2.ISOs.All() {
 				if candidate.Parent.Empty() {
 					entry = candidate
 					break
@@ -761,6 +761,6 @@ func Test_Dependency_Sex_And_Ethnicity(t *testing.T) {
 }
 
 // onsEthnicGroup2021Value returns a data-set entry by index.
-func onsEthnicGroup2021Value(index int) onsethnicgroup2021.ONSEthnicGroup2021 {
-	return onsethnicgroup2021.ONSEthnicGroup2021s[index]
+func onsEthnicGroup2021Value(index int) ons_ethnic_group_2021.ONSEthnicGroup2021 {
+	return ons_ethnic_group_2021.ONSEthnicGroup2021s[index]
 }

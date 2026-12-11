@@ -8,9 +8,9 @@ import (
 	"fmt"
 
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/id"
-	cdcraceandethnicity "github.com/boundedinfinity/canonical-go/lang/go/canonical/specification/cdc/cdc-race-and-ethnicity"
-	ombspd15 "github.com/boundedinfinity/canonical-go/lang/go/canonical/specification/omb/omb-spd-15"
-	onsethnicgroup2021 "github.com/boundedinfinity/canonical-go/lang/go/canonical/specification/uk/ons-ethnic-group-2021"
+	cdc_race_and_ethnicity "github.com/boundedinfinity/canonical-go/lang/go/canonical/specification/cdc/cdc-race-and-ethnicity"
+	omb_spd_15 "github.com/boundedinfinity/canonical-go/lang/go/canonical/specification/omb/omb-spd-15"
+	ons_ethnic_group_2021 "github.com/boundedinfinity/canonical-go/lang/go/canonical/specification/uk/ons-ethnic-group-2021"
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/util/description"
 	"github.com/boundedinfinity/canonical-go/lang/go/resolve"
 	"github.com/boundedinfinity/go-commoner/errorer"
@@ -110,9 +110,9 @@ func (this *EthnicityDto) UnmarshalJSON(data []byte) error {
 // wraps resolve.ErrResolve. A resolver is only called when its field is
 // present, so it may be nil otherwise.
 func (this EthnicityDto) ToModel(
-	ombEntries resolve.Resolver[id.ID, ombspd15.OMBSPD15],
-	cdcEntries resolve.Resolver[id.ID, cdcraceandethnicity.CDCRaceAndEthnicity],
-	onsEntries resolve.Resolver[id.ID, onsethnicgroup2021.ONSEthnicGroup2021],
+	ombEntries resolve.Resolver[id.ID, omb_spd_15.OMBSPD15],
+	cdcEntries resolve.Resolver[id.ID, cdc_race_and_ethnicity.CDCRaceAndEthnicity],
+	onsEntries resolve.Resolver[id.ID, ons_ethnic_group_2021.ONSEthnicGroup2021],
 ) (Ethnicity, error) {
 	if err := this.Validate(); err != nil {
 		return Ethnicity{}, err
@@ -164,8 +164,8 @@ func (this Ethnicity) ToDto() EthnicityDto {
 		Id:                  this.Id,
 		Name:                this.Name,
 		Description:         this.Description,
-		OMBSPD15:            optioner.Map(this.OMBSPD15, func(entry ombspd15.OMBSPD15) id.ID { return entry.Id }),
-		CDCRaceAndEthnicity: optioner.Map(this.CDCRaceAndEthnicity, func(entry cdcraceandethnicity.CDCRaceAndEthnicity) id.ID { return entry.Id }),
-		ONSEthnicGroup2021:  optioner.Map(this.ONSEthnicGroup2021, func(entry onsethnicgroup2021.ONSEthnicGroup2021) id.ID { return entry.Id }),
+		OMBSPD15:            optioner.Map(this.OMBSPD15, func(entry omb_spd_15.OMBSPD15) id.ID { return entry.Id }),
+		CDCRaceAndEthnicity: optioner.Map(this.CDCRaceAndEthnicity, func(entry cdc_race_and_ethnicity.CDCRaceAndEthnicity) id.ID { return entry.Id }),
+		ONSEthnicGroup2021:  optioner.Map(this.ONSEthnicGroup2021, func(entry ons_ethnic_group_2021.ONSEthnicGroup2021) id.ID { return entry.Id }),
 	}
 }

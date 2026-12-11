@@ -74,7 +74,7 @@ func CreateIdentityProviderTables(ctx context.Context, q Querier, d Dialect) err
 
 // InsertIdentityProvider writes an IdentityProvider. The caller must supply an
 // ID.
-func InsertIdentityProvider(ctx context.Context, q Querier, d Dialect, value identityprovider.IdentityProvider) error {
+func InsertIdentityProvider(ctx context.Context, q Querier, d Dialect, value identity_provider.IdentityProvider) error {
 	if err := requireId(value.Id, "identity_provider id"); err != nil {
 		return err
 	}
@@ -94,7 +94,7 @@ func InsertIdentityProvider(ctx context.Context, q Querier, d Dialect, value ide
 
 // UpdateIdentityProvider rewrites an IdentityProvider by ID, replacing its child
 // rows.
-func UpdateIdentityProvider(ctx context.Context, q Querier, d Dialect, value identityprovider.IdentityProvider) error {
+func UpdateIdentityProvider(ctx context.Context, q Querier, d Dialect, value identity_provider.IdentityProvider) error {
 	if err := requireId(value.Id, "identity_provider id"); err != nil {
 		return err
 	}
@@ -120,7 +120,7 @@ func UpdateIdentityProvider(ctx context.Context, q Querier, d Dialect, value ide
 
 // UpsertIdentityProvider writes an IdentityProvider by ID, inserting it when the
 // row is missing.
-func UpsertIdentityProvider(ctx context.Context, q Querier, d Dialect, value identityprovider.IdentityProvider) error {
+func UpsertIdentityProvider(ctx context.Context, q Querier, d Dialect, value identity_provider.IdentityProvider) error {
 	if err := requireId(value.Id, "identity_provider id"); err != nil {
 		return err
 	}

@@ -1,4 +1,4 @@
-package isoiec5218
+package iso_iec_5218
 
 // Source of truth: canonical-entities/docs/specifications/iso/iso-iec-5218.md,
 // docs/global-notes/dto.md

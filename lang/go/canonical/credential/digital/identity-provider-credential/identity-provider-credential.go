@@ -1,7 +1,7 @@
-// Package identityprovidercredential implements the Faceprint Credential entity.
+// Package identity_provider_credential implements the Faceprint Credential entity.
 //
 // Source of truth: canonical-entities/docs/credential/digital/identity-provider-credential.md
-package identityprovidercredential
+package identity_provider_credential
 
 import (
 	"encoding/json"
@@ -39,7 +39,7 @@ var (
 // person's face. It owns nothing: the template belongs to the Faceprint.
 type IdentityProviderCredential struct {
 	Id               id.ID                                    `json:"id"`
-	IdentityProvider identityprovider.IdentityProvider        `json:"biometric"`
+	IdentityProvider identity_provider.IdentityProvider       `json:"biometric"`
 	URL              optioner.Option[url.URL]                 `json:"url,omitzero"`
 	Username         optioner.Option[string]                  `json:"username,omitzero"`
 	Description      optioner.Option[description.Description] `json:"description,omitzero"`
@@ -112,12 +112,12 @@ func (this *IdentityProviderCredential) UnmarshalJSON(data []byte) error {
 
 // New returns a validated IdentityProviderCredential with a new ID. An empty username
 // or description is treated as not present.
-func New(biometric identityprovider.IdentityProvider, site optioner.Option[url.URL], username string, desc string) (IdentityProviderCredential, error) {
+func New(biometric identity_provider.IdentityProvider, site optioner.Option[url.URL], username string, desc string) (IdentityProviderCredential, error) {
 	return Create(id.Random(), biometric, site, username, desc)
 }
 
 // Create returns a validated IdentityProviderCredential with the given ID.
-func Create(identifier id.ID, biometric identityprovider.IdentityProvider, site optioner.Option[url.URL], username string, desc string) (IdentityProviderCredential, error) {
+func Create(identifier id.ID, biometric identity_provider.IdentityProvider, site optioner.Option[url.URL], username string, desc string) (IdentityProviderCredential, error) {
 	value := IdentityProviderCredential{
 		Id:               identifier,
 		IdentityProvider: biometric,
@@ -134,7 +134,7 @@ func Create(identifier id.ID, biometric identityprovider.IdentityProvider, site 
 }
 
 // MustNew is like New but panics if the credential is invalid.
-func MustNew(biometric identityprovider.IdentityProvider, site optioner.Option[url.URL], username string, desc string) IdentityProviderCredential {
+func MustNew(biometric identity_provider.IdentityProvider, site optioner.Option[url.URL], username string, desc string) IdentityProviderCredential {
 	value, err := New(biometric, site, username, desc)
 
 	if err != nil {
@@ -145,7 +145,7 @@ func MustNew(biometric identityprovider.IdentityProvider, site optioner.Option[u
 }
 
 // MustCreate is like Create but panics if the credential is invalid.
-func MustCreate(identifier id.ID, biometric identityprovider.IdentityProvider, site optioner.Option[url.URL], username string, desc string) IdentityProviderCredential {
+func MustCreate(identifier id.ID, biometric identity_provider.IdentityProvider, site optioner.Option[url.URL], username string, desc string) IdentityProviderCredential {
 	value, err := Create(identifier, biometric, site, username, desc)
 
 	if err != nil {

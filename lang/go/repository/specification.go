@@ -7,24 +7,24 @@ import (
 	"github.com/boundedinfinity/canonical-go/lang/go/resolve"
 
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/id"
-	cdcraceandethnicity "github.com/boundedinfinity/canonical-go/lang/go/canonical/specification/cdc/cdc-race-and-ethnicity"
-	countrycode "github.com/boundedinfinity/canonical-go/lang/go/canonical/specification/commonwealth-sport/country-code"
-	hl7administrativegender "github.com/boundedinfinity/canonical-go/lang/go/canonical/specification/hl7/hl7-administrative-gender"
-	hl7language "github.com/boundedinfinity/canonical-go/lang/go/canonical/specification/hl7/hl7-language"
-	ieee2601 "github.com/boundedinfinity/canonical-go/lang/go/canonical/specification/ieee/ieee-260-1"
-	iso3166 "github.com/boundedinfinity/canonical-go/lang/go/canonical/specification/iso/iso-3166"
-	iso639 "github.com/boundedinfinity/canonical-go/lang/go/canonical/specification/iso/iso-639"
-	isoiec5218 "github.com/boundedinfinity/canonical-go/lang/go/canonical/specification/iso/iso-iec-5218"
-	nisthandbook44 "github.com/boundedinfinity/canonical-go/lang/go/canonical/specification/nist/nist-handbook-44"
-	ombspd15 "github.com/boundedinfinity/canonical-go/lang/go/canonical/specification/omb/omb-spd-15"
+	cdc_race_and_ethnicity "github.com/boundedinfinity/canonical-go/lang/go/canonical/specification/cdc/cdc-race-and-ethnicity"
+	country_code "github.com/boundedinfinity/canonical-go/lang/go/canonical/specification/commonwealth-sport/country-code"
+	hl7_administrative_gender "github.com/boundedinfinity/canonical-go/lang/go/canonical/specification/hl7/hl7-administrative-gender"
+	hl7_language "github.com/boundedinfinity/canonical-go/lang/go/canonical/specification/hl7/hl7-language"
+	ieee_260_1 "github.com/boundedinfinity/canonical-go/lang/go/canonical/specification/ieee/ieee-260-1"
+	iso_3166 "github.com/boundedinfinity/canonical-go/lang/go/canonical/specification/iso/iso-3166"
+	iso_639 "github.com/boundedinfinity/canonical-go/lang/go/canonical/specification/iso/iso-639"
+	iso_iec_5218 "github.com/boundedinfinity/canonical-go/lang/go/canonical/specification/iso/iso-iec-5218"
+	nist_handbook_44 "github.com/boundedinfinity/canonical-go/lang/go/canonical/specification/nist/nist-handbook-44"
+	omb_spd_15 "github.com/boundedinfinity/canonical-go/lang/go/canonical/specification/omb/omb-spd-15"
 	ucum "github.com/boundedinfinity/canonical-go/lang/go/canonical/specification/ucum"
-	onsethnicgroup2021 "github.com/boundedinfinity/canonical-go/lang/go/canonical/specification/uk/ons-ethnic-group-2021"
+	ons_ethnic_group_2021 "github.com/boundedinfinity/canonical-go/lang/go/canonical/specification/uk/ons-ethnic-group-2021"
 	uk "github.com/boundedinfinity/canonical-go/lang/go/canonical/specification/uk/uk-weights-and-measures-act-1985"
 	"github.com/boundedinfinity/canonical-go/lang/go/database"
 )
 
 // hl7AdministrativeGenderRepository is the HL7AdministrativeGender operations reachable through Repository.HL7AdministrativeGender.
-var _ resolve.Resolver[id.ID, hl7administrativegender.HL7AdministrativeGender] = (*hl7AdministrativeGenderRepository)(nil)
+var _ resolve.Resolver[id.ID, hl7_administrative_gender.HL7AdministrativeGender] = (*hl7AdministrativeGenderRepository)(nil)
 
 type hl7AdministrativeGenderRepository struct {
 	store
@@ -32,7 +32,7 @@ type hl7AdministrativeGenderRepository struct {
 
 // Save validates the model, assigns an ID when it is Nil, and writes the model
 // under its ID, inserting the row when it is missing.
-func (this *hl7AdministrativeGenderRepository) Save(ctx context.Context, value hl7administrativegender.HL7AdministrativeGender) (hl7administrativegender.HL7AdministrativeGender, error) {
+func (this *hl7AdministrativeGenderRepository) Save(ctx context.Context, value hl7_administrative_gender.HL7AdministrativeGender) (hl7_administrative_gender.HL7AdministrativeGender, error) {
 	if value.Id.IsZero() {
 		return this.insert(ctx, value)
 	}
@@ -46,13 +46,13 @@ func (this *hl7AdministrativeGenderRepository) Save(ctx context.Context, value h
 	return saved, err
 }
 
-func (this *hl7AdministrativeGenderRepository) insert(ctx context.Context, value hl7administrativegender.HL7AdministrativeGender) (hl7administrativegender.HL7AdministrativeGender, error) {
+func (this *hl7AdministrativeGenderRepository) insert(ctx context.Context, value hl7_administrative_gender.HL7AdministrativeGender) (hl7_administrative_gender.HL7AdministrativeGender, error) {
 	if value.Id.IsZero() {
 		value.Id = id.Random()
 	}
 
 	if err := value.Validate(); err != nil {
-		return hl7administrativegender.HL7AdministrativeGender{}, err
+		return hl7_administrative_gender.HL7AdministrativeGender{}, err
 	}
 
 	err := this.withTx(ctx, func(q database.Querier) error {
@@ -60,19 +60,19 @@ func (this *hl7AdministrativeGenderRepository) insert(ctx context.Context, value
 	})
 
 	if err != nil {
-		return hl7administrativegender.HL7AdministrativeGender{}, err
+		return hl7_administrative_gender.HL7AdministrativeGender{}, err
 	}
 
 	return value, nil
 }
 
-func (this *hl7AdministrativeGenderRepository) update(ctx context.Context, value hl7administrativegender.HL7AdministrativeGender) (hl7administrativegender.HL7AdministrativeGender, error) {
+func (this *hl7AdministrativeGenderRepository) update(ctx context.Context, value hl7_administrative_gender.HL7AdministrativeGender) (hl7_administrative_gender.HL7AdministrativeGender, error) {
 	if value.Id.IsZero() {
-		return hl7administrativegender.HL7AdministrativeGender{}, errInvalidIdFn("HL7AdministrativeGender id is not assigned")
+		return hl7_administrative_gender.HL7AdministrativeGender{}, errInvalidIdFn("HL7AdministrativeGender id is not assigned")
 	}
 
 	if err := value.Validate(); err != nil {
-		return hl7administrativegender.HL7AdministrativeGender{}, err
+		return hl7_administrative_gender.HL7AdministrativeGender{}, err
 	}
 
 	err := this.withTx(ctx, func(q database.Querier) error {
@@ -80,18 +80,18 @@ func (this *hl7AdministrativeGenderRepository) update(ctx context.Context, value
 	})
 
 	if errors.Is(err, database.ErrNotFound) {
-		return hl7administrativegender.HL7AdministrativeGender{}, errNotFoundFn("HL7AdministrativeGender %s", value.Id)
+		return hl7_administrative_gender.HL7AdministrativeGender{}, errNotFoundFn("HL7AdministrativeGender %s", value.Id)
 	}
 
 	if err != nil {
-		return hl7administrativegender.HL7AdministrativeGender{}, err
+		return hl7_administrative_gender.HL7AdministrativeGender{}, err
 	}
 
 	return value, nil
 }
 
 // Get reads a HL7AdministrativeGender by ID and validates it.
-func (this *hl7AdministrativeGenderRepository) Get(ctx context.Context, key id.ID) (hl7administrativegender.HL7AdministrativeGender, error) {
+func (this *hl7AdministrativeGenderRepository) Get(ctx context.Context, key id.ID) (hl7_administrative_gender.HL7AdministrativeGender, error) {
 	return readHL7AdministrativeGender(ctx, this.db, this.dialect, key)
 }
 
@@ -108,33 +108,33 @@ func (this *hl7AdministrativeGenderRepository) Delete(ctx context.Context, key i
 	return err
 }
 
-// Resolve implements the hl7administrativegender.Resolver interface.
-func (this *hl7AdministrativeGenderRepository) Resolve(key id.ID) (hl7administrativegender.HL7AdministrativeGender, error) {
+// Resolve implements the hl7_administrative_gender.Resolver interface.
+func (this *hl7AdministrativeGenderRepository) Resolve(key id.ID) (hl7_administrative_gender.HL7AdministrativeGender, error) {
 	return this.Get(context.Background(), key)
 }
 
 // readHL7AdministrativeGender reads a HL7AdministrativeGender by ID and validates it. It is the lookup every namespace
 // uses to resolve a HL7AdministrativeGender reference.
-func readHL7AdministrativeGender(ctx context.Context, q database.Querier, d database.Dialect, key id.ID) (hl7administrativegender.HL7AdministrativeGender, error) {
+func readHL7AdministrativeGender(ctx context.Context, q database.Querier, d database.Dialect, key id.ID) (hl7_administrative_gender.HL7AdministrativeGender, error) {
 	value, err := database.GetHL7AdministrativeGender(ctx, q, d, key)
 
 	if errors.Is(err, database.ErrNotFound) {
-		return hl7administrativegender.HL7AdministrativeGender{}, errNotFoundFn("HL7AdministrativeGender %s", key)
+		return hl7_administrative_gender.HL7AdministrativeGender{}, errNotFoundFn("HL7AdministrativeGender %s", key)
 	}
 
 	if err != nil {
-		return hl7administrativegender.HL7AdministrativeGender{}, err
+		return hl7_administrative_gender.HL7AdministrativeGender{}, err
 	}
 
 	if err := value.Validate(); err != nil {
-		return hl7administrativegender.HL7AdministrativeGender{}, errInvalidStoredFn("HL7AdministrativeGender %s: %w", key, err)
+		return hl7_administrative_gender.HL7AdministrativeGender{}, errInvalidStoredFn("HL7AdministrativeGender %s: %w", key, err)
 	}
 
 	return value, nil
 }
 
 // hl7LanguageRepository is the HL7Language operations reachable through Repository.HL7Language.
-var _ resolve.Resolver[id.ID, hl7language.HL7Language] = (*hl7LanguageRepository)(nil)
+var _ resolve.Resolver[id.ID, hl7_language.HL7Language] = (*hl7LanguageRepository)(nil)
 
 type hl7LanguageRepository struct {
 	store
@@ -142,7 +142,7 @@ type hl7LanguageRepository struct {
 
 // Save validates the model, assigns an ID when it is Nil, and writes the model
 // under its ID, inserting the row when it is missing.
-func (this *hl7LanguageRepository) Save(ctx context.Context, value hl7language.HL7Language) (hl7language.HL7Language, error) {
+func (this *hl7LanguageRepository) Save(ctx context.Context, value hl7_language.HL7Language) (hl7_language.HL7Language, error) {
 	if value.Id.IsZero() {
 		return this.insert(ctx, value)
 	}
@@ -156,13 +156,13 @@ func (this *hl7LanguageRepository) Save(ctx context.Context, value hl7language.H
 	return saved, err
 }
 
-func (this *hl7LanguageRepository) insert(ctx context.Context, value hl7language.HL7Language) (hl7language.HL7Language, error) {
+func (this *hl7LanguageRepository) insert(ctx context.Context, value hl7_language.HL7Language) (hl7_language.HL7Language, error) {
 	if value.Id.IsZero() {
 		value.Id = id.Random()
 	}
 
 	if err := value.Validate(); err != nil {
-		return hl7language.HL7Language{}, err
+		return hl7_language.HL7Language{}, err
 	}
 
 	err := this.withTx(ctx, func(q database.Querier) error {
@@ -170,19 +170,19 @@ func (this *hl7LanguageRepository) insert(ctx context.Context, value hl7language
 	})
 
 	if err != nil {
-		return hl7language.HL7Language{}, err
+		return hl7_language.HL7Language{}, err
 	}
 
 	return value, nil
 }
 
-func (this *hl7LanguageRepository) update(ctx context.Context, value hl7language.HL7Language) (hl7language.HL7Language, error) {
+func (this *hl7LanguageRepository) update(ctx context.Context, value hl7_language.HL7Language) (hl7_language.HL7Language, error) {
 	if value.Id.IsZero() {
-		return hl7language.HL7Language{}, errInvalidIdFn("HL7Language id is not assigned")
+		return hl7_language.HL7Language{}, errInvalidIdFn("HL7Language id is not assigned")
 	}
 
 	if err := value.Validate(); err != nil {
-		return hl7language.HL7Language{}, err
+		return hl7_language.HL7Language{}, err
 	}
 
 	err := this.withTx(ctx, func(q database.Querier) error {
@@ -190,18 +190,18 @@ func (this *hl7LanguageRepository) update(ctx context.Context, value hl7language
 	})
 
 	if errors.Is(err, database.ErrNotFound) {
-		return hl7language.HL7Language{}, errNotFoundFn("HL7Language %s", value.Id)
+		return hl7_language.HL7Language{}, errNotFoundFn("HL7Language %s", value.Id)
 	}
 
 	if err != nil {
-		return hl7language.HL7Language{}, err
+		return hl7_language.HL7Language{}, err
 	}
 
 	return value, nil
 }
 
 // Get reads a HL7Language by ID and validates it.
-func (this *hl7LanguageRepository) Get(ctx context.Context, key id.ID) (hl7language.HL7Language, error) {
+func (this *hl7LanguageRepository) Get(ctx context.Context, key id.ID) (hl7_language.HL7Language, error) {
 	return readHL7Language(ctx, this.db, this.dialect, key)
 }
 
@@ -218,33 +218,33 @@ func (this *hl7LanguageRepository) Delete(ctx context.Context, key id.ID) error 
 	return err
 }
 
-// Resolve implements the hl7language.Resolver interface.
-func (this *hl7LanguageRepository) Resolve(key id.ID) (hl7language.HL7Language, error) {
+// Resolve implements the hl7_language.Resolver interface.
+func (this *hl7LanguageRepository) Resolve(key id.ID) (hl7_language.HL7Language, error) {
 	return this.Get(context.Background(), key)
 }
 
 // readHL7Language reads a HL7Language by ID and validates it. It is the lookup every namespace
 // uses to resolve a HL7Language reference.
-func readHL7Language(ctx context.Context, q database.Querier, d database.Dialect, key id.ID) (hl7language.HL7Language, error) {
+func readHL7Language(ctx context.Context, q database.Querier, d database.Dialect, key id.ID) (hl7_language.HL7Language, error) {
 	value, err := database.GetHL7Language(ctx, q, d, key)
 
 	if errors.Is(err, database.ErrNotFound) {
-		return hl7language.HL7Language{}, errNotFoundFn("HL7Language %s", key)
+		return hl7_language.HL7Language{}, errNotFoundFn("HL7Language %s", key)
 	}
 
 	if err != nil {
-		return hl7language.HL7Language{}, err
+		return hl7_language.HL7Language{}, err
 	}
 
 	if err := value.Validate(); err != nil {
-		return hl7language.HL7Language{}, errInvalidStoredFn("HL7Language %s: %w", key, err)
+		return hl7_language.HL7Language{}, errInvalidStoredFn("HL7Language %s: %w", key, err)
 	}
 
 	return value, nil
 }
 
 // isoIEC5218Repository is the ISOIEC5218 operations reachable through Repository.ISOIEC5218.
-var _ resolve.Resolver[id.ID, isoiec5218.ISOIEC5218] = (*isoIEC5218Repository)(nil)
+var _ resolve.Resolver[id.ID, iso_iec_5218.ISOIEC5218] = (*isoIEC5218Repository)(nil)
 
 type isoIEC5218Repository struct {
 	store
@@ -252,7 +252,7 @@ type isoIEC5218Repository struct {
 
 // Save validates the model, assigns an ID when it is Nil, and writes the model
 // under its ID, inserting the row when it is missing.
-func (this *isoIEC5218Repository) Save(ctx context.Context, value isoiec5218.ISOIEC5218) (isoiec5218.ISOIEC5218, error) {
+func (this *isoIEC5218Repository) Save(ctx context.Context, value iso_iec_5218.ISOIEC5218) (iso_iec_5218.ISOIEC5218, error) {
 	if value.Id.IsZero() {
 		return this.insert(ctx, value)
 	}
@@ -266,13 +266,13 @@ func (this *isoIEC5218Repository) Save(ctx context.Context, value isoiec5218.ISO
 	return saved, err
 }
 
-func (this *isoIEC5218Repository) insert(ctx context.Context, value isoiec5218.ISOIEC5218) (isoiec5218.ISOIEC5218, error) {
+func (this *isoIEC5218Repository) insert(ctx context.Context, value iso_iec_5218.ISOIEC5218) (iso_iec_5218.ISOIEC5218, error) {
 	if value.Id.IsZero() {
 		value.Id = id.Random()
 	}
 
 	if err := value.Validate(); err != nil {
-		return isoiec5218.ISOIEC5218{}, err
+		return iso_iec_5218.ISOIEC5218{}, err
 	}
 
 	err := this.withTx(ctx, func(q database.Querier) error {
@@ -280,19 +280,19 @@ func (this *isoIEC5218Repository) insert(ctx context.Context, value isoiec5218.I
 	})
 
 	if err != nil {
-		return isoiec5218.ISOIEC5218{}, err
+		return iso_iec_5218.ISOIEC5218{}, err
 	}
 
 	return value, nil
 }
 
-func (this *isoIEC5218Repository) update(ctx context.Context, value isoiec5218.ISOIEC5218) (isoiec5218.ISOIEC5218, error) {
+func (this *isoIEC5218Repository) update(ctx context.Context, value iso_iec_5218.ISOIEC5218) (iso_iec_5218.ISOIEC5218, error) {
 	if value.Id.IsZero() {
-		return isoiec5218.ISOIEC5218{}, errInvalidIdFn("ISOIEC5218 id is not assigned")
+		return iso_iec_5218.ISOIEC5218{}, errInvalidIdFn("ISOIEC5218 id is not assigned")
 	}
 
 	if err := value.Validate(); err != nil {
-		return isoiec5218.ISOIEC5218{}, err
+		return iso_iec_5218.ISOIEC5218{}, err
 	}
 
 	err := this.withTx(ctx, func(q database.Querier) error {
@@ -300,18 +300,18 @@ func (this *isoIEC5218Repository) update(ctx context.Context, value isoiec5218.I
 	})
 
 	if errors.Is(err, database.ErrNotFound) {
-		return isoiec5218.ISOIEC5218{}, errNotFoundFn("ISOIEC5218 %s", value.Id)
+		return iso_iec_5218.ISOIEC5218{}, errNotFoundFn("ISOIEC5218 %s", value.Id)
 	}
 
 	if err != nil {
-		return isoiec5218.ISOIEC5218{}, err
+		return iso_iec_5218.ISOIEC5218{}, err
 	}
 
 	return value, nil
 }
 
 // Get reads a ISOIEC5218 by ID and validates it.
-func (this *isoIEC5218Repository) Get(ctx context.Context, key id.ID) (isoiec5218.ISOIEC5218, error) {
+func (this *isoIEC5218Repository) Get(ctx context.Context, key id.ID) (iso_iec_5218.ISOIEC5218, error) {
 	return readISOIEC5218(ctx, this.db, this.dialect, key)
 }
 
@@ -328,33 +328,33 @@ func (this *isoIEC5218Repository) Delete(ctx context.Context, key id.ID) error {
 	return err
 }
 
-// Resolve implements the isoiec5218.Resolver interface.
-func (this *isoIEC5218Repository) Resolve(key id.ID) (isoiec5218.ISOIEC5218, error) {
+// Resolve implements the iso_iec_5218.Resolver interface.
+func (this *isoIEC5218Repository) Resolve(key id.ID) (iso_iec_5218.ISOIEC5218, error) {
 	return this.Get(context.Background(), key)
 }
 
 // readISOIEC5218 reads a ISOIEC5218 by ID and validates it. It is the lookup every namespace
 // uses to resolve a ISOIEC5218 reference.
-func readISOIEC5218(ctx context.Context, q database.Querier, d database.Dialect, key id.ID) (isoiec5218.ISOIEC5218, error) {
+func readISOIEC5218(ctx context.Context, q database.Querier, d database.Dialect, key id.ID) (iso_iec_5218.ISOIEC5218, error) {
 	value, err := database.GetISOIEC5218(ctx, q, d, key)
 
 	if errors.Is(err, database.ErrNotFound) {
-		return isoiec5218.ISOIEC5218{}, errNotFoundFn("ISOIEC5218 %s", key)
+		return iso_iec_5218.ISOIEC5218{}, errNotFoundFn("ISOIEC5218 %s", key)
 	}
 
 	if err != nil {
-		return isoiec5218.ISOIEC5218{}, err
+		return iso_iec_5218.ISOIEC5218{}, err
 	}
 
 	if err := value.Validate(); err != nil {
-		return isoiec5218.ISOIEC5218{}, errInvalidStoredFn("ISOIEC5218 %s: %w", key, err)
+		return iso_iec_5218.ISOIEC5218{}, errInvalidStoredFn("ISOIEC5218 %s: %w", key, err)
 	}
 
 	return value, nil
 }
 
 // iso639Repository is the ISO639 operations reachable through Repository.ISO639.
-var _ resolve.Resolver[id.ID, iso639.ISO639] = (*iso639Repository)(nil)
+var _ resolve.Resolver[id.ID, iso_639.ISO639] = (*iso639Repository)(nil)
 
 type iso639Repository struct {
 	store
@@ -362,7 +362,7 @@ type iso639Repository struct {
 
 // Save validates the model, assigns an ID when it is Nil, and writes the model
 // under its ID, inserting the row when it is missing.
-func (this *iso639Repository) Save(ctx context.Context, value iso639.ISO639) (iso639.ISO639, error) {
+func (this *iso639Repository) Save(ctx context.Context, value iso_639.ISO639) (iso_639.ISO639, error) {
 	if value.Id.IsZero() {
 		return this.insert(ctx, value)
 	}
@@ -376,13 +376,13 @@ func (this *iso639Repository) Save(ctx context.Context, value iso639.ISO639) (is
 	return saved, err
 }
 
-func (this *iso639Repository) insert(ctx context.Context, value iso639.ISO639) (iso639.ISO639, error) {
+func (this *iso639Repository) insert(ctx context.Context, value iso_639.ISO639) (iso_639.ISO639, error) {
 	if value.Id.IsZero() {
 		value.Id = id.Random()
 	}
 
 	if err := value.Validate(); err != nil {
-		return iso639.ISO639{}, err
+		return iso_639.ISO639{}, err
 	}
 
 	err := this.withTx(ctx, func(q database.Querier) error {
@@ -390,19 +390,19 @@ func (this *iso639Repository) insert(ctx context.Context, value iso639.ISO639) (
 	})
 
 	if err != nil {
-		return iso639.ISO639{}, err
+		return iso_639.ISO639{}, err
 	}
 
 	return value, nil
 }
 
-func (this *iso639Repository) update(ctx context.Context, value iso639.ISO639) (iso639.ISO639, error) {
+func (this *iso639Repository) update(ctx context.Context, value iso_639.ISO639) (iso_639.ISO639, error) {
 	if value.Id.IsZero() {
-		return iso639.ISO639{}, errInvalidIdFn("ISO639 id is not assigned")
+		return iso_639.ISO639{}, errInvalidIdFn("ISO639 id is not assigned")
 	}
 
 	if err := value.Validate(); err != nil {
-		return iso639.ISO639{}, err
+		return iso_639.ISO639{}, err
 	}
 
 	err := this.withTx(ctx, func(q database.Querier) error {
@@ -410,18 +410,18 @@ func (this *iso639Repository) update(ctx context.Context, value iso639.ISO639) (
 	})
 
 	if errors.Is(err, database.ErrNotFound) {
-		return iso639.ISO639{}, errNotFoundFn("ISO639 %s", value.Id)
+		return iso_639.ISO639{}, errNotFoundFn("ISO639 %s", value.Id)
 	}
 
 	if err != nil {
-		return iso639.ISO639{}, err
+		return iso_639.ISO639{}, err
 	}
 
 	return value, nil
 }
 
 // Get reads a ISO639 by ID and validates it.
-func (this *iso639Repository) Get(ctx context.Context, key id.ID) (iso639.ISO639, error) {
+func (this *iso639Repository) Get(ctx context.Context, key id.ID) (iso_639.ISO639, error) {
 	return readISO639(ctx, this.db, this.dialect, key)
 }
 
@@ -438,33 +438,33 @@ func (this *iso639Repository) Delete(ctx context.Context, key id.ID) error {
 	return err
 }
 
-// Resolve implements the iso639.Resolver interface.
-func (this *iso639Repository) Resolve(key id.ID) (iso639.ISO639, error) {
+// Resolve implements the iso_639.Resolver interface.
+func (this *iso639Repository) Resolve(key id.ID) (iso_639.ISO639, error) {
 	return this.Get(context.Background(), key)
 }
 
 // readISO639 reads a ISO639 by ID and validates it. It is the lookup every namespace
 // uses to resolve a ISO639 reference.
-func readISO639(ctx context.Context, q database.Querier, d database.Dialect, key id.ID) (iso639.ISO639, error) {
+func readISO639(ctx context.Context, q database.Querier, d database.Dialect, key id.ID) (iso_639.ISO639, error) {
 	value, err := database.GetISO639(ctx, q, d, key)
 
 	if errors.Is(err, database.ErrNotFound) {
-		return iso639.ISO639{}, errNotFoundFn("ISO639 %s", key)
+		return iso_639.ISO639{}, errNotFoundFn("ISO639 %s", key)
 	}
 
 	if err != nil {
-		return iso639.ISO639{}, err
+		return iso_639.ISO639{}, err
 	}
 
 	if err := value.Validate(); err != nil {
-		return iso639.ISO639{}, errInvalidStoredFn("ISO639 %s: %w", key, err)
+		return iso_639.ISO639{}, errInvalidStoredFn("ISO639 %s: %w", key, err)
 	}
 
 	return value, nil
 }
 
 // iso3166Repository is the ISO3166 operations reachable through Repository.ISO3166.
-var _ resolve.Resolver[id.ID, iso3166.ISO3166] = (*iso3166Repository)(nil)
+var _ resolve.Resolver[id.ID, iso_3166.ISO3166] = (*iso3166Repository)(nil)
 
 type iso3166Repository struct {
 	store
@@ -472,7 +472,7 @@ type iso3166Repository struct {
 
 // Save validates the model, assigns an ID when it is Nil, and writes the model
 // under its ID, inserting the row when it is missing.
-func (this *iso3166Repository) Save(ctx context.Context, value iso3166.ISO3166) (iso3166.ISO3166, error) {
+func (this *iso3166Repository) Save(ctx context.Context, value iso_3166.ISO3166) (iso_3166.ISO3166, error) {
 	if value.Id.IsZero() {
 		return this.insert(ctx, value)
 	}
@@ -486,13 +486,13 @@ func (this *iso3166Repository) Save(ctx context.Context, value iso3166.ISO3166) 
 	return saved, err
 }
 
-func (this *iso3166Repository) insert(ctx context.Context, value iso3166.ISO3166) (iso3166.ISO3166, error) {
+func (this *iso3166Repository) insert(ctx context.Context, value iso_3166.ISO3166) (iso_3166.ISO3166, error) {
 	if value.Id.IsZero() {
 		value.Id = id.Random()
 	}
 
 	if err := value.Validate(); err != nil {
-		return iso3166.ISO3166{}, err
+		return iso_3166.ISO3166{}, err
 	}
 
 	err := this.withTx(ctx, func(q database.Querier) error {
@@ -500,19 +500,19 @@ func (this *iso3166Repository) insert(ctx context.Context, value iso3166.ISO3166
 	})
 
 	if err != nil {
-		return iso3166.ISO3166{}, err
+		return iso_3166.ISO3166{}, err
 	}
 
 	return value, nil
 }
 
-func (this *iso3166Repository) update(ctx context.Context, value iso3166.ISO3166) (iso3166.ISO3166, error) {
+func (this *iso3166Repository) update(ctx context.Context, value iso_3166.ISO3166) (iso_3166.ISO3166, error) {
 	if value.Id.IsZero() {
-		return iso3166.ISO3166{}, errInvalidIdFn("ISO3166 id is not assigned")
+		return iso_3166.ISO3166{}, errInvalidIdFn("ISO3166 id is not assigned")
 	}
 
 	if err := value.Validate(); err != nil {
-		return iso3166.ISO3166{}, err
+		return iso_3166.ISO3166{}, err
 	}
 
 	err := this.withTx(ctx, func(q database.Querier) error {
@@ -520,18 +520,18 @@ func (this *iso3166Repository) update(ctx context.Context, value iso3166.ISO3166
 	})
 
 	if errors.Is(err, database.ErrNotFound) {
-		return iso3166.ISO3166{}, errNotFoundFn("ISO3166 %s", value.Id)
+		return iso_3166.ISO3166{}, errNotFoundFn("ISO3166 %s", value.Id)
 	}
 
 	if err != nil {
-		return iso3166.ISO3166{}, err
+		return iso_3166.ISO3166{}, err
 	}
 
 	return value, nil
 }
 
 // Get reads a ISO3166 by ID and validates it.
-func (this *iso3166Repository) Get(ctx context.Context, key id.ID) (iso3166.ISO3166, error) {
+func (this *iso3166Repository) Get(ctx context.Context, key id.ID) (iso_3166.ISO3166, error) {
 	return readISO3166(ctx, this.db, this.dialect, key)
 }
 
@@ -548,33 +548,33 @@ func (this *iso3166Repository) Delete(ctx context.Context, key id.ID) error {
 	return err
 }
 
-// Resolve implements the iso3166.Resolver interface.
-func (this *iso3166Repository) Resolve(key id.ID) (iso3166.ISO3166, error) {
+// Resolve implements the iso_3166.Resolver interface.
+func (this *iso3166Repository) Resolve(key id.ID) (iso_3166.ISO3166, error) {
 	return this.Get(context.Background(), key)
 }
 
 // readISO3166 reads a ISO3166 by ID and validates it. It is the lookup every namespace
 // uses to resolve a ISO3166 reference.
-func readISO3166(ctx context.Context, q database.Querier, d database.Dialect, key id.ID) (iso3166.ISO3166, error) {
+func readISO3166(ctx context.Context, q database.Querier, d database.Dialect, key id.ID) (iso_3166.ISO3166, error) {
 	value, err := database.GetISO3166(ctx, q, d, key)
 
 	if errors.Is(err, database.ErrNotFound) {
-		return iso3166.ISO3166{}, errNotFoundFn("ISO3166 %s", key)
+		return iso_3166.ISO3166{}, errNotFoundFn("ISO3166 %s", key)
 	}
 
 	if err != nil {
-		return iso3166.ISO3166{}, err
+		return iso_3166.ISO3166{}, err
 	}
 
 	if err := value.Validate(); err != nil {
-		return iso3166.ISO3166{}, errInvalidStoredFn("ISO3166 %s: %w", key, err)
+		return iso_3166.ISO3166{}, errInvalidStoredFn("ISO3166 %s: %w", key, err)
 	}
 
 	return value, nil
 }
 
 // ombSPD15Repository is the OMBSPD15 operations reachable through Repository.OMBSPD15.
-var _ resolve.Resolver[id.ID, ombspd15.OMBSPD15] = (*ombSPD15Repository)(nil)
+var _ resolve.Resolver[id.ID, omb_spd_15.OMBSPD15] = (*ombSPD15Repository)(nil)
 
 type ombSPD15Repository struct {
 	store
@@ -582,7 +582,7 @@ type ombSPD15Repository struct {
 
 // Save validates the model, assigns an ID when it is Nil, and writes the model
 // under its ID, inserting the row when it is missing.
-func (this *ombSPD15Repository) Save(ctx context.Context, value ombspd15.OMBSPD15) (ombspd15.OMBSPD15, error) {
+func (this *ombSPD15Repository) Save(ctx context.Context, value omb_spd_15.OMBSPD15) (omb_spd_15.OMBSPD15, error) {
 	if value.Id.IsZero() {
 		return this.insert(ctx, value)
 	}
@@ -596,13 +596,13 @@ func (this *ombSPD15Repository) Save(ctx context.Context, value ombspd15.OMBSPD1
 	return saved, err
 }
 
-func (this *ombSPD15Repository) insert(ctx context.Context, value ombspd15.OMBSPD15) (ombspd15.OMBSPD15, error) {
+func (this *ombSPD15Repository) insert(ctx context.Context, value omb_spd_15.OMBSPD15) (omb_spd_15.OMBSPD15, error) {
 	if value.Id.IsZero() {
 		value.Id = id.Random()
 	}
 
 	if err := value.Validate(); err != nil {
-		return ombspd15.OMBSPD15{}, err
+		return omb_spd_15.OMBSPD15{}, err
 	}
 
 	err := this.withTx(ctx, func(q database.Querier) error {
@@ -610,19 +610,19 @@ func (this *ombSPD15Repository) insert(ctx context.Context, value ombspd15.OMBSP
 	})
 
 	if err != nil {
-		return ombspd15.OMBSPD15{}, err
+		return omb_spd_15.OMBSPD15{}, err
 	}
 
 	return value, nil
 }
 
-func (this *ombSPD15Repository) update(ctx context.Context, value ombspd15.OMBSPD15) (ombspd15.OMBSPD15, error) {
+func (this *ombSPD15Repository) update(ctx context.Context, value omb_spd_15.OMBSPD15) (omb_spd_15.OMBSPD15, error) {
 	if value.Id.IsZero() {
-		return ombspd15.OMBSPD15{}, errInvalidIdFn("OMBSPD15 id is not assigned")
+		return omb_spd_15.OMBSPD15{}, errInvalidIdFn("OMBSPD15 id is not assigned")
 	}
 
 	if err := value.Validate(); err != nil {
-		return ombspd15.OMBSPD15{}, err
+		return omb_spd_15.OMBSPD15{}, err
 	}
 
 	err := this.withTx(ctx, func(q database.Querier) error {
@@ -630,18 +630,18 @@ func (this *ombSPD15Repository) update(ctx context.Context, value ombspd15.OMBSP
 	})
 
 	if errors.Is(err, database.ErrNotFound) {
-		return ombspd15.OMBSPD15{}, errNotFoundFn("OMBSPD15 %s", value.Id)
+		return omb_spd_15.OMBSPD15{}, errNotFoundFn("OMBSPD15 %s", value.Id)
 	}
 
 	if err != nil {
-		return ombspd15.OMBSPD15{}, err
+		return omb_spd_15.OMBSPD15{}, err
 	}
 
 	return value, nil
 }
 
 // Get reads a OMBSPD15 by ID and validates it.
-func (this *ombSPD15Repository) Get(ctx context.Context, key id.ID) (ombspd15.OMBSPD15, error) {
+func (this *ombSPD15Repository) Get(ctx context.Context, key id.ID) (omb_spd_15.OMBSPD15, error) {
 	return readOMBSPD15(ctx, this.db, this.dialect, key)
 }
 
@@ -658,33 +658,33 @@ func (this *ombSPD15Repository) Delete(ctx context.Context, key id.ID) error {
 	return err
 }
 
-// Resolve implements the ombspd15.Resolver interface.
-func (this *ombSPD15Repository) Resolve(key id.ID) (ombspd15.OMBSPD15, error) {
+// Resolve implements the omb_spd_15.Resolver interface.
+func (this *ombSPD15Repository) Resolve(key id.ID) (omb_spd_15.OMBSPD15, error) {
 	return this.Get(context.Background(), key)
 }
 
 // readOMBSPD15 reads a OMBSPD15 by ID and validates it. It is the lookup every namespace
 // uses to resolve a OMBSPD15 reference.
-func readOMBSPD15(ctx context.Context, q database.Querier, d database.Dialect, key id.ID) (ombspd15.OMBSPD15, error) {
+func readOMBSPD15(ctx context.Context, q database.Querier, d database.Dialect, key id.ID) (omb_spd_15.OMBSPD15, error) {
 	value, err := database.GetOMBSPD15(ctx, q, d, key)
 
 	if errors.Is(err, database.ErrNotFound) {
-		return ombspd15.OMBSPD15{}, errNotFoundFn("OMBSPD15 %s", key)
+		return omb_spd_15.OMBSPD15{}, errNotFoundFn("OMBSPD15 %s", key)
 	}
 
 	if err != nil {
-		return ombspd15.OMBSPD15{}, err
+		return omb_spd_15.OMBSPD15{}, err
 	}
 
 	if err := value.Validate(); err != nil {
-		return ombspd15.OMBSPD15{}, errInvalidStoredFn("OMBSPD15 %s: %w", key, err)
+		return omb_spd_15.OMBSPD15{}, errInvalidStoredFn("OMBSPD15 %s: %w", key, err)
 	}
 
 	return value, nil
 }
 
 // cdcRaceAndEthnicityRepository is the CDCRaceAndEthnicity operations reachable through Repository.CDCRaceAndEthnicity.
-var _ resolve.Resolver[id.ID, cdcraceandethnicity.CDCRaceAndEthnicity] = (*cdcRaceAndEthnicityRepository)(nil)
+var _ resolve.Resolver[id.ID, cdc_race_and_ethnicity.CDCRaceAndEthnicity] = (*cdcRaceAndEthnicityRepository)(nil)
 
 type cdcRaceAndEthnicityRepository struct {
 	store
@@ -692,7 +692,7 @@ type cdcRaceAndEthnicityRepository struct {
 
 // Save validates the model, assigns an ID when it is Nil, and writes the model
 // under its ID, inserting the row when it is missing.
-func (this *cdcRaceAndEthnicityRepository) Save(ctx context.Context, value cdcraceandethnicity.CDCRaceAndEthnicity) (cdcraceandethnicity.CDCRaceAndEthnicity, error) {
+func (this *cdcRaceAndEthnicityRepository) Save(ctx context.Context, value cdc_race_and_ethnicity.CDCRaceAndEthnicity) (cdc_race_and_ethnicity.CDCRaceAndEthnicity, error) {
 	if value.Id.IsZero() {
 		return this.insert(ctx, value)
 	}
@@ -706,13 +706,13 @@ func (this *cdcRaceAndEthnicityRepository) Save(ctx context.Context, value cdcra
 	return saved, err
 }
 
-func (this *cdcRaceAndEthnicityRepository) insert(ctx context.Context, value cdcraceandethnicity.CDCRaceAndEthnicity) (cdcraceandethnicity.CDCRaceAndEthnicity, error) {
+func (this *cdcRaceAndEthnicityRepository) insert(ctx context.Context, value cdc_race_and_ethnicity.CDCRaceAndEthnicity) (cdc_race_and_ethnicity.CDCRaceAndEthnicity, error) {
 	if value.Id.IsZero() {
 		value.Id = id.Random()
 	}
 
 	if err := value.Validate(); err != nil {
-		return cdcraceandethnicity.CDCRaceAndEthnicity{}, err
+		return cdc_race_and_ethnicity.CDCRaceAndEthnicity{}, err
 	}
 
 	err := this.withTx(ctx, func(q database.Querier) error {
@@ -720,19 +720,19 @@ func (this *cdcRaceAndEthnicityRepository) insert(ctx context.Context, value cdc
 	})
 
 	if err != nil {
-		return cdcraceandethnicity.CDCRaceAndEthnicity{}, err
+		return cdc_race_and_ethnicity.CDCRaceAndEthnicity{}, err
 	}
 
 	return value, nil
 }
 
-func (this *cdcRaceAndEthnicityRepository) update(ctx context.Context, value cdcraceandethnicity.CDCRaceAndEthnicity) (cdcraceandethnicity.CDCRaceAndEthnicity, error) {
+func (this *cdcRaceAndEthnicityRepository) update(ctx context.Context, value cdc_race_and_ethnicity.CDCRaceAndEthnicity) (cdc_race_and_ethnicity.CDCRaceAndEthnicity, error) {
 	if value.Id.IsZero() {
-		return cdcraceandethnicity.CDCRaceAndEthnicity{}, errInvalidIdFn("CDCRaceAndEthnicity id is not assigned")
+		return cdc_race_and_ethnicity.CDCRaceAndEthnicity{}, errInvalidIdFn("CDCRaceAndEthnicity id is not assigned")
 	}
 
 	if err := value.Validate(); err != nil {
-		return cdcraceandethnicity.CDCRaceAndEthnicity{}, err
+		return cdc_race_and_ethnicity.CDCRaceAndEthnicity{}, err
 	}
 
 	err := this.withTx(ctx, func(q database.Querier) error {
@@ -740,18 +740,18 @@ func (this *cdcRaceAndEthnicityRepository) update(ctx context.Context, value cdc
 	})
 
 	if errors.Is(err, database.ErrNotFound) {
-		return cdcraceandethnicity.CDCRaceAndEthnicity{}, errNotFoundFn("CDCRaceAndEthnicity %s", value.Id)
+		return cdc_race_and_ethnicity.CDCRaceAndEthnicity{}, errNotFoundFn("CDCRaceAndEthnicity %s", value.Id)
 	}
 
 	if err != nil {
-		return cdcraceandethnicity.CDCRaceAndEthnicity{}, err
+		return cdc_race_and_ethnicity.CDCRaceAndEthnicity{}, err
 	}
 
 	return value, nil
 }
 
 // Get reads a CDCRaceAndEthnicity by ID and validates it.
-func (this *cdcRaceAndEthnicityRepository) Get(ctx context.Context, key id.ID) (cdcraceandethnicity.CDCRaceAndEthnicity, error) {
+func (this *cdcRaceAndEthnicityRepository) Get(ctx context.Context, key id.ID) (cdc_race_and_ethnicity.CDCRaceAndEthnicity, error) {
 	return readCDCRaceAndEthnicity(ctx, this.db, this.dialect, key)
 }
 
@@ -768,33 +768,33 @@ func (this *cdcRaceAndEthnicityRepository) Delete(ctx context.Context, key id.ID
 	return err
 }
 
-// Resolve implements the cdcraceandethnicity.Resolver interface.
-func (this *cdcRaceAndEthnicityRepository) Resolve(key id.ID) (cdcraceandethnicity.CDCRaceAndEthnicity, error) {
+// Resolve implements the cdc_race_and_ethnicity.Resolver interface.
+func (this *cdcRaceAndEthnicityRepository) Resolve(key id.ID) (cdc_race_and_ethnicity.CDCRaceAndEthnicity, error) {
 	return this.Get(context.Background(), key)
 }
 
 // readCDCRaceAndEthnicity reads a CDCRaceAndEthnicity by ID and validates it. It is the lookup every namespace
 // uses to resolve a CDCRaceAndEthnicity reference.
-func readCDCRaceAndEthnicity(ctx context.Context, q database.Querier, d database.Dialect, key id.ID) (cdcraceandethnicity.CDCRaceAndEthnicity, error) {
+func readCDCRaceAndEthnicity(ctx context.Context, q database.Querier, d database.Dialect, key id.ID) (cdc_race_and_ethnicity.CDCRaceAndEthnicity, error) {
 	value, err := database.GetCDCRaceAndEthnicity(ctx, q, d, key)
 
 	if errors.Is(err, database.ErrNotFound) {
-		return cdcraceandethnicity.CDCRaceAndEthnicity{}, errNotFoundFn("CDCRaceAndEthnicity %s", key)
+		return cdc_race_and_ethnicity.CDCRaceAndEthnicity{}, errNotFoundFn("CDCRaceAndEthnicity %s", key)
 	}
 
 	if err != nil {
-		return cdcraceandethnicity.CDCRaceAndEthnicity{}, err
+		return cdc_race_and_ethnicity.CDCRaceAndEthnicity{}, err
 	}
 
 	if err := value.Validate(); err != nil {
-		return cdcraceandethnicity.CDCRaceAndEthnicity{}, errInvalidStoredFn("CDCRaceAndEthnicity %s: %w", key, err)
+		return cdc_race_and_ethnicity.CDCRaceAndEthnicity{}, errInvalidStoredFn("CDCRaceAndEthnicity %s: %w", key, err)
 	}
 
 	return value, nil
 }
 
 // onsEthnicGroup2021Repository is the ONSEthnicGroup2021 operations reachable through Repository.ONSEthnicGroup2021.
-var _ resolve.Resolver[id.ID, onsethnicgroup2021.ONSEthnicGroup2021] = (*onsEthnicGroup2021Repository)(nil)
+var _ resolve.Resolver[id.ID, ons_ethnic_group_2021.ONSEthnicGroup2021] = (*onsEthnicGroup2021Repository)(nil)
 
 type onsEthnicGroup2021Repository struct {
 	store
@@ -802,7 +802,7 @@ type onsEthnicGroup2021Repository struct {
 
 // Save validates the model, assigns an ID when it is Nil, and writes the model
 // under its ID, inserting the row when it is missing.
-func (this *onsEthnicGroup2021Repository) Save(ctx context.Context, value onsethnicgroup2021.ONSEthnicGroup2021) (onsethnicgroup2021.ONSEthnicGroup2021, error) {
+func (this *onsEthnicGroup2021Repository) Save(ctx context.Context, value ons_ethnic_group_2021.ONSEthnicGroup2021) (ons_ethnic_group_2021.ONSEthnicGroup2021, error) {
 	if value.Id.IsZero() {
 		return this.insert(ctx, value)
 	}
@@ -816,13 +816,13 @@ func (this *onsEthnicGroup2021Repository) Save(ctx context.Context, value onseth
 	return saved, err
 }
 
-func (this *onsEthnicGroup2021Repository) insert(ctx context.Context, value onsethnicgroup2021.ONSEthnicGroup2021) (onsethnicgroup2021.ONSEthnicGroup2021, error) {
+func (this *onsEthnicGroup2021Repository) insert(ctx context.Context, value ons_ethnic_group_2021.ONSEthnicGroup2021) (ons_ethnic_group_2021.ONSEthnicGroup2021, error) {
 	if value.Id.IsZero() {
 		value.Id = id.Random()
 	}
 
 	if err := value.Validate(); err != nil {
-		return onsethnicgroup2021.ONSEthnicGroup2021{}, err
+		return ons_ethnic_group_2021.ONSEthnicGroup2021{}, err
 	}
 
 	err := this.withTx(ctx, func(q database.Querier) error {
@@ -830,19 +830,19 @@ func (this *onsEthnicGroup2021Repository) insert(ctx context.Context, value onse
 	})
 
 	if err != nil {
-		return onsethnicgroup2021.ONSEthnicGroup2021{}, err
+		return ons_ethnic_group_2021.ONSEthnicGroup2021{}, err
 	}
 
 	return value, nil
 }
 
-func (this *onsEthnicGroup2021Repository) update(ctx context.Context, value onsethnicgroup2021.ONSEthnicGroup2021) (onsethnicgroup2021.ONSEthnicGroup2021, error) {
+func (this *onsEthnicGroup2021Repository) update(ctx context.Context, value ons_ethnic_group_2021.ONSEthnicGroup2021) (ons_ethnic_group_2021.ONSEthnicGroup2021, error) {
 	if value.Id.IsZero() {
-		return onsethnicgroup2021.ONSEthnicGroup2021{}, errInvalidIdFn("ONSEthnicGroup2021 id is not assigned")
+		return ons_ethnic_group_2021.ONSEthnicGroup2021{}, errInvalidIdFn("ONSEthnicGroup2021 id is not assigned")
 	}
 
 	if err := value.Validate(); err != nil {
-		return onsethnicgroup2021.ONSEthnicGroup2021{}, err
+		return ons_ethnic_group_2021.ONSEthnicGroup2021{}, err
 	}
 
 	err := this.withTx(ctx, func(q database.Querier) error {
@@ -850,18 +850,18 @@ func (this *onsEthnicGroup2021Repository) update(ctx context.Context, value onse
 	})
 
 	if errors.Is(err, database.ErrNotFound) {
-		return onsethnicgroup2021.ONSEthnicGroup2021{}, errNotFoundFn("ONSEthnicGroup2021 %s", value.Id)
+		return ons_ethnic_group_2021.ONSEthnicGroup2021{}, errNotFoundFn("ONSEthnicGroup2021 %s", value.Id)
 	}
 
 	if err != nil {
-		return onsethnicgroup2021.ONSEthnicGroup2021{}, err
+		return ons_ethnic_group_2021.ONSEthnicGroup2021{}, err
 	}
 
 	return value, nil
 }
 
 // Get reads a ONSEthnicGroup2021 by ID and validates it.
-func (this *onsEthnicGroup2021Repository) Get(ctx context.Context, key id.ID) (onsethnicgroup2021.ONSEthnicGroup2021, error) {
+func (this *onsEthnicGroup2021Repository) Get(ctx context.Context, key id.ID) (ons_ethnic_group_2021.ONSEthnicGroup2021, error) {
 	return readONSEthnicGroup2021(ctx, this.db, this.dialect, key)
 }
 
@@ -878,33 +878,33 @@ func (this *onsEthnicGroup2021Repository) Delete(ctx context.Context, key id.ID)
 	return err
 }
 
-// Resolve implements the onsethnicgroup2021.Resolver interface.
-func (this *onsEthnicGroup2021Repository) Resolve(key id.ID) (onsethnicgroup2021.ONSEthnicGroup2021, error) {
+// Resolve implements the ons_ethnic_group_2021.Resolver interface.
+func (this *onsEthnicGroup2021Repository) Resolve(key id.ID) (ons_ethnic_group_2021.ONSEthnicGroup2021, error) {
 	return this.Get(context.Background(), key)
 }
 
 // readONSEthnicGroup2021 reads a ONSEthnicGroup2021 by ID and validates it. It is the lookup every namespace
 // uses to resolve a ONSEthnicGroup2021 reference.
-func readONSEthnicGroup2021(ctx context.Context, q database.Querier, d database.Dialect, key id.ID) (onsethnicgroup2021.ONSEthnicGroup2021, error) {
+func readONSEthnicGroup2021(ctx context.Context, q database.Querier, d database.Dialect, key id.ID) (ons_ethnic_group_2021.ONSEthnicGroup2021, error) {
 	value, err := database.GetONSEthnicGroup2021(ctx, q, d, key)
 
 	if errors.Is(err, database.ErrNotFound) {
-		return onsethnicgroup2021.ONSEthnicGroup2021{}, errNotFoundFn("ONSEthnicGroup2021 %s", key)
+		return ons_ethnic_group_2021.ONSEthnicGroup2021{}, errNotFoundFn("ONSEthnicGroup2021 %s", key)
 	}
 
 	if err != nil {
-		return onsethnicgroup2021.ONSEthnicGroup2021{}, err
+		return ons_ethnic_group_2021.ONSEthnicGroup2021{}, err
 	}
 
 	if err := value.Validate(); err != nil {
-		return onsethnicgroup2021.ONSEthnicGroup2021{}, errInvalidStoredFn("ONSEthnicGroup2021 %s: %w", key, err)
+		return ons_ethnic_group_2021.ONSEthnicGroup2021{}, errInvalidStoredFn("ONSEthnicGroup2021 %s: %w", key, err)
 	}
 
 	return value, nil
 }
 
 // countryCodeRepository is the CountryCode operations reachable through Repository.CountryCode.
-var _ resolve.Resolver[id.ID, countrycode.CountryCode] = (*countryCodeRepository)(nil)
+var _ resolve.Resolver[id.ID, country_code.CountryCode] = (*countryCodeRepository)(nil)
 
 type countryCodeRepository struct {
 	store
@@ -912,7 +912,7 @@ type countryCodeRepository struct {
 
 // Save validates the model, assigns an ID when it is Nil, and writes the model
 // under its ID, inserting the row when it is missing.
-func (this *countryCodeRepository) Save(ctx context.Context, value countrycode.CountryCode) (countrycode.CountryCode, error) {
+func (this *countryCodeRepository) Save(ctx context.Context, value country_code.CountryCode) (country_code.CountryCode, error) {
 	if value.Id.IsZero() {
 		return this.insert(ctx, value)
 	}
@@ -926,13 +926,13 @@ func (this *countryCodeRepository) Save(ctx context.Context, value countrycode.C
 	return saved, err
 }
 
-func (this *countryCodeRepository) insert(ctx context.Context, value countrycode.CountryCode) (countrycode.CountryCode, error) {
+func (this *countryCodeRepository) insert(ctx context.Context, value country_code.CountryCode) (country_code.CountryCode, error) {
 	if value.Id.IsZero() {
 		value.Id = id.Random()
 	}
 
 	if err := value.Validate(); err != nil {
-		return countrycode.CountryCode{}, err
+		return country_code.CountryCode{}, err
 	}
 
 	err := this.withTx(ctx, func(q database.Querier) error {
@@ -940,19 +940,19 @@ func (this *countryCodeRepository) insert(ctx context.Context, value countrycode
 	})
 
 	if err != nil {
-		return countrycode.CountryCode{}, err
+		return country_code.CountryCode{}, err
 	}
 
 	return value, nil
 }
 
-func (this *countryCodeRepository) update(ctx context.Context, value countrycode.CountryCode) (countrycode.CountryCode, error) {
+func (this *countryCodeRepository) update(ctx context.Context, value country_code.CountryCode) (country_code.CountryCode, error) {
 	if value.Id.IsZero() {
-		return countrycode.CountryCode{}, errInvalidIdFn("CountryCode id is not assigned")
+		return country_code.CountryCode{}, errInvalidIdFn("CountryCode id is not assigned")
 	}
 
 	if err := value.Validate(); err != nil {
-		return countrycode.CountryCode{}, err
+		return country_code.CountryCode{}, err
 	}
 
 	err := this.withTx(ctx, func(q database.Querier) error {
@@ -960,18 +960,18 @@ func (this *countryCodeRepository) update(ctx context.Context, value countrycode
 	})
 
 	if errors.Is(err, database.ErrNotFound) {
-		return countrycode.CountryCode{}, errNotFoundFn("CountryCode %s", value.Id)
+		return country_code.CountryCode{}, errNotFoundFn("CountryCode %s", value.Id)
 	}
 
 	if err != nil {
-		return countrycode.CountryCode{}, err
+		return country_code.CountryCode{}, err
 	}
 
 	return value, nil
 }
 
 // Get reads a CountryCode by ID and validates it.
-func (this *countryCodeRepository) Get(ctx context.Context, key id.ID) (countrycode.CountryCode, error) {
+func (this *countryCodeRepository) Get(ctx context.Context, key id.ID) (country_code.CountryCode, error) {
 	return readCountryCode(ctx, this.db, this.dialect, key)
 }
 
@@ -988,33 +988,33 @@ func (this *countryCodeRepository) Delete(ctx context.Context, key id.ID) error 
 	return err
 }
 
-// Resolve implements the countrycode.Resolver interface.
-func (this *countryCodeRepository) Resolve(key id.ID) (countrycode.CountryCode, error) {
+// Resolve implements the country_code.Resolver interface.
+func (this *countryCodeRepository) Resolve(key id.ID) (country_code.CountryCode, error) {
 	return this.Get(context.Background(), key)
 }
 
 // readCountryCode reads a CountryCode by ID and validates it. It is the lookup every namespace
 // uses to resolve a CountryCode reference.
-func readCountryCode(ctx context.Context, q database.Querier, d database.Dialect, key id.ID) (countrycode.CountryCode, error) {
+func readCountryCode(ctx context.Context, q database.Querier, d database.Dialect, key id.ID) (country_code.CountryCode, error) {
 	value, err := database.GetCountryCode(ctx, q, d, key)
 
 	if errors.Is(err, database.ErrNotFound) {
-		return countrycode.CountryCode{}, errNotFoundFn("CountryCode %s", key)
+		return country_code.CountryCode{}, errNotFoundFn("CountryCode %s", key)
 	}
 
 	if err != nil {
-		return countrycode.CountryCode{}, err
+		return country_code.CountryCode{}, err
 	}
 
 	if err := value.Validate(); err != nil {
-		return countrycode.CountryCode{}, errInvalidStoredFn("CountryCode %s: %w", key, err)
+		return country_code.CountryCode{}, errInvalidStoredFn("CountryCode %s: %w", key, err)
 	}
 
 	return value, nil
 }
 
 // nistHandbook44Repository is the NISTHandbook44 operations reachable through Repository.NISTHandbook44.
-var _ resolve.Resolver[id.ID, nisthandbook44.NISTHandbook44] = (*nistHandbook44Repository)(nil)
+var _ resolve.Resolver[id.ID, nist_handbook_44.NISTHandbook44] = (*nistHandbook44Repository)(nil)
 
 type nistHandbook44Repository struct {
 	store
@@ -1022,7 +1022,7 @@ type nistHandbook44Repository struct {
 
 // Save validates the model, assigns an ID when it is Nil, and writes the model
 // under its ID, inserting the row when it is missing.
-func (this *nistHandbook44Repository) Save(ctx context.Context, value nisthandbook44.NISTHandbook44) (nisthandbook44.NISTHandbook44, error) {
+func (this *nistHandbook44Repository) Save(ctx context.Context, value nist_handbook_44.NISTHandbook44) (nist_handbook_44.NISTHandbook44, error) {
 	if value.Id.IsZero() {
 		return this.insert(ctx, value)
 	}
@@ -1036,13 +1036,13 @@ func (this *nistHandbook44Repository) Save(ctx context.Context, value nisthandbo
 	return saved, err
 }
 
-func (this *nistHandbook44Repository) insert(ctx context.Context, value nisthandbook44.NISTHandbook44) (nisthandbook44.NISTHandbook44, error) {
+func (this *nistHandbook44Repository) insert(ctx context.Context, value nist_handbook_44.NISTHandbook44) (nist_handbook_44.NISTHandbook44, error) {
 	if value.Id.IsZero() {
 		value.Id = id.Random()
 	}
 
 	if err := value.Validate(); err != nil {
-		return nisthandbook44.NISTHandbook44{}, err
+		return nist_handbook_44.NISTHandbook44{}, err
 	}
 
 	err := this.withTx(ctx, func(q database.Querier) error {
@@ -1050,19 +1050,19 @@ func (this *nistHandbook44Repository) insert(ctx context.Context, value nisthand
 	})
 
 	if err != nil {
-		return nisthandbook44.NISTHandbook44{}, err
+		return nist_handbook_44.NISTHandbook44{}, err
 	}
 
 	return value, nil
 }
 
-func (this *nistHandbook44Repository) update(ctx context.Context, value nisthandbook44.NISTHandbook44) (nisthandbook44.NISTHandbook44, error) {
+func (this *nistHandbook44Repository) update(ctx context.Context, value nist_handbook_44.NISTHandbook44) (nist_handbook_44.NISTHandbook44, error) {
 	if value.Id.IsZero() {
-		return nisthandbook44.NISTHandbook44{}, errInvalidIdFn("NISTHandbook44 id is not assigned")
+		return nist_handbook_44.NISTHandbook44{}, errInvalidIdFn("NISTHandbook44 id is not assigned")
 	}
 
 	if err := value.Validate(); err != nil {
-		return nisthandbook44.NISTHandbook44{}, err
+		return nist_handbook_44.NISTHandbook44{}, err
 	}
 
 	err := this.withTx(ctx, func(q database.Querier) error {
@@ -1070,18 +1070,18 @@ func (this *nistHandbook44Repository) update(ctx context.Context, value nisthand
 	})
 
 	if errors.Is(err, database.ErrNotFound) {
-		return nisthandbook44.NISTHandbook44{}, errNotFoundFn("NISTHandbook44 %s", value.Id)
+		return nist_handbook_44.NISTHandbook44{}, errNotFoundFn("NISTHandbook44 %s", value.Id)
 	}
 
 	if err != nil {
-		return nisthandbook44.NISTHandbook44{}, err
+		return nist_handbook_44.NISTHandbook44{}, err
 	}
 
 	return value, nil
 }
 
 // Get reads a NISTHandbook44 by ID and validates it.
-func (this *nistHandbook44Repository) Get(ctx context.Context, key id.ID) (nisthandbook44.NISTHandbook44, error) {
+func (this *nistHandbook44Repository) Get(ctx context.Context, key id.ID) (nist_handbook_44.NISTHandbook44, error) {
 	return readNISTHandbook44(ctx, this.db, this.dialect, key)
 }
 
@@ -1098,26 +1098,26 @@ func (this *nistHandbook44Repository) Delete(ctx context.Context, key id.ID) err
 	return err
 }
 
-// Resolve implements the nisthandbook44.Resolver interface.
-func (this *nistHandbook44Repository) Resolve(key id.ID) (nisthandbook44.NISTHandbook44, error) {
+// Resolve implements the nist_handbook_44.Resolver interface.
+func (this *nistHandbook44Repository) Resolve(key id.ID) (nist_handbook_44.NISTHandbook44, error) {
 	return this.Get(context.Background(), key)
 }
 
 // readNISTHandbook44 reads a NISTHandbook44 by ID and validates it. It is the lookup every namespace
 // uses to resolve a NISTHandbook44 reference.
-func readNISTHandbook44(ctx context.Context, q database.Querier, d database.Dialect, key id.ID) (nisthandbook44.NISTHandbook44, error) {
+func readNISTHandbook44(ctx context.Context, q database.Querier, d database.Dialect, key id.ID) (nist_handbook_44.NISTHandbook44, error) {
 	value, err := database.GetNISTHandbook44(ctx, q, d, key)
 
 	if errors.Is(err, database.ErrNotFound) {
-		return nisthandbook44.NISTHandbook44{}, errNotFoundFn("NISTHandbook44 %s", key)
+		return nist_handbook_44.NISTHandbook44{}, errNotFoundFn("NISTHandbook44 %s", key)
 	}
 
 	if err != nil {
-		return nisthandbook44.NISTHandbook44{}, err
+		return nist_handbook_44.NISTHandbook44{}, err
 	}
 
 	if err := value.Validate(); err != nil {
-		return nisthandbook44.NISTHandbook44{}, errInvalidStoredFn("NISTHandbook44 %s: %w", key, err)
+		return nist_handbook_44.NISTHandbook44{}, errInvalidStoredFn("NISTHandbook44 %s: %w", key, err)
 	}
 
 	return value, nil
@@ -1344,7 +1344,7 @@ func readUKWeightsAndMeasuresAct1985(ctx context.Context, q database.Querier, d 
 }
 
 // ieee2601Repository is the IEEE2601 operations reachable through Repository.IEEE2601.
-var _ resolve.Resolver[id.ID, ieee2601.IEEE2601] = (*ieee2601Repository)(nil)
+var _ resolve.Resolver[id.ID, ieee_260_1.IEEE2601] = (*ieee2601Repository)(nil)
 
 type ieee2601Repository struct {
 	store
@@ -1352,7 +1352,7 @@ type ieee2601Repository struct {
 
 // Save validates the model, assigns an ID when it is Nil, and writes the model
 // under its ID, inserting the row when it is missing.
-func (this *ieee2601Repository) Save(ctx context.Context, value ieee2601.IEEE2601) (ieee2601.IEEE2601, error) {
+func (this *ieee2601Repository) Save(ctx context.Context, value ieee_260_1.IEEE2601) (ieee_260_1.IEEE2601, error) {
 	if value.Id.IsZero() {
 		return this.insert(ctx, value)
 	}
@@ -1366,13 +1366,13 @@ func (this *ieee2601Repository) Save(ctx context.Context, value ieee2601.IEEE260
 	return saved, err
 }
 
-func (this *ieee2601Repository) insert(ctx context.Context, value ieee2601.IEEE2601) (ieee2601.IEEE2601, error) {
+func (this *ieee2601Repository) insert(ctx context.Context, value ieee_260_1.IEEE2601) (ieee_260_1.IEEE2601, error) {
 	if value.Id.IsZero() {
 		value.Id = id.Random()
 	}
 
 	if err := value.Validate(); err != nil {
-		return ieee2601.IEEE2601{}, err
+		return ieee_260_1.IEEE2601{}, err
 	}
 
 	err := this.withTx(ctx, func(q database.Querier) error {
@@ -1380,19 +1380,19 @@ func (this *ieee2601Repository) insert(ctx context.Context, value ieee2601.IEEE2
 	})
 
 	if err != nil {
-		return ieee2601.IEEE2601{}, err
+		return ieee_260_1.IEEE2601{}, err
 	}
 
 	return value, nil
 }
 
-func (this *ieee2601Repository) update(ctx context.Context, value ieee2601.IEEE2601) (ieee2601.IEEE2601, error) {
+func (this *ieee2601Repository) update(ctx context.Context, value ieee_260_1.IEEE2601) (ieee_260_1.IEEE2601, error) {
 	if value.Id.IsZero() {
-		return ieee2601.IEEE2601{}, errInvalidIdFn("IEEE2601 id is not assigned")
+		return ieee_260_1.IEEE2601{}, errInvalidIdFn("IEEE2601 id is not assigned")
 	}
 
 	if err := value.Validate(); err != nil {
-		return ieee2601.IEEE2601{}, err
+		return ieee_260_1.IEEE2601{}, err
 	}
 
 	err := this.withTx(ctx, func(q database.Querier) error {
@@ -1400,18 +1400,18 @@ func (this *ieee2601Repository) update(ctx context.Context, value ieee2601.IEEE2
 	})
 
 	if errors.Is(err, database.ErrNotFound) {
-		return ieee2601.IEEE2601{}, errNotFoundFn("IEEE2601 %s", value.Id)
+		return ieee_260_1.IEEE2601{}, errNotFoundFn("IEEE2601 %s", value.Id)
 	}
 
 	if err != nil {
-		return ieee2601.IEEE2601{}, err
+		return ieee_260_1.IEEE2601{}, err
 	}
 
 	return value, nil
 }
 
 // Get reads a IEEE2601 by ID and validates it.
-func (this *ieee2601Repository) Get(ctx context.Context, key id.ID) (ieee2601.IEEE2601, error) {
+func (this *ieee2601Repository) Get(ctx context.Context, key id.ID) (ieee_260_1.IEEE2601, error) {
 	return readIEEE2601(ctx, this.db, this.dialect, key)
 }
 
@@ -1428,26 +1428,26 @@ func (this *ieee2601Repository) Delete(ctx context.Context, key id.ID) error {
 	return err
 }
 
-// Resolve implements the ieee2601.Resolver interface.
-func (this *ieee2601Repository) Resolve(key id.ID) (ieee2601.IEEE2601, error) {
+// Resolve implements the ieee_260_1.Resolver interface.
+func (this *ieee2601Repository) Resolve(key id.ID) (ieee_260_1.IEEE2601, error) {
 	return this.Get(context.Background(), key)
 }
 
 // readIEEE2601 reads a IEEE2601 by ID and validates it. It is the lookup every namespace
 // uses to resolve a IEEE2601 reference.
-func readIEEE2601(ctx context.Context, q database.Querier, d database.Dialect, key id.ID) (ieee2601.IEEE2601, error) {
+func readIEEE2601(ctx context.Context, q database.Querier, d database.Dialect, key id.ID) (ieee_260_1.IEEE2601, error) {
 	value, err := database.GetIEEE2601(ctx, q, d, key)
 
 	if errors.Is(err, database.ErrNotFound) {
-		return ieee2601.IEEE2601{}, errNotFoundFn("IEEE2601 %s", key)
+		return ieee_260_1.IEEE2601{}, errNotFoundFn("IEEE2601 %s", key)
 	}
 
 	if err != nil {
-		return ieee2601.IEEE2601{}, err
+		return ieee_260_1.IEEE2601{}, err
 	}
 
 	if err := value.Validate(); err != nil {
-		return ieee2601.IEEE2601{}, errInvalidStoredFn("IEEE2601 %s: %w", key, err)
+		return ieee_260_1.IEEE2601{}, errInvalidStoredFn("IEEE2601 %s: %w", key, err)
 	}
 
 	return value, nil

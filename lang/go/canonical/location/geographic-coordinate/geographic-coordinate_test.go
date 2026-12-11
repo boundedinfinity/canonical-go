@@ -1,4 +1,4 @@
-package geographiccoordinate_test
+package geographic_coordinate_test
 
 import (
 	"encoding/json"
@@ -14,20 +14,20 @@ import (
 )
 
 func Test_GeographicCoordinate_Validate(t *testing.T) {
-	valid := geographiccoordinate.MustParse("geo:40.6892,-74.0445,93.5;u=5")
+	valid := geographic_coordinate.MustParse("geo:40.6892,-74.0445,93.5;u=5")
 	assert.NoError(t, valid.Validate())
 	assert.Equal(t, "geo:40.6892,-74.0445,93.5;u=5", valid.String())
 
-	assert.ErrorIs(t, (geographiccoordinate.GeographicCoordinate{Latitude: 91}).Validate(), geographiccoordinate.ErrLatitude)
-	assert.ErrorIs(t, (geographiccoordinate.GeographicCoordinate{Longitude: 181}).Validate(), geographiccoordinate.ErrLongitude)
+	assert.ErrorIs(t, (geographic_coordinate.GeographicCoordinate{Latitude: 91}).Validate(), geographic_coordinate.ErrLatitude)
+	assert.ErrorIs(t, (geographic_coordinate.GeographicCoordinate{Longitude: 181}).Validate(), geographic_coordinate.ErrLongitude)
 
-	_, err := geographiccoordinate.Parse("40.6892,-74.0445")
-	assert.ErrorIs(t, err, geographiccoordinate.ErrFormat)
+	_, err := geographic_coordinate.Parse("40.6892,-74.0445")
+	assert.ErrorIs(t, err, geographic_coordinate.ErrFormat)
 }
 
 func Test_GeographicCoordinate_Distance_JSON_DTO(t *testing.T) {
-	london := geographiccoordinate.MustParse("geo:51.5074,-0.1278")
-	newYork := geographiccoordinate.MustParse("geo:40.7128,-74.0060")
+	london := geographic_coordinate.MustParse("geo:51.5074,-0.1278")
+	newYork := geographic_coordinate.MustParse("geo:40.7128,-74.0060")
 
 	distance := validDistance(t, newYork, london)
 	metres, ok := actualMetres(distance)
@@ -38,11 +38,11 @@ func Test_GeographicCoordinate_Distance_JSON_DTO(t *testing.T) {
 	assert.NoError(t, err)
 	assert.Equal(t, `"geo:51.5074,-0.1278"`, string(raw))
 
-	var decoded geographiccoordinate.GeographicCoordinate
+	var decoded geographic_coordinate.GeographicCoordinate
 	assert.NoError(t, json.Unmarshal(raw, &decoded))
 	assert.Equal(t, london, decoded)
 
-	withAccuracy := geographiccoordinate.GeographicCoordinate{
+	withAccuracy := geographic_coordinate.GeographicCoordinate{
 		Latitude: 51.5074, Longitude: -0.1278,
 		Altitude: optioner.None[float64](),
 		Accuracy: optioner.Some(length.Length{Amount: 5, Unit: metre(t)}),
@@ -72,7 +72,7 @@ func metre(t *testing.T) length.LengthUnit {
 	return length.LengthUnit{}
 }
 
-func validDistance(t *testing.T, a, b geographiccoordinate.GeographicCoordinate) length.Length {
+func validDistance(t *testing.T, a, b geographic_coordinate.GeographicCoordinate) length.Length {
 	t.Helper()
 
 	distance := a.Distance(b)

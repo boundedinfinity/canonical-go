@@ -1,7 +1,7 @@
 // Package current implements the ElectricCurrent and ElectricCurrentUnit entities.
 //
 // Source of truth: canonical-entities/docs/measurement/electric-current/electric-current.md
-package electriccurrent
+package electric_current
 
 import (
 	"encoding/json"

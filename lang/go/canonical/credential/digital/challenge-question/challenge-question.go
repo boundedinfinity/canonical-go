@@ -1,10 +1,10 @@
-// Package challengequestion implements the Challenge Question struct and the
+// Package challenge_question implements the Challenge Question struct and the
 // Challenge Data entity. They share a package because a Challenge Data is a list
 // of Challenge Questions.
 //
 // Source of truth: canonical-entities/docs/credential/digital/challenge-question.md
 // and canonical-entities/docs/credential/digital/challenge-data.md
-package challengequestion
+package challenge_question
 
 import (
 	"encoding/json"

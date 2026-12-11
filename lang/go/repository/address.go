@@ -18,7 +18,7 @@ import (
 )
 
 // emailAddressRepository is the EmailAddress operations reachable through Repository.EmailAddress.
-var _ resolve.Resolver[id.ID, emailaddress.EmailAddress] = (*emailAddressRepository)(nil)
+var _ resolve.Resolver[id.ID, email_address.EmailAddress] = (*emailAddressRepository)(nil)
 
 type emailAddressRepository struct {
 	store
@@ -26,7 +26,7 @@ type emailAddressRepository struct {
 
 // Save validates the model, assigns an ID when it is Nil, and writes the model
 // under its ID, inserting the row when it is missing.
-func (this *emailAddressRepository) Save(ctx context.Context, value emailaddress.EmailAddress) (emailaddress.EmailAddress, error) {
+func (this *emailAddressRepository) Save(ctx context.Context, value email_address.EmailAddress) (email_address.EmailAddress, error) {
 	if value.Id.IsZero() {
 		return this.insert(ctx, value)
 	}
@@ -40,13 +40,13 @@ func (this *emailAddressRepository) Save(ctx context.Context, value emailaddress
 	return saved, err
 }
 
-func (this *emailAddressRepository) insert(ctx context.Context, value emailaddress.EmailAddress) (emailaddress.EmailAddress, error) {
+func (this *emailAddressRepository) insert(ctx context.Context, value email_address.EmailAddress) (email_address.EmailAddress, error) {
 	if value.Id.IsZero() {
 		value.Id = id.Random()
 	}
 
 	if err := value.Validate(); err != nil {
-		return emailaddress.EmailAddress{}, err
+		return email_address.EmailAddress{}, err
 	}
 
 	err := this.withTx(ctx, func(q database.Querier) error {
@@ -58,19 +58,19 @@ func (this *emailAddressRepository) insert(ctx context.Context, value emailaddre
 	})
 
 	if err != nil {
-		return emailaddress.EmailAddress{}, err
+		return email_address.EmailAddress{}, err
 	}
 
 	return value, nil
 }
 
-func (this *emailAddressRepository) update(ctx context.Context, value emailaddress.EmailAddress) (emailaddress.EmailAddress, error) {
+func (this *emailAddressRepository) update(ctx context.Context, value email_address.EmailAddress) (email_address.EmailAddress, error) {
 	if value.Id.IsZero() {
-		return emailaddress.EmailAddress{}, errInvalidIdFn("EmailAddress id is not assigned")
+		return email_address.EmailAddress{}, errInvalidIdFn("EmailAddress id is not assigned")
 	}
 
 	if err := value.Validate(); err != nil {
-		return emailaddress.EmailAddress{}, err
+		return email_address.EmailAddress{}, err
 	}
 
 	err := this.withTx(ctx, func(q database.Querier) error {
@@ -82,18 +82,18 @@ func (this *emailAddressRepository) update(ctx context.Context, value emailaddre
 	})
 
 	if errors.Is(err, database.ErrNotFound) {
-		return emailaddress.EmailAddress{}, errNotFoundFn("EmailAddress %s", value.Id)
+		return email_address.EmailAddress{}, errNotFoundFn("EmailAddress %s", value.Id)
 	}
 
 	if err != nil {
-		return emailaddress.EmailAddress{}, err
+		return email_address.EmailAddress{}, err
 	}
 
 	return value, nil
 }
 
 // Get reads a EmailAddress by ID, resolves its references, and validates the result.
-func (this *emailAddressRepository) Get(ctx context.Context, key id.ID) (emailaddress.EmailAddress, error) {
+func (this *emailAddressRepository) Get(ctx context.Context, key id.ID) (email_address.EmailAddress, error) {
 	return readEmailAddress(ctx, this.db, this.dialect, key)
 }
 
@@ -110,12 +110,12 @@ func (this *emailAddressRepository) Delete(ctx context.Context, key id.ID) error
 	return err
 }
 
-// Resolve implements the emailaddress.Resolver interface.
-func (this *emailAddressRepository) Resolve(key id.ID) (emailaddress.EmailAddress, error) {
+// Resolve implements the email_address.Resolver interface.
+func (this *emailAddressRepository) Resolve(key id.ID) (email_address.EmailAddress, error) {
 	return this.Get(context.Background(), key)
 }
 
-func (this *emailAddressRepository) requireRefs(ctx context.Context, q database.Querier, value emailaddress.EmailAddress) error {
+func (this *emailAddressRepository) requireRefs(ctx context.Context, q database.Querier, value email_address.EmailAddress) error {
 	if value.Labels.Defined() {
 		for _, referenced := range value.Labels.Get() {
 			if _, err := database.GetLabel(ctx, q, this.dialect, referenced.Id); err != nil {
@@ -132,18 +132,18 @@ func (this *emailAddressRepository) requireRefs(ctx context.Context, q database.
 }
 
 // readEmailAddress reads a EmailAddress by ID, resolves its references, and validates it.
-func readEmailAddress(ctx context.Context, q database.Querier, d database.Dialect, key id.ID) (emailaddress.EmailAddress, error) {
+func readEmailAddress(ctx context.Context, q database.Querier, d database.Dialect, key id.ID) (email_address.EmailAddress, error) {
 	row, err := database.GetEmailAddress(ctx, q, d, key)
 
 	if errors.Is(err, database.ErrNotFound) {
-		return emailaddress.EmailAddress{}, errNotFoundFn("EmailAddress %s", key)
+		return email_address.EmailAddress{}, errNotFoundFn("EmailAddress %s", key)
 	}
 
 	if err != nil {
-		return emailaddress.EmailAddress{}, err
+		return email_address.EmailAddress{}, err
 	}
 
-	actual := emailaddress.EmailAddress{
+	actual := email_address.EmailAddress{
 		Id:           row.Id,
 		Address:      row.Address,
 		Name:         row.Name,
@@ -160,7 +160,7 @@ func readEmailAddress(ctx context.Context, q database.Querier, d database.Dialec
 			value, err := readLabel(ctx, q, d, referenced)
 
 			if err != nil {
-				return emailaddress.EmailAddress{}, err
+				return email_address.EmailAddress{}, err
 			}
 
 			labelsValues = append(labelsValues, value)
@@ -170,14 +170,14 @@ func readEmailAddress(ctx context.Context, q database.Querier, d database.Dialec
 	}
 
 	if err := actual.Validate(); err != nil {
-		return emailaddress.EmailAddress{}, errInvalidStoredFn("EmailAddress %s: %w", key, err)
+		return email_address.EmailAddress{}, errInvalidStoredFn("EmailAddress %s: %w", key, err)
 	}
 
 	return actual, nil
 }
 
 // mailingAddressRepository is the MailingAddress operations reachable through Repository.MailingAddress.
-var _ resolve.Resolver[id.ID, mailingaddress.MailingAddress] = (*mailingAddressRepository)(nil)
+var _ resolve.Resolver[id.ID, mailing_address.MailingAddress] = (*mailingAddressRepository)(nil)
 
 type mailingAddressRepository struct {
 	store
@@ -185,7 +185,7 @@ type mailingAddressRepository struct {
 
 // Save validates the model, assigns an ID when it is Nil, and writes the model
 // under its ID, inserting the row when it is missing.
-func (this *mailingAddressRepository) Save(ctx context.Context, value mailingaddress.MailingAddress) (mailingaddress.MailingAddress, error) {
+func (this *mailingAddressRepository) Save(ctx context.Context, value mailing_address.MailingAddress) (mailing_address.MailingAddress, error) {
 	if value.Id.IsZero() {
 		return this.insert(ctx, value)
 	}
@@ -199,13 +199,13 @@ func (this *mailingAddressRepository) Save(ctx context.Context, value mailingadd
 	return saved, err
 }
 
-func (this *mailingAddressRepository) insert(ctx context.Context, value mailingaddress.MailingAddress) (mailingaddress.MailingAddress, error) {
+func (this *mailingAddressRepository) insert(ctx context.Context, value mailing_address.MailingAddress) (mailing_address.MailingAddress, error) {
 	if value.Id.IsZero() {
 		value.Id = id.Random()
 	}
 
 	if err := value.Validate(); err != nil {
-		return mailingaddress.MailingAddress{}, err
+		return mailing_address.MailingAddress{}, err
 	}
 
 	err := this.withTx(ctx, func(q database.Querier) error {
@@ -217,19 +217,19 @@ func (this *mailingAddressRepository) insert(ctx context.Context, value mailinga
 	})
 
 	if err != nil {
-		return mailingaddress.MailingAddress{}, err
+		return mailing_address.MailingAddress{}, err
 	}
 
 	return value, nil
 }
 
-func (this *mailingAddressRepository) update(ctx context.Context, value mailingaddress.MailingAddress) (mailingaddress.MailingAddress, error) {
+func (this *mailingAddressRepository) update(ctx context.Context, value mailing_address.MailingAddress) (mailing_address.MailingAddress, error) {
 	if value.Id.IsZero() {
-		return mailingaddress.MailingAddress{}, errInvalidIdFn("MailingAddress id is not assigned")
+		return mailing_address.MailingAddress{}, errInvalidIdFn("MailingAddress id is not assigned")
 	}
 
 	if err := value.Validate(); err != nil {
-		return mailingaddress.MailingAddress{}, err
+		return mailing_address.MailingAddress{}, err
 	}
 
 	err := this.withTx(ctx, func(q database.Querier) error {
@@ -241,18 +241,18 @@ func (this *mailingAddressRepository) update(ctx context.Context, value mailinga
 	})
 
 	if errors.Is(err, database.ErrNotFound) {
-		return mailingaddress.MailingAddress{}, errNotFoundFn("MailingAddress %s", value.Id)
+		return mailing_address.MailingAddress{}, errNotFoundFn("MailingAddress %s", value.Id)
 	}
 
 	if err != nil {
-		return mailingaddress.MailingAddress{}, err
+		return mailing_address.MailingAddress{}, err
 	}
 
 	return value, nil
 }
 
 // Get reads a MailingAddress by ID, resolves its references, and validates the result.
-func (this *mailingAddressRepository) Get(ctx context.Context, key id.ID) (mailingaddress.MailingAddress, error) {
+func (this *mailingAddressRepository) Get(ctx context.Context, key id.ID) (mailing_address.MailingAddress, error) {
 	return readMailingAddress(ctx, this.db, this.dialect, key)
 }
 
@@ -269,12 +269,12 @@ func (this *mailingAddressRepository) Delete(ctx context.Context, key id.ID) err
 	return err
 }
 
-// Resolve implements the mailingaddress.Resolver interface.
-func (this *mailingAddressRepository) Resolve(key id.ID) (mailingaddress.MailingAddress, error) {
+// Resolve implements the mailing_address.Resolver interface.
+func (this *mailingAddressRepository) Resolve(key id.ID) (mailing_address.MailingAddress, error) {
 	return this.Get(context.Background(), key)
 }
 
-func (this *mailingAddressRepository) requireRefs(ctx context.Context, q database.Querier, value mailingaddress.MailingAddress) error {
+func (this *mailingAddressRepository) requireRefs(ctx context.Context, q database.Querier, value mailing_address.MailingAddress) error {
 	if value.Subdivision.Defined() {
 		if _, err := database.GetCountrySubdivision(ctx, q, this.dialect, value.Subdivision.Get().Id); err != nil {
 			if errors.Is(err, database.ErrNotFound) {
@@ -309,18 +309,18 @@ func (this *mailingAddressRepository) requireRefs(ctx context.Context, q databas
 }
 
 // readMailingAddress reads a MailingAddress by ID, resolves its references, and validates it.
-func readMailingAddress(ctx context.Context, q database.Querier, d database.Dialect, key id.ID) (mailingaddress.MailingAddress, error) {
+func readMailingAddress(ctx context.Context, q database.Querier, d database.Dialect, key id.ID) (mailing_address.MailingAddress, error) {
 	row, err := database.GetMailingAddress(ctx, q, d, key)
 
 	if errors.Is(err, database.ErrNotFound) {
-		return mailingaddress.MailingAddress{}, errNotFoundFn("MailingAddress %s", key)
+		return mailing_address.MailingAddress{}, errNotFoundFn("MailingAddress %s", key)
 	}
 
 	if err != nil {
-		return mailingaddress.MailingAddress{}, err
+		return mailing_address.MailingAddress{}, err
 	}
 
-	actual := mailingaddress.MailingAddress{
+	actual := mailing_address.MailingAddress{
 		Id:                row.Id,
 		Name:              row.Name,
 		Organization:      row.Organization,
@@ -338,7 +338,7 @@ func readMailingAddress(ctx context.Context, q database.Querier, d database.Dial
 		subdivisionValue, err := readCountrySubdivision(ctx, q, d, row.SubdivisionId.Get())
 
 		if err != nil {
-			return mailingaddress.MailingAddress{}, err
+			return mailing_address.MailingAddress{}, err
 		}
 
 		actual.Subdivision = optioner.Some(subdivisionValue)
@@ -347,7 +347,7 @@ func readMailingAddress(ctx context.Context, q database.Querier, d database.Dial
 	countryValue, err := readCountry(ctx, q, d, row.CountryId)
 
 	if err != nil {
-		return mailingaddress.MailingAddress{}, err
+		return mailing_address.MailingAddress{}, err
 	}
 
 	actual.Country = countryValue
@@ -361,7 +361,7 @@ func readMailingAddress(ctx context.Context, q database.Querier, d database.Dial
 			value, err := readLabel(ctx, q, d, referenced)
 
 			if err != nil {
-				return mailingaddress.MailingAddress{}, err
+				return mailing_address.MailingAddress{}, err
 			}
 
 			labelsValues = append(labelsValues, value)
@@ -375,7 +375,7 @@ func readMailingAddress(ctx context.Context, q database.Querier, d database.Dial
 	actual.DeliveryInstructions = row.DeliveryInstructions
 
 	if err := actual.Validate(); err != nil {
-		return mailingaddress.MailingAddress{}, errInvalidStoredFn("MailingAddress %s: %w", key, err)
+		return mailing_address.MailingAddress{}, errInvalidStoredFn("MailingAddress %s: %w", key, err)
 	}
 
 	return actual, nil

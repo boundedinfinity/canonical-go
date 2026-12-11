@@ -1,7 +1,7 @@
-// Package iso3166 implements the ISO 3166-1 entity.
+// Package iso_3166 implements the ISO 3166-1 entity.
 //
 // Source of truth: canonical-entities/docs/specifications/iso/iso-3166.md
-package iso3166
+package iso_3166
 
 import (
 	"encoding/json"

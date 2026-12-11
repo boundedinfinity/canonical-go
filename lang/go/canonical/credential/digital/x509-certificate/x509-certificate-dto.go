@@ -1,4 +1,4 @@
-package x509certificate
+package x509_certificate
 
 // Source of truth: canonical-entities/docs/credential/digital/x509-certificate.md,
 // docs/global-notes/dto.md

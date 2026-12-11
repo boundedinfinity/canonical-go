@@ -37,7 +37,7 @@ type AngleUnit struct {
 	Id          id.ID                                    `json:"id"`
 	Name        optioner.Option[string]                  `json:"name,omitzero"`
 	Description optioner.Option[description.Description] `json:"description,omitzero"`
-	IEEE        optioner.Option[ieee2601.IEEE2601]       `json:"ieee-260-1,omitzero"`
+	IEEE        optioner.Option[ieee_260_1.IEEE2601]     `json:"ieee-260-1,omitzero"`
 	UCUM        optioner.Option[ucum.UCUM]               `json:"ucum,omitzero"`
 }
 
@@ -187,7 +187,7 @@ func (this *AngleUnit) UnmarshalJSON(data []byte) error {
 func NewAngleUnit(
 	name optioner.Option[string],
 	desc optioner.Option[description.Description],
-	ieee optioner.Option[ieee2601.IEEE2601],
+	ieee optioner.Option[ieee_260_1.IEEE2601],
 	ucumUnit optioner.Option[ucum.UCUM],
 ) (AngleUnit, error) {
 	unit := AngleUnit{
@@ -210,7 +210,7 @@ func NewAngleUnit(
 func MustNewAngleUnit(
 	name optioner.Option[string],
 	desc optioner.Option[description.Description],
-	ieee optioner.Option[ieee2601.IEEE2601],
+	ieee optioner.Option[ieee_260_1.IEEE2601],
 	ucumUnit optioner.Option[ucum.UCUM],
 ) AngleUnit {
 	unit, err := NewAngleUnit(name, desc, ieee, ucumUnit)

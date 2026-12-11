@@ -1,4 +1,4 @@
-package iso639
+package iso_639
 
 // Source of truth: the ## Notes section of
 // canonical-entities/docs/specifications/iso/iso-639.md
@@ -46,7 +46,7 @@ func mustLoadISO639Languages() []ISO639 {
 	var rows []iso639Row
 
 	if err := json.Unmarshal(ISO639JSON, &rows); err != nil {
-		panic(fmt.Errorf("iso639: loading iso-639.json: %w", err))
+		panic(fmt.Errorf("iso_639: loading iso-639.json: %w", err))
 	}
 
 	languages := make([]ISO639, len(rows))

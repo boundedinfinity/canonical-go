@@ -296,8 +296,8 @@ func (this PersonDto) ToModel(
 	lengthUnits resolve.Resolver[id.ID, length.LengthUnit],
 	massUnits resolve.Resolver[id.ID, mass.MassUnit],
 	languages resolve.Resolver[id.ID, language.Language],
-	emailAddresses resolve.Resolver[id.ID, emailaddress.EmailAddress],
-	mailingAddresses resolve.Resolver[id.ID, mailingaddress.MailingAddress],
+	emailAddresses resolve.Resolver[id.ID, email_address.EmailAddress],
+	mailingAddresses resolve.Resolver[id.ID, mailing_address.MailingAddress],
 	labels resolve.Resolver[id.ID, label.Label],
 ) (Person, error) {
 	if err := this.Validate(); err != nil {
@@ -448,7 +448,7 @@ func languageIds(languages []language.Language) []id.ID {
 	return ids
 }
 
-func emailAddressIds(addresses []emailaddress.EmailAddress) []id.ID {
+func emailAddressIds(addresses []email_address.EmailAddress) []id.ID {
 	ids := make([]id.ID, len(addresses))
 
 	for i, a := range addresses {
@@ -458,7 +458,7 @@ func emailAddressIds(addresses []emailaddress.EmailAddress) []id.ID {
 	return ids
 }
 
-func mailingAddressIds(addresses []mailingaddress.MailingAddress) []id.ID {
+func mailingAddressIds(addresses []mailing_address.MailingAddress) []id.ID {
 	ids := make([]id.ID, len(addresses))
 
 	for i, a := range addresses {

@@ -1,4 +1,4 @@
-package hl7language
+package hl7_language
 
 // Source of truth: canonical-entities/docs/specifications/hl7/hl7-language.md,
 // docs/global-notes/dto.md

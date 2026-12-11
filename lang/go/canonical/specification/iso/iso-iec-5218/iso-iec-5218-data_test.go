@@ -1,4 +1,4 @@
-package isoiec5218_test
+package iso_iec_5218_test
 
 import (
 	"testing"
@@ -14,7 +14,7 @@ const dataFile = "iso-iec-5218.json"
 // diverges from the spec's dataset. Regenerate it with
 // `go generate ./lang/go/canonical/specification/...`.
 func Test_data_loads(t *testing.T) {
-	codes := isoiec5218.ISOIEC5218s
+	codes := iso_iec_5218.ISOIEC5218s
 
 	require.Len(t, codes, 4)
 

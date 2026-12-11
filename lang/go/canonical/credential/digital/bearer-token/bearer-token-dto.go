@@ -1,4 +1,4 @@
-package bearertoken
+package bearer_token
 
 // Source of truth: canonical-entities/docs/credential/digital/bearer-token.md,
 // docs/global-notes/dto.md

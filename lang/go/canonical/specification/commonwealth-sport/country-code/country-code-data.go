@@ -1,4 +1,4 @@
-package countrycode
+package country_code
 
 // Source of truth: the reference data linked from
 // canonical-entities/docs/specifications/commonwealth-sport/country-code.md
@@ -32,7 +32,7 @@ func mustLoadCountryCodes() []CountryCode {
 	var rows []countryCodeRow
 
 	if err := json.Unmarshal(CountryCodeJSON, &rows); err != nil {
-		panic(fmt.Errorf("countrycode: loading country-code.json: %w", err))
+		panic(fmt.Errorf("country_code: loading country-code.json: %w", err))
 	}
 
 	codes := make([]CountryCode, len(rows))

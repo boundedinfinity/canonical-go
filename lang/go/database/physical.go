@@ -51,7 +51,7 @@ func CreateDriverLicenseTables(ctx context.Context, q Querier, d Dialect) error 
 
 // InsertDriverLicense writes a DriverLicense. The caller must supply an ID and
 // the issuing country must already be stored.
-func InsertDriverLicense(ctx context.Context, q Querier, d Dialect, value driverlicense.DriverLicense) error {
+func InsertDriverLicense(ctx context.Context, q Querier, d Dialect, value driver_license.DriverLicense) error {
 	if err := requireId(value.Id, "driver_license id"); err != nil {
 		return err
 	}
@@ -62,7 +62,7 @@ func InsertDriverLicense(ctx context.Context, q Querier, d Dialect, value driver
 }
 
 // UpdateDriverLicense rewrites a DriverLicense by ID.
-func UpdateDriverLicense(ctx context.Context, q Querier, d Dialect, value driverlicense.DriverLicense) error {
+func UpdateDriverLicense(ctx context.Context, q Querier, d Dialect, value driver_license.DriverLicense) error {
 	if err := requireId(value.Id, "driver_license id"); err != nil {
 		return err
 	}
@@ -84,7 +84,7 @@ func UpdateDriverLicense(ctx context.Context, q Querier, d Dialect, value driver
 
 // UpsertDriverLicense writes a DriverLicense by ID, inserting it when the row is
 // missing.
-func UpsertDriverLicense(ctx context.Context, q Querier, d Dialect, value driverlicense.DriverLicense) error {
+func UpsertDriverLicense(ctx context.Context, q Querier, d Dialect, value driver_license.DriverLicense) error {
 	if err := requireId(value.Id, "driver_license id"); err != nil {
 		return err
 	}

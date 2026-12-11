@@ -1,4 +1,4 @@
-package hl7language_test
+package hl7_language_test
 
 import (
 	"testing"
@@ -14,7 +14,7 @@ const dataFile = "hl7-language.json"
 // diverges from the spec's dataset. Regenerate it with
 // `go generate ./lang/go/canonical/specification/...`.
 func Test_data_loads(t *testing.T) {
-	languages := hl7language.HL7Languages
+	languages := hl7_language.HL7Languages
 
 	require.Len(t, languages, 485)
 

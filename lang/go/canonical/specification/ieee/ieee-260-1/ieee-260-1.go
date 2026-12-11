@@ -1,7 +1,7 @@
-// Package ieee2601 implements the IEEE2601 data type.
+// Package ieee_260_1 implements the IEEE2601 data type.
 //
 // Source of truth: canonical-entities/docs/specifications/ieee/ieee-260-1.md
-package ieee2601
+package ieee_260_1
 
 import (
 	"encoding/json"

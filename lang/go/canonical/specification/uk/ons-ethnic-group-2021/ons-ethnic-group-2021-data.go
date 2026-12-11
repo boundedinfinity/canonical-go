@@ -1,4 +1,4 @@
-package onsethnicgroup2021
+package ons_ethnic_group_2021
 
 // Source of truth: the ## References section of
 // canonical-entities/docs/specifications/uk/ons-ethnic-group-2021.md
@@ -50,7 +50,7 @@ func mustLoadONSERows() []onseRow {
 	var rows []onseRow
 
 	if err := json.Unmarshal(ONSEthnicGroup2021JSON, &rows); err != nil {
-		panic(fmt.Errorf("onsethnicgroup2021: loading ons-ethnic-group-2021.json: %w", err))
+		panic(fmt.Errorf("ons_ethnic_group_2021: loading ons-ethnic-group-2021.json: %w", err))
 	}
 
 	return rows
@@ -87,7 +87,7 @@ func loadONSEthnicGroup2021s(rows []onseRow) []ONSEthnicGroup2021 {
 		}
 
 		if err := group.Validate(); err != nil {
-			panic(fmt.Errorf("onsethnicgroup2021: loading ons-ethnic-group-2021.json: %w", err))
+			panic(fmt.Errorf("ons_ethnic_group_2021: loading ons-ethnic-group-2021.json: %w", err))
 		}
 
 		groups[i] = group

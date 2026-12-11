@@ -1,4 +1,4 @@
-package identityprovider
+package identity_provider
 
 // Source of truth: canonical-entities/docs/identity/identity-provider.md,
 // docs/global-notes/dto.md

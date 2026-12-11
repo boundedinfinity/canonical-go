@@ -1,15 +1,15 @@
-// Package iso31662 implements the ISO31662 data type, and the catalog of
+// Package iso_3166_2 implements the ISO31662 data type, and the catalog of
 // entries in iso-3166-2.json.
 //
 // Source of truth: canonical-entities/docs/specifications/iso/iso-3166-2.md
-package iso31662
+package iso_3166_2
 
 import (
 	"encoding/json"
 	"regexp"
 
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/id"
-	iso3166 "github.com/boundedinfinity/canonical-go/lang/go/canonical/specification/iso/iso-3166"
+	iso_3166 "github.com/boundedinfinity/canonical-go/lang/go/canonical/specification/iso/iso-3166"
 	"github.com/boundedinfinity/canonical-go/lang/go/validation"
 	"github.com/boundedinfinity/go-commoner/errorer"
 	"github.com/boundedinfinity/go-commoner/functional/optioner"
@@ -65,7 +65,7 @@ var (
 type ISO31662 struct {
 	Id            id.ID                     `json:"id"`
 	Code          string                    `json:"code"`
-	Country       iso3166.ISO3166           `json:"country"`
+	Country       iso_3166.ISO3166          `json:"country"`
 	Name          string                    `json:"name"`
 	Category      optioner.Option[string]   `json:"category,omitzero"`
 	Parent        optioner.Option[ISO31662] `json:"parent,omitzero"`
@@ -193,7 +193,7 @@ func (this *ISO31662) UnmarshalJSON(data []byte) error {
 // Parent, AlternateCode, or PreviousCode. Set any of those on the result and
 // call Validate if they are needed. Code must be one of the codes in
 // iso-3166-2.json and name must be that entry's name.
-func NewISO31662(code string, country iso3166.ISO3166, name string) (ISO31662, error) {
+func NewISO31662(code string, country iso_3166.ISO3166, name string) (ISO31662, error) {
 	iso := ISO31662{
 		Id:      id.Random(),
 		Code:    code,
@@ -209,7 +209,7 @@ func NewISO31662(code string, country iso3166.ISO3166, name string) (ISO31662, e
 }
 
 // MustNewISO31662 is like NewISO31662 but panics if the ISO31662 is invalid.
-func MustNewISO31662(code string, country iso3166.ISO3166, name string) ISO31662 {
+func MustNewISO31662(code string, country iso_3166.ISO3166, name string) ISO31662 {
 	iso, err := NewISO31662(code, country, name)
 
 	if err != nil {

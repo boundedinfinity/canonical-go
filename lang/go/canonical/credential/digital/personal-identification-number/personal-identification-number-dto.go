@@ -1,4 +1,4 @@
-package personalidentificationnumber
+package personal_identification_number
 
 // Source of truth: canonical-entities/docs/credential/digital/personal-identification-number.md,
 // docs/global-notes/dto.md

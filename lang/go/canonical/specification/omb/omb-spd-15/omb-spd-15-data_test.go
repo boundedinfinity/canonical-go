@@ -1,8 +1,8 @@
-package ombspd15_test
+package omb_spd_15_test
 
 import (
 	"encoding/json"
-	ombspd15 "github.com/boundedinfinity/canonical-go/lang/go/canonical/specification/omb/omb-spd-15"
+	omb_spd_15 "github.com/boundedinfinity/canonical-go/lang/go/canonical/specification/omb/omb-spd-15"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -19,15 +19,15 @@ func Test_data_matches_file(t *testing.T) {
 	}
 
 	var rows []row
-	require.NoError(t, json.Unmarshal(ombspd15.OMBSPD15JSON, &rows))
+	require.NoError(t, json.Unmarshal(omb_spd_15.OMBSPD15JSON, &rows))
 
 	require.Len(t, rows, 7)
-	require.Len(t, ombspd15.OMBSPD15s, len(rows))
+	require.Len(t, omb_spd_15.OMBSPD15s, len(rows))
 
 	names := map[string]bool{}
 	definitions := map[string]bool{}
 
-	for i, category := range ombspd15.OMBSPD15s {
+	for i, category := range omb_spd_15.OMBSPD15s {
 		assert.False(t, category.Id.IsZero(), "entry %d has a generated id", i)
 		assert.Equal(t, rows[i].Name, category.Name)
 		assert.Equal(t, rows[i].Definition, category.Definition)

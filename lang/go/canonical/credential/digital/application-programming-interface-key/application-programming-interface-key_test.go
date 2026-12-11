@@ -1,4 +1,4 @@
-package applicationprogramminginterfacekey_test
+package application_programming_interface_key_test
 
 import (
 	"encoding/json"
@@ -15,8 +15,8 @@ import (
 
 const secret = "sk_live_9f8e7d6c5b4a"
 
-func valid(fn func(*applicationprogramminginterfacekey.ApplicationProgrammingInterfaceKey)) applicationprogramminginterfacekey.ApplicationProgrammingInterfaceKey {
-	value := applicationprogramminginterfacekey.ApplicationProgrammingInterfaceKey{Key: secret}
+func valid(fn func(*application_programming_interface_key.ApplicationProgrammingInterfaceKey)) application_programming_interface_key.ApplicationProgrammingInterfaceKey {
+	value := application_programming_interface_key.ApplicationProgrammingInterfaceKey{Key: secret}
 	fn(&value)
 	return value
 }
@@ -24,24 +24,24 @@ func valid(fn func(*applicationprogramminginterfacekey.ApplicationProgrammingInt
 func Test_ApplicationProgrammingInterfaceKey_Validate(t *testing.T) {
 	tcs := []struct {
 		name  string
-		input applicationprogramminginterfacekey.ApplicationProgrammingInterfaceKey
+		input application_programming_interface_key.ApplicationProgrammingInterfaceKey
 		errs  []error
 	}{
-		{name: "key only", input: valid(func(*applicationprogramminginterfacekey.ApplicationProgrammingInterfaceKey) {})},
-		{name: "all fields", input: valid(func(k *applicationprogramminginterfacekey.ApplicationProgrammingInterfaceKey) {
+		{name: "key only", input: valid(func(*application_programming_interface_key.ApplicationProgrammingInterfaceKey) {})},
+		{name: "all fields", input: valid(func(k *application_programming_interface_key.ApplicationProgrammingInterfaceKey) {
 			k.URL = optioner.Some(url.MustParse("https://api.example.com/"))
 			k.Description = optioner.Some(description.Description("Reporting client"))
 		})},
-		{name: "key of 1024", input: valid(func(k *applicationprogramminginterfacekey.ApplicationProgrammingInterfaceKey) {
+		{name: "key of 1024", input: valid(func(k *application_programming_interface_key.ApplicationProgrammingInterfaceKey) {
 			k.Key = strings.Repeat("a", 1024)
 		})},
-		{name: "key empty", input: valid(func(k *applicationprogramminginterfacekey.ApplicationProgrammingInterfaceKey) { k.Key = "" }), errs: []error{applicationprogramminginterfacekey.ErrKey}},
-		{name: "key of 1025", input: valid(func(k *applicationprogramminginterfacekey.ApplicationProgrammingInterfaceKey) {
+		{name: "key empty", input: valid(func(k *application_programming_interface_key.ApplicationProgrammingInterfaceKey) { k.Key = "" }), errs: []error{application_programming_interface_key.ErrKey}},
+		{name: "key of 1025", input: valid(func(k *application_programming_interface_key.ApplicationProgrammingInterfaceKey) {
 			k.Key = strings.Repeat("a", 1025)
-		}), errs: []error{applicationprogramminginterfacekey.ErrKey}},
-		{name: "url invalid", input: valid(func(k *applicationprogramminginterfacekey.ApplicationProgrammingInterfaceKey) {
+		}), errs: []error{application_programming_interface_key.ErrKey}},
+		{name: "url invalid", input: valid(func(k *application_programming_interface_key.ApplicationProgrammingInterfaceKey) {
 			k.URL = optioner.Some(url.URL("nope"))
-		}), errs: []error{applicationprogramminginterfacekey.ErrUrl}},
+		}), errs: []error{application_programming_interface_key.ErrUrl}},
 	}
 
 	for _, tc := range tcs {
@@ -49,7 +49,7 @@ func Test_ApplicationProgrammingInterfaceKey_Validate(t *testing.T) {
 			err := tc.input.Validate()
 
 			if len(tc.errs) > 0 {
-				assert.ErrorIs(tt, err, applicationprogramminginterfacekey.ErrInvalid)
+				assert.ErrorIs(tt, err, application_programming_interface_key.ErrInvalid)
 
 				for _, e := range tc.errs {
 					assert.ErrorIs(tt, err, e)
@@ -69,18 +69,18 @@ func Test_ApplicationProgrammingInterfaceKey_Validate(t *testing.T) {
 }
 
 func Test_ApplicationProgrammingInterfaceKey_New_and_JSON(t *testing.T) {
-	actual, err := applicationprogramminginterfacekey.New(secret, optioner.None[url.URL](), " Reporting client ")
+	actual, err := application_programming_interface_key.New(secret, optioner.None[url.URL](), " Reporting client ")
 	require.NoError(t, err)
 	assert.False(t, actual.Id.IsZero())
 	// The key is kept exactly as issued.
 	assert.Equal(t, secret, actual.Key)
 	assert.Equal(t, optioner.Some(description.Description("Reporting client")), actual.Description)
 
-	_, err = applicationprogramminginterfacekey.New("", optioner.None[url.URL](), "")
-	assert.ErrorIs(t, err, applicationprogramminginterfacekey.ErrKey)
+	_, err = application_programming_interface_key.New("", optioner.None[url.URL](), "")
+	assert.ErrorIs(t, err, application_programming_interface_key.ErrKey)
 
 	assert.Panics(t, func() {
-		applicationprogramminginterfacekey.MustNew("", optioner.None[url.URL](), "")
+		application_programming_interface_key.MustNew("", optioner.None[url.URL](), "")
 	})
 
 	raw, err := json.Marshal(actual)
@@ -92,7 +92,7 @@ func Test_ApplicationProgrammingInterfaceKey_New_and_JSON(t *testing.T) {
 	assert.Contains(t, fields, "description")
 	assert.NotContains(t, fields, "url")
 
-	var decoded applicationprogramminginterfacekey.ApplicationProgrammingInterfaceKey
+	var decoded application_programming_interface_key.ApplicationProgrammingInterfaceKey
 	require.NoError(t, json.Unmarshal(raw, &decoded))
 	assert.Equal(t, actual, decoded)
 

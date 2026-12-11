@@ -1,4 +1,4 @@
-package identityprovider
+package identity_provider
 
 // Source of truth: the data file linked from
 // canonical-entities/docs/identity/identity-provider.md
@@ -23,7 +23,7 @@ func mustLoadIdentityProviders() []IdentityProvider {
 	var dtos []IdentityProviderDto
 
 	if err := json.Unmarshal(IdentityProviderJSON, &dtos); err != nil {
-		panic(fmt.Errorf("identityprovider: loading identity providers: %w", err))
+		panic(fmt.Errorf("identity_provider: loading identity providers: %w", err))
 	}
 
 	values := make([]IdentityProvider, len(dtos))
@@ -32,7 +32,7 @@ func mustLoadIdentityProviders() []IdentityProvider {
 		value, err := dto.ToModel()
 
 		if err != nil {
-			panic(fmt.Errorf("identityprovider: loading identity provider %d: %w", i, err))
+			panic(fmt.Errorf("identity_provider: loading identity provider %d: %w", i, err))
 		}
 
 		values[i] = value

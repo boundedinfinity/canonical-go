@@ -1,7 +1,7 @@
-// Package driverlicense implements the Driver License entity.
+// Package driver_license implements the Driver License entity.
 //
 // Source of truth: canonical-entities/docs/credential/physical/driver-license.md
-package driverlicense
+package driver_license
 
 import (
 	"encoding/json"

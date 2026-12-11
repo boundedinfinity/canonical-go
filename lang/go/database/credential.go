@@ -75,7 +75,7 @@ func CreateAccessTokenTables(ctx context.Context, q Querier, d Dialect) error {
 
 // InsertAccessToken writes an AccessToken. The caller must supply an ID; every
 // reference must already be stored.
-func InsertAccessToken(ctx context.Context, q Querier, d Dialect, value accesstoken.AccessToken) error {
+func InsertAccessToken(ctx context.Context, q Querier, d Dialect, value access_token.AccessToken) error {
 	if err := requireId(value.Id, "access_token id"); err != nil {
 		return err
 	}
@@ -98,7 +98,7 @@ func InsertAccessToken(ctx context.Context, q Querier, d Dialect, value accessto
 }
 
 // UpdateAccessToken rewrites an AccessToken by ID, replacing its child rows.
-func UpdateAccessToken(ctx context.Context, q Querier, d Dialect, value accesstoken.AccessToken) error {
+func UpdateAccessToken(ctx context.Context, q Querier, d Dialect, value access_token.AccessToken) error {
 	if err := requireId(value.Id, "access_token id"); err != nil {
 		return err
 	}
@@ -128,7 +128,7 @@ func UpdateAccessToken(ctx context.Context, q Querier, d Dialect, value accessto
 
 // UpsertAccessToken writes an AccessToken by ID, inserting it when the row is
 // missing.
-func UpsertAccessToken(ctx context.Context, q Querier, d Dialect, value accesstoken.AccessToken) error {
+func UpsertAccessToken(ctx context.Context, q Querier, d Dialect, value access_token.AccessToken) error {
 	if err := requireId(value.Id, "access_token id"); err != nil {
 		return err
 	}
@@ -246,7 +246,7 @@ func CreateBearerTokenTables(ctx context.Context, q Querier, d Dialect) error {
 
 // InsertBearerToken writes a BearerToken. The caller must supply an ID; every
 // reference must already be stored.
-func InsertBearerToken(ctx context.Context, q Querier, d Dialect, value bearertoken.BearerToken) error {
+func InsertBearerToken(ctx context.Context, q Querier, d Dialect, value bearer_token.BearerToken) error {
 	if err := requireId(value.Id, "bearer_token id"); err != nil {
 		return err
 	}
@@ -259,7 +259,7 @@ func InsertBearerToken(ctx context.Context, q Querier, d Dialect, value bearerto
 }
 
 // UpdateBearerToken rewrites a BearerToken by ID, replacing its child rows.
-func UpdateBearerToken(ctx context.Context, q Querier, d Dialect, value bearertoken.BearerToken) error {
+func UpdateBearerToken(ctx context.Context, q Querier, d Dialect, value bearer_token.BearerToken) error {
 	if err := requireId(value.Id, "bearer_token id"); err != nil {
 		return err
 	}
@@ -279,7 +279,7 @@ func UpdateBearerToken(ctx context.Context, q Querier, d Dialect, value bearerto
 
 // UpsertBearerToken writes a BearerToken by ID, inserting it when the row is
 // missing.
-func UpsertBearerToken(ctx context.Context, q Querier, d Dialect, value bearertoken.BearerToken) error {
+func UpsertBearerToken(ctx context.Context, q Querier, d Dialect, value bearer_token.BearerToken) error {
 	if err := requireId(value.Id, "bearer_token id"); err != nil {
 		return err
 	}
@@ -372,7 +372,7 @@ func CreateRefreshTokenTables(ctx context.Context, q Querier, d Dialect) error {
 
 // InsertRefreshToken writes a RefreshToken. The caller must supply an ID; every
 // reference must already be stored.
-func InsertRefreshToken(ctx context.Context, q Querier, d Dialect, value refreshtoken.RefreshToken) error {
+func InsertRefreshToken(ctx context.Context, q Querier, d Dialect, value refresh_token.RefreshToken) error {
 	if err := requireId(value.Id, "refresh_token id"); err != nil {
 		return err
 	}
@@ -385,7 +385,7 @@ func InsertRefreshToken(ctx context.Context, q Querier, d Dialect, value refresh
 }
 
 // UpdateRefreshToken rewrites a RefreshToken by ID, replacing its child rows.
-func UpdateRefreshToken(ctx context.Context, q Querier, d Dialect, value refreshtoken.RefreshToken) error {
+func UpdateRefreshToken(ctx context.Context, q Querier, d Dialect, value refresh_token.RefreshToken) error {
 	if err := requireId(value.Id, "refresh_token id"); err != nil {
 		return err
 	}
@@ -405,7 +405,7 @@ func UpdateRefreshToken(ctx context.Context, q Querier, d Dialect, value refresh
 
 // UpsertRefreshToken writes a RefreshToken by ID, inserting it when the row is
 // missing.
-func UpsertRefreshToken(ctx context.Context, q Querier, d Dialect, value refreshtoken.RefreshToken) error {
+func UpsertRefreshToken(ctx context.Context, q Querier, d Dialect, value refresh_token.RefreshToken) error {
 	if err := requireId(value.Id, "refresh_token id"); err != nil {
 		return err
 	}
@@ -498,7 +498,7 @@ func CreateChallengeDataTables(ctx context.Context, q Querier, d Dialect) error 
 }
 
 // replaceChallengeDataQuestions replaces the Questions child rows, in order.
-func replaceChallengeDataQuestions(ctx context.Context, q Querier, d Dialect, rowid int64, questions []challengequestion.ChallengeQuestion) error {
+func replaceChallengeDataQuestions(ctx context.Context, q Querier, d Dialect, rowid int64, questions []challenge_question.ChallengeQuestion) error {
 	quotedTable, err := d.Quote("challenge_data__questions")
 
 	if err != nil {
@@ -549,7 +549,7 @@ func replaceChallengeDataQuestions(ctx context.Context, q Querier, d Dialect, ro
 }
 
 // readChallengeDataQuestions reads the Questions child rows, in position order.
-func readChallengeDataQuestions(ctx context.Context, q Querier, d Dialect, key id.ID) ([]challengequestion.ChallengeQuestion, error) {
+func readChallengeDataQuestions(ctx context.Context, q Querier, d Dialect, key id.ID) ([]challenge_question.ChallengeQuestion, error) {
 	quotedTable, err := d.Quote("challenge_data__questions")
 
 	if err != nil {
@@ -581,7 +581,7 @@ func readChallengeDataQuestions(ctx context.Context, q Querier, d Dialect, key i
 
 	defer rows.Close()
 
-	var questions []challengequestion.ChallengeQuestion
+	var questions []challenge_question.ChallengeQuestion
 
 	for rows.Next() {
 		var question string
@@ -591,7 +591,7 @@ func readChallengeDataQuestions(ctx context.Context, q Querier, d Dialect, key i
 			return nil, err
 		}
 
-		questions = append(questions, challengequestion.ChallengeQuestion{Question: question, Answer: answer})
+		questions = append(questions, challenge_question.ChallengeQuestion{Question: question, Answer: answer})
 	}
 
 	if err := rows.Err(); err != nil {
@@ -602,7 +602,7 @@ func readChallengeDataQuestions(ctx context.Context, q Querier, d Dialect, key i
 }
 
 // InsertChallengeData writes a ChallengeData. The caller must supply an ID.
-func InsertChallengeData(ctx context.Context, q Querier, d Dialect, value challengequestion.ChallengeData) error {
+func InsertChallengeData(ctx context.Context, q Querier, d Dialect, value challenge_question.ChallengeData) error {
 	if err := requireId(value.Id, "challenge_data id"); err != nil {
 		return err
 	}
@@ -621,7 +621,7 @@ func InsertChallengeData(ctx context.Context, q Querier, d Dialect, value challe
 }
 
 // UpdateChallengeData rewrites a ChallengeData by ID, replacing its child rows.
-func UpdateChallengeData(ctx context.Context, q Querier, d Dialect, value challengequestion.ChallengeData) error {
+func UpdateChallengeData(ctx context.Context, q Querier, d Dialect, value challenge_question.ChallengeData) error {
 	if err := requireId(value.Id, "challenge_data id"); err != nil {
 		return err
 	}
@@ -647,7 +647,7 @@ func UpdateChallengeData(ctx context.Context, q Querier, d Dialect, value challe
 
 // UpsertChallengeData writes a ChallengeData by ID, inserting it when the row is
 // missing.
-func UpsertChallengeData(ctx context.Context, q Querier, d Dialect, value challengequestion.ChallengeData) error {
+func UpsertChallengeData(ctx context.Context, q Querier, d Dialect, value challenge_question.ChallengeData) error {
 	if err := requireId(value.Id, "challenge_data id"); err != nil {
 		return err
 	}
@@ -668,7 +668,7 @@ func UpsertChallengeData(ctx context.Context, q Querier, d Dialect, value challe
 // ChallengeDataRow is a ChallengeData as stored.
 type ChallengeDataRow struct {
 	Id          id.ID
-	Questions   []challengequestion.ChallengeQuestion
+	Questions   []challenge_question.ChallengeQuestion
 	Description optioner.Option[description.Description]
 }
 
@@ -731,7 +731,7 @@ func CreateUsernamePasswordTables(ctx context.Context, q Querier, d Dialect) err
 
 // usernamePasswordReferences returns the two reference IDs of an
 // UsernamePassword.
-func usernamePasswordReferences(value usernamepassword.UsernamePassword) (any, any) {
+func usernamePasswordReferences(value username_password.UsernamePassword) (any, any) {
 	var challengeData any
 	var backupEmail any
 
@@ -748,7 +748,7 @@ func usernamePasswordReferences(value usernamepassword.UsernamePassword) (any, a
 
 // InsertUsernamePassword writes a UsernamePassword. The caller must supply an
 // ID; every reference must already be stored.
-func InsertUsernamePassword(ctx context.Context, q Querier, d Dialect, value usernamepassword.UsernamePassword) error {
+func InsertUsernamePassword(ctx context.Context, q Querier, d Dialect, value username_password.UsernamePassword) error {
 	if err := requireId(value.Id, "username_password id"); err != nil {
 		return err
 	}
@@ -764,7 +764,7 @@ func InsertUsernamePassword(ctx context.Context, q Querier, d Dialect, value use
 
 // UpdateUsernamePassword rewrites a UsernamePassword by ID, replacing its child
 // rows.
-func UpdateUsernamePassword(ctx context.Context, q Querier, d Dialect, value usernamepassword.UsernamePassword) error {
+func UpdateUsernamePassword(ctx context.Context, q Querier, d Dialect, value username_password.UsernamePassword) error {
 	if err := requireId(value.Id, "username_password id"); err != nil {
 		return err
 	}
@@ -786,7 +786,7 @@ func UpdateUsernamePassword(ctx context.Context, q Querier, d Dialect, value use
 
 // UpsertUsernamePassword writes a UsernamePassword by ID, inserting it when the
 // row is missing.
-func UpsertUsernamePassword(ctx context.Context, q Querier, d Dialect, value usernamepassword.UsernamePassword) error {
+func UpsertUsernamePassword(ctx context.Context, q Querier, d Dialect, value username_password.UsernamePassword) error {
 	if err := requireId(value.Id, "username_password id"); err != nil {
 		return err
 	}

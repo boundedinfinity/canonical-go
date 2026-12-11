@@ -1,7 +1,7 @@
-// Package identityprovider implements the Identity Provider entity.
+// Package identity_provider implements the Identity Provider entity.
 //
 // Source of truth: canonical-entities/docs/identity/identity-provider.md
-package identityprovider
+package identity_provider
 
 import (
 	"encoding/json"

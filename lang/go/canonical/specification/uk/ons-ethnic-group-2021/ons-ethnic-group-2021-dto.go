@@ -1,4 +1,4 @@
-package onsethnicgroup2021
+package ons_ethnic_group_2021
 
 // Source of truth: canonical-entities/docs/specifications/uk/ons-ethnic-group-2021.md,
 // docs/global-notes/dto.md

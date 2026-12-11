@@ -1,4 +1,4 @@
-package refreshtoken
+package refresh_token
 
 // Source of truth: canonical-entities/docs/credential/digital/refresh-token.md,
 // docs/global-notes/dto.md

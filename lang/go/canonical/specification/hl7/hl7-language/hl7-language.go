@@ -1,7 +1,7 @@
-// Package hl7language implements the HL7Language data type.
+// Package hl7_language implements the HL7Language data type.
 //
 // Source of truth: canonical-entities/docs/specifications/hl7/hl7-language.md
-package hl7language
+package hl7_language
 
 import (
 	"encoding/json"

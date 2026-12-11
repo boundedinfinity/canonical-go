@@ -28,7 +28,7 @@ func Test_Credential_Tokens_CRUD(t *testing.T) {
 			issued := optioner.Some(modeltime.MustParseDateTime("2024-01-01T00:00:00Z"))
 			expires := optioner.Some(modeltime.MustParseDateTime("2024-01-01T01:00:00Z"))
 
-			access := accesstoken.MustNew("ya29.token", issued, expires, []string{"read", "write"}, optioner.None[url.URL](), "")
+			access := access_token.MustNew("ya29.token", issued, expires, []string{"read", "write"}, optioner.None[url.URL](), "")
 
 			saved, err := repo.Credential().Digital().AccessToken().Save(ctx, access)
 			require.NoError(t, err)
@@ -39,7 +39,7 @@ func Test_Credential_Tokens_CRUD(t *testing.T) {
 			assert.Equal(t, expires, read.ExpiresAt)
 			assert.Equal(t, optioner.Some([]string{"read", "write"}), read.Scopes)
 
-			bearer, err := repo.Credential().Digital().BearerToken().Save(ctx, bearertoken.MustNew("bearer.token", issued, optioner.None[modeltime.DateTime](), optioner.None[url.URL](), ""))
+			bearer, err := repo.Credential().Digital().BearerToken().Save(ctx, bearer_token.MustNew("bearer.token", issued, optioner.None[modeltime.DateTime](), optioner.None[url.URL](), ""))
 			require.NoError(t, err)
 
 			readBearer, err := repo.Credential().Digital().BearerToken().Get(ctx, bearer.Id)
@@ -47,7 +47,7 @@ func Test_Credential_Tokens_CRUD(t *testing.T) {
 			assert.Equal(t, issued, readBearer.IssuedAt)
 			assert.False(t, readBearer.ExpiresAt.Defined())
 
-			refresh, err := repo.Credential().Digital().RefreshToken().Save(ctx, refreshtoken.MustNew("refresh.token", optioner.None[modeltime.DateTime](), optioner.None[modeltime.DateTime](), optioner.None[url.URL](), ""))
+			refresh, err := repo.Credential().Digital().RefreshToken().Save(ctx, refresh_token.MustNew("refresh.token", optioner.None[modeltime.DateTime](), optioner.None[modeltime.DateTime](), optioner.None[url.URL](), ""))
 			require.NoError(t, err)
 
 			readRefresh, err := repo.Credential().Digital().RefreshToken().Get(ctx, refresh.Id)
@@ -67,10 +67,10 @@ func Test_Challenge_And_UsernamePassword_CRUD(t *testing.T) {
 			ctx := context.Background()
 			repo := dbtest.Repository(t, dialect)
 
-			first := challengequestion.MustNew("Where were you born?", "Boston")
-			second := challengequestion.MustNew("What is your pet's name?", "Rex")
+			first := challenge_question.MustNew("Where were you born?", "Boston")
+			second := challenge_question.MustNew("What is your pet's name?", "Rex")
 
-			challenge, err := repo.Credential().Digital().ChallengeData().Save(ctx, challengequestion.ChallengeData{Questions: []challengequestion.ChallengeQuestion{first, second}})
+			challenge, err := repo.Credential().Digital().ChallengeData().Save(ctx, challenge_question.ChallengeData{Questions: []challenge_question.ChallengeQuestion{first, second}})
 			require.NoError(t, err)
 
 			readChallenge, err := repo.Credential().Digital().ChallengeData().Get(ctx, challenge.Id)
@@ -81,10 +81,10 @@ func Test_Challenge_And_UsernamePassword_CRUD(t *testing.T) {
 			assert.Equal(t, first.Answer, readChallenge.Questions[0].Answer)
 			assert.False(t, readChallenge.Description.Defined())
 
-			email, err := repo.Address().EmailAddress().Save(ctx, emailaddress.EmailAddress{Address: "owner@example.com"})
+			email, err := repo.Address().EmailAddress().Save(ctx, email_address.EmailAddress{Address: "owner@example.com"})
 			require.NoError(t, err)
 
-			credential, err := repo.Credential().Digital().UsernamePassword().Save(ctx, usernamepassword.UsernamePassword{
+			credential, err := repo.Credential().Digital().UsernamePassword().Save(ctx, username_password.UsernamePassword{
 				Username:      "ada",
 				Password:      "  s3cret  ",
 				ChallengeData: optioner.Some(readChallenge),
@@ -103,8 +103,8 @@ func Test_Challenge_And_UsernamePassword_CRUD(t *testing.T) {
 
 			// Dropping the references leaves the credential readable.
 			withoutRefs := readCredential
-			withoutRefs.ChallengeData = optioner.None[challengequestion.ChallengeData]()
-			withoutRefs.BackupEmail = optioner.None[emailaddress.EmailAddress]()
+			withoutRefs.ChallengeData = optioner.None[challenge_question.ChallengeData]()
+			withoutRefs.BackupEmail = optioner.None[email_address.EmailAddress]()
 
 			_, err = repo.Credential().Digital().UsernamePassword().Save(ctx, withoutRefs)
 			require.NoError(t, err)

@@ -1,4 +1,4 @@
-package ukweightsandmeasuresact1985
+package uk_weights_and_measures_act_1985
 
 // Source of truth: canonical-entities/docs/specifications/uk/uk-weights-and-measures-act-1985.md,
 // docs/global-notes/dto.md

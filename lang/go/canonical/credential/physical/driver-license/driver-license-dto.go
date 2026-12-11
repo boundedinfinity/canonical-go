@@ -1,4 +1,4 @@
-package driverlicense
+package driver_license
 
 // Source of truth: canonical-entities/docs/credential/physical/driver-license.md,
 // docs/global-notes/dto.md

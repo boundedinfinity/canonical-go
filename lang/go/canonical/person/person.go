@@ -22,8 +22,8 @@ var (
 	namesValidation            = validation.Slice[name.CategorizedName]("names").Min(1)
 	datesValidation            = validation.Slice[time.CategorizedDate]("dates").Min(1)
 	languagesValidation        = validation.Slice[language.Language]("languages").Min(1)
-	emailAddressesValidation   = validation.Slice[emailaddress.EmailAddress]("email-addresses").Min(1)
-	mailingAddressesValidation = validation.Slice[mailingaddress.MailingAddress]("mailing-addresses").Min(1)
+	emailAddressesValidation   = validation.Slice[email_address.EmailAddress]("email-addresses").Min(1)
+	mailingAddressesValidation = validation.Slice[mailing_address.MailingAddress]("mailing-addresses").Min(1)
 	labelsValidation           = validation.Slice[label.Label]("labels").Min(1)
 
 	preferredNameValidation           = validation.Integer[int]("preferred-name").Min(0)
@@ -73,21 +73,21 @@ var (
 // When a Preferred field is missing, the first element of its list is
 // preferred.
 type Person struct {
-	Id                      id.ID                                            `json:"id"`
-	Names                   []name.CategorizedName                           `json:"names"`
-	PreferredName           optioner.Option[int]                             `json:"preferred-name,omitzero"`
-	Sex                     optioner.Option[Sex]                             `json:"sex,omitzero"`
-	Ethnicity               optioner.Option[Ethnicity]                       `json:"ethnicity,omitzero"`
-	Dates                   optioner.Option[[]time.CategorizedDate]          `json:"dates,omitzero"`
-	BodyMeasurement         optioner.Option[BodyMeasurement]                 `json:"body-measurement,omitzero"`
-	Languages               optioner.Option[[]language.Language]             `json:"languages,omitzero"`
-	PreferredLanguage       optioner.Option[int]                             `json:"preferred-language,omitzero"`
-	EmailAddresses          optioner.Option[[]emailaddress.EmailAddress]     `json:"email-addresses,omitzero"`
-	PreferredEmailAddress   optioner.Option[int]                             `json:"preferred-email-address,omitzero"`
-	MailingAddresses        optioner.Option[[]mailingaddress.MailingAddress] `json:"mailing-addresses,omitzero"`
-	PreferredMailingAddress optioner.Option[int]                             `json:"preferred-mailing-address,omitzero"`
-	Description             optioner.Option[description.Description]         `json:"description,omitzero"`
-	Labels                  optioner.Option[[]label.Label]                   `json:"labels,omitzero"`
+	Id                      id.ID                                             `json:"id"`
+	Names                   []name.CategorizedName                            `json:"names"`
+	PreferredName           optioner.Option[int]                              `json:"preferred-name,omitzero"`
+	Sex                     optioner.Option[Sex]                              `json:"sex,omitzero"`
+	Ethnicity               optioner.Option[Ethnicity]                        `json:"ethnicity,omitzero"`
+	Dates                   optioner.Option[[]time.CategorizedDate]           `json:"dates,omitzero"`
+	BodyMeasurement         optioner.Option[BodyMeasurement]                  `json:"body-measurement,omitzero"`
+	Languages               optioner.Option[[]language.Language]              `json:"languages,omitzero"`
+	PreferredLanguage       optioner.Option[int]                              `json:"preferred-language,omitzero"`
+	EmailAddresses          optioner.Option[[]email_address.EmailAddress]     `json:"email-addresses,omitzero"`
+	PreferredEmailAddress   optioner.Option[int]                              `json:"preferred-email-address,omitzero"`
+	MailingAddresses        optioner.Option[[]mailing_address.MailingAddress] `json:"mailing-addresses,omitzero"`
+	PreferredMailingAddress optioner.Option[int]                              `json:"preferred-mailing-address,omitzero"`
+	Description             optioner.Option[description.Description]          `json:"description,omitzero"`
+	Labels                  optioner.Option[[]label.Label]                    `json:"labels,omitzero"`
 }
 
 // Validate checks every field and returns all failures joined together. Each
@@ -360,9 +360,9 @@ func New(
 	bodyMeasurement optioner.Option[BodyMeasurement],
 	languages optioner.Option[[]language.Language],
 	preferredLanguage optioner.Option[int],
-	emailAddresses optioner.Option[[]emailaddress.EmailAddress],
+	emailAddresses optioner.Option[[]email_address.EmailAddress],
 	preferredEmailAddress optioner.Option[int],
-	mailingAddresses optioner.Option[[]mailingaddress.MailingAddress],
+	mailingAddresses optioner.Option[[]mailing_address.MailingAddress],
 	preferredMailingAddress optioner.Option[int],
 	desc optioner.Option[description.Description],
 	labels optioner.Option[[]label.Label],
@@ -402,9 +402,9 @@ func MustNew(
 	bodyMeasurement optioner.Option[BodyMeasurement],
 	languages optioner.Option[[]language.Language],
 	preferredLanguage optioner.Option[int],
-	emailAddresses optioner.Option[[]emailaddress.EmailAddress],
+	emailAddresses optioner.Option[[]email_address.EmailAddress],
 	preferredEmailAddress optioner.Option[int],
-	mailingAddresses optioner.Option[[]mailingaddress.MailingAddress],
+	mailingAddresses optioner.Option[[]mailing_address.MailingAddress],
 	preferredMailingAddress optioner.Option[int],
 	desc optioner.Option[description.Description],
 	labels optioner.Option[[]label.Label],

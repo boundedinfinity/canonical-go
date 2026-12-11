@@ -11,7 +11,7 @@ import (
 
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/id"
 	cc "github.com/boundedinfinity/canonical-go/lang/go/canonical/specification/commonwealth-sport/country-code"
-	iso3166 "github.com/boundedinfinity/canonical-go/lang/go/canonical/specification/iso/iso-3166"
+	iso_3166 "github.com/boundedinfinity/canonical-go/lang/go/canonical/specification/iso/iso-3166"
 	"github.com/boundedinfinity/canonical-go/lang/go/validation"
 	"github.com/boundedinfinity/go-commoner/errorer"
 	"github.com/boundedinfinity/go-commoner/functional/optioner"
@@ -20,7 +20,7 @@ import (
 var iso3166Alpha2Validation = validation.String[string]("iso-3166-1").Match(regexp.MustCompile(`^[A-Z]{2}$`))
 
 // CountryDto is the data transfer object for Country. ISO3166 holds the Alpha-2
-// code (the natural key of iso3166.ISO3166); Commonwealth holds the ID of
+// code (the natural key of iso_3166.ISO3166); Commonwealth holds the ID of
 // the Commonwealth Sport CountryCode.
 type CountryDto struct {
 	Id           id.ID                     `json:"id"`
@@ -118,7 +118,7 @@ func (this *CountryDto) UnmarshalJSON(data []byte) error {
 // resolver is only called when its field is present, so it may be nil
 // otherwise.
 func (this CountryDto) ToModel(
-	codes resolve.Resolver[string, iso3166.ISO3166],
+	codes resolve.Resolver[string, iso_3166.ISO3166],
 	commonwealth resolve.Resolver[id.ID, cc.CountryCode],
 ) (Country, error) {
 	if err := this.Validate(); err != nil {
@@ -164,7 +164,7 @@ func (this Country) ToDto() CountryDto {
 		Id:           this.Id,
 		Name:         this.Name,
 		Aliases:      this.Aliases,
-		ISO3166:      optioner.Map(this.ISO3166, func(code iso3166.ISO3166) string { return code.Alpha2Code }),
+		ISO3166:      optioner.Map(this.ISO3166, func(code iso_3166.ISO3166) string { return code.Alpha2Code }),
 		Commonwealth: optioner.Map(this.Commonwealth, func(code cc.CountryCode) id.ID { return code.Id }),
 	}
 }

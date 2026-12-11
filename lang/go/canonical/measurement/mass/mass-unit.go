@@ -41,13 +41,13 @@ var (
 // pound, independent of any one standard. It links to the entry for it in each
 // standard that defines it. The linked records are not owned.
 type MassUnit struct {
-	Id                      id.ID                                           `json:"id"`
-	Name                    optioner.Option[string]                         `json:"name,omitzero"`
-	Description             optioner.Option[description.Description]        `json:"description,omitzero"`
-	IEEE                    optioner.Option[ieee2601.IEEE2601]              `json:"ieee-260-1,omitzero"`
-	NIST                    optioner.Option[nisthandbook44.NISTHandbook44]  `json:"nist-handbook-44,omitzero"`
-	UKWeightsAndMeasuresAct optioner.Option[uk.UKWeightsAndMeasuresAct1985] `json:"uk-weights-and-measures-act-1985,omitzero"`
-	UCUM                    optioner.Option[ucum.UCUM]                      `json:"ucum,omitzero"`
+	Id                      id.ID                                            `json:"id"`
+	Name                    optioner.Option[string]                          `json:"name,omitzero"`
+	Description             optioner.Option[description.Description]         `json:"description,omitzero"`
+	IEEE                    optioner.Option[ieee_260_1.IEEE2601]             `json:"ieee-260-1,omitzero"`
+	NIST                    optioner.Option[nist_handbook_44.NISTHandbook44] `json:"nist-handbook-44,omitzero"`
+	UKWeightsAndMeasuresAct optioner.Option[uk.UKWeightsAndMeasuresAct1985]  `json:"uk-weights-and-measures-act-1985,omitzero"`
+	UCUM                    optioner.Option[ucum.UCUM]                       `json:"ucum,omitzero"`
 }
 
 // Validate checks every field and returns all failures joined together. Each
@@ -196,8 +196,8 @@ func (this *MassUnit) UnmarshalJSON(data []byte) error {
 func NewMassUnit(
 	name optioner.Option[string],
 	desc optioner.Option[description.Description],
-	ieee optioner.Option[ieee2601.IEEE2601],
-	nist optioner.Option[nisthandbook44.NISTHandbook44],
+	ieee optioner.Option[ieee_260_1.IEEE2601],
+	nist optioner.Option[nist_handbook_44.NISTHandbook44],
 	ukUnit optioner.Option[uk.UKWeightsAndMeasuresAct1985],
 	ucumUnit optioner.Option[ucum.UCUM],
 ) (MassUnit, error) {
@@ -222,8 +222,8 @@ func NewMassUnit(
 func MustNewMassUnit(
 	name optioner.Option[string],
 	desc optioner.Option[description.Description],
-	ieee optioner.Option[ieee2601.IEEE2601],
-	nist optioner.Option[nisthandbook44.NISTHandbook44],
+	ieee optioner.Option[ieee_260_1.IEEE2601],
+	nist optioner.Option[nist_handbook_44.NISTHandbook44],
 	ukUnit optioner.Option[uk.UKWeightsAndMeasuresAct1985],
 	ucumUnit optioner.Option[ucum.UCUM],
 ) MassUnit {
@@ -267,7 +267,7 @@ var MassUnits = buildMassUnits()
 func buildMassUnits() []MassUnit {
 	var units []MassUnit
 
-	for _, nist := range nisthandbook44.NISTHandbook44s {
+	for _, nist := range nist_handbook_44.NISTHandbook44s {
 		if nist.Quantity != "mass" {
 			continue
 		}

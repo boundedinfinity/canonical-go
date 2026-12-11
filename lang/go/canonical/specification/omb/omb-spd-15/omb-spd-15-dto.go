@@ -1,4 +1,4 @@
-package ombspd15
+package omb_spd_15
 
 // Source of truth: canonical-entities/docs/specifications/omb/omb-spd-15.md,
 // docs/global-notes/dto.md

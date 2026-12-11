@@ -1,4 +1,4 @@
-package mailingaddress
+package mailing_address
 
 // Source of truth: canonical-entities/docs/address/mailing-address.md,
 // docs/global-notes/dto.md

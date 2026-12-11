@@ -1,4 +1,4 @@
-package mailingaddress_test
+package mailing_address_test
 
 import (
 	"encoding/json"
@@ -12,8 +12,8 @@ import (
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/location/country"
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/measurement/time"
 	cc "github.com/boundedinfinity/canonical-go/lang/go/canonical/specification/commonwealth-sport/country-code"
-	iso3166 "github.com/boundedinfinity/canonical-go/lang/go/canonical/specification/iso/iso-3166"
-	iso31662 "github.com/boundedinfinity/canonical-go/lang/go/canonical/specification/iso/iso-3166-2"
+	iso_3166 "github.com/boundedinfinity/canonical-go/lang/go/canonical/specification/iso/iso-3166"
+	iso_3166_2 "github.com/boundedinfinity/canonical-go/lang/go/canonical/specification/iso/iso-3166-2"
 	"github.com/boundedinfinity/go-commoner/functional/optioner"
 	"github.com/stretchr/testify/assert"
 )
@@ -24,13 +24,13 @@ func usCountry() country.Country {
 	return country.MustNew(
 		optioner.Some("United States"),
 		optioner.None[[]string](),
-		optioner.Some(iso3166.ISO3166{Id: id.Random(), Alpha2Code: "US", Alpha3Code: "USA", NumericCode: "840", ShortName: "United States of America", Independent: true}),
+		optioner.Some(iso_3166.ISO3166{Id: id.Random(), Alpha2Code: "US", Alpha3Code: "USA", NumericCode: "840", ShortName: "United States of America", Independent: true}),
 		optioner.None[cc.CountryCode](),
 	)
 }
 
-func validAddress(fn func(*mailingaddress.MailingAddress)) mailingaddress.MailingAddress {
-	a := mailingaddress.MailingAddress{
+func validAddress(fn func(*mailing_address.MailingAddress)) mailing_address.MailingAddress {
+	a := mailing_address.MailingAddress{
 		Id:           id.MustParse(testId),
 		AddressLines: []string{"123 Main St"},
 		Country:      usCountry(),
@@ -51,11 +51,11 @@ func Test_MailingAddress_Validate(t *testing.T) {
 
 	tcs := []struct {
 		name  string
-		input mailingaddress.MailingAddress
+		input mailing_address.MailingAddress
 		errs  []error
 	}{
-		{name: "required only", input: validAddress(func(*mailingaddress.MailingAddress) {})},
-		{name: "all fields", input: validAddress(func(a *mailingaddress.MailingAddress) {
+		{name: "required only", input: validAddress(func(*mailing_address.MailingAddress) {})},
+		{name: "all fields", input: validAddress(func(a *mailing_address.MailingAddress) {
 			a.Name = optioner.Some("John Smith")
 			a.Organization = optioner.Some("Example Inc.")
 			a.AddressLines = []string{"123 Main St", "Apt 4"}
@@ -67,31 +67,31 @@ func Test_MailingAddress_Validate(t *testing.T) {
 			a.Labels = optioner.Some([]label.Label{l})
 			a.ActivePeriod = testActivePeriod()
 		})},
-		{name: "active period absent", input: validAddress(func(a *mailingaddress.MailingAddress) {
+		{name: "active period absent", input: validAddress(func(a *mailing_address.MailingAddress) {
 			a.ActivePeriod = optioner.None[time.DateTimeRange]()
 		})},
-		{name: "country missing", input: validAddress(func(a *mailingaddress.MailingAddress) { a.Country = country.Country{} }), errs: []error{mailingaddress.ErrCountry}},
-		{name: "address lines empty", input: validAddress(func(a *mailingaddress.MailingAddress) { a.AddressLines = nil }), errs: []error{mailingaddress.ErrAddressLines}},
-		{name: "address lines too many", input: validAddress(func(a *mailingaddress.MailingAddress) { a.AddressLines = []string{"1", "2", "3", "4", "5"} }), errs: []error{mailingaddress.ErrAddressLines}},
-		{name: "address line empty", input: validAddress(func(a *mailingaddress.MailingAddress) { a.AddressLines = []string{""} }), errs: []error{mailingaddress.ErrAddressLines}},
-		{name: "name too long", input: validAddress(func(a *mailingaddress.MailingAddress) { a.Name = optioner.Some(strings.Repeat("a", 101)) }), errs: []error{mailingaddress.ErrName}},
-		{name: "locality too long", input: validAddress(func(a *mailingaddress.MailingAddress) { a.Locality = optioner.Some(strings.Repeat("a", 101)) }), errs: []error{mailingaddress.ErrLocality}},
-		{name: "postal code bad", input: validAddress(func(a *mailingaddress.MailingAddress) { a.PostalCode = optioner.Some("-62701") }), errs: []error{mailingaddress.ErrPostalCode}},
-		{name: "postal code too long", input: validAddress(func(a *mailingaddress.MailingAddress) { a.PostalCode = optioner.Some(strings.Repeat("1", 21)) }), errs: []error{mailingaddress.ErrPostalCode}},
-		{name: "sorting code too long", input: validAddress(func(a *mailingaddress.MailingAddress) { a.SortingCode = optioner.Some(strings.Repeat("1", 21)) }), errs: []error{mailingaddress.ErrSortingCode}},
-		{name: "delivery instructions empty", input: validAddress(func(a *mailingaddress.MailingAddress) { a.DeliveryInstructions = optioner.Some([]string{}) }), errs: []error{mailingaddress.ErrDeliveryInstructions}},
-		{name: "delivery instruction too long", input: validAddress(func(a *mailingaddress.MailingAddress) {
+		{name: "country missing", input: validAddress(func(a *mailing_address.MailingAddress) { a.Country = country.Country{} }), errs: []error{mailing_address.ErrCountry}},
+		{name: "address lines empty", input: validAddress(func(a *mailing_address.MailingAddress) { a.AddressLines = nil }), errs: []error{mailing_address.ErrAddressLines}},
+		{name: "address lines too many", input: validAddress(func(a *mailing_address.MailingAddress) { a.AddressLines = []string{"1", "2", "3", "4", "5"} }), errs: []error{mailing_address.ErrAddressLines}},
+		{name: "address line empty", input: validAddress(func(a *mailing_address.MailingAddress) { a.AddressLines = []string{""} }), errs: []error{mailing_address.ErrAddressLines}},
+		{name: "name too long", input: validAddress(func(a *mailing_address.MailingAddress) { a.Name = optioner.Some(strings.Repeat("a", 101)) }), errs: []error{mailing_address.ErrName}},
+		{name: "locality too long", input: validAddress(func(a *mailing_address.MailingAddress) { a.Locality = optioner.Some(strings.Repeat("a", 101)) }), errs: []error{mailing_address.ErrLocality}},
+		{name: "postal code bad", input: validAddress(func(a *mailing_address.MailingAddress) { a.PostalCode = optioner.Some("-62701") }), errs: []error{mailing_address.ErrPostalCode}},
+		{name: "postal code too long", input: validAddress(func(a *mailing_address.MailingAddress) { a.PostalCode = optioner.Some(strings.Repeat("1", 21)) }), errs: []error{mailing_address.ErrPostalCode}},
+		{name: "sorting code too long", input: validAddress(func(a *mailing_address.MailingAddress) { a.SortingCode = optioner.Some(strings.Repeat("1", 21)) }), errs: []error{mailing_address.ErrSortingCode}},
+		{name: "delivery instructions empty", input: validAddress(func(a *mailing_address.MailingAddress) { a.DeliveryInstructions = optioner.Some([]string{}) }), errs: []error{mailing_address.ErrDeliveryInstructions}},
+		{name: "delivery instruction too long", input: validAddress(func(a *mailing_address.MailingAddress) {
 			a.DeliveryInstructions = optioner.Some([]string{strings.Repeat("a", 251)})
-		}), errs: []error{mailingaddress.ErrDeliveryInstructions}},
-		{name: "labels empty", input: validAddress(func(a *mailingaddress.MailingAddress) { a.Labels = optioner.Some([]label.Label{}) }), errs: []error{mailingaddress.ErrLabels}},
-		{name: "label repeated", input: validAddress(func(a *mailingaddress.MailingAddress) { a.Labels = optioner.Some([]label.Label{l, l}) }), errs: []error{mailingaddress.ErrLabels}},
-		{name: "active period zero", input: validAddress(func(a *mailingaddress.MailingAddress) { a.ActivePeriod = optioner.Some(time.DateTimeRange{}) }), errs: []error{mailingaddress.ErrActivePeriod, time.ErrInvalidDateTimeRange}},
-		{name: "active period start after end", input: validAddress(func(a *mailingaddress.MailingAddress) {
+		}), errs: []error{mailing_address.ErrDeliveryInstructions}},
+		{name: "labels empty", input: validAddress(func(a *mailing_address.MailingAddress) { a.Labels = optioner.Some([]label.Label{}) }), errs: []error{mailing_address.ErrLabels}},
+		{name: "label repeated", input: validAddress(func(a *mailing_address.MailingAddress) { a.Labels = optioner.Some([]label.Label{l, l}) }), errs: []error{mailing_address.ErrLabels}},
+		{name: "active period zero", input: validAddress(func(a *mailing_address.MailingAddress) { a.ActivePeriod = optioner.Some(time.DateTimeRange{}) }), errs: []error{mailing_address.ErrActivePeriod, time.ErrInvalidDateTimeRange}},
+		{name: "active period start after end", input: validAddress(func(a *mailing_address.MailingAddress) {
 			a.ActivePeriod = optioner.Some(time.DateTimeRange{
 				Start: time.MustParseDateTime("2024-12-31T23:59:59Z"),
 				End:   time.MustParseDateTime("2018-01-01T00:00:00Z"),
 			})
-		}), errs: []error{mailingaddress.ErrActivePeriod, time.ErrDateTimeRangeOrder}},
+		}), errs: []error{mailing_address.ErrActivePeriod, time.ErrDateTimeRangeOrder}},
 	}
 
 	for _, tc := range tcs {
@@ -99,7 +99,7 @@ func Test_MailingAddress_Validate(t *testing.T) {
 			err := tc.input.Validate()
 
 			if len(tc.errs) > 0 {
-				assert.ErrorIs(tt, err, mailingaddress.ErrInvalid)
+				assert.ErrorIs(tt, err, mailing_address.ErrInvalid)
 				for _, e := range tc.errs {
 					assert.ErrorIs(tt, err, e)
 				}
@@ -112,7 +112,7 @@ func Test_MailingAddress_Validate(t *testing.T) {
 }
 
 func Test_MailingAddress_JSON(t *testing.T) {
-	actual := validAddress(func(a *mailingaddress.MailingAddress) {
+	actual := validAddress(func(a *mailing_address.MailingAddress) {
 		a.PostalCode = optioner.Some("62701")
 		a.ActivePeriod = testActivePeriod()
 	})
@@ -125,12 +125,12 @@ func Test_MailingAddress_JSON(t *testing.T) {
 	assert.Contains(t, fields, "active-period")
 	assert.JSONEq(t, `"2018-01-01T00:00:00Z/2024-12-31T23:59:59Z"`, string(fields["active-period"]))
 
-	var decoded mailingaddress.MailingAddress
+	var decoded mailing_address.MailingAddress
 	assert.NoError(t, json.Unmarshal(raw, &decoded))
 	assert.Equal(t, actual, decoded)
 
 	// An absent Active Period is omitted, not written as null.
-	bare := validAddress(func(a *mailingaddress.MailingAddress) { a.PostalCode = optioner.Some("62701") })
+	bare := validAddress(func(a *mailing_address.MailingAddress) { a.PostalCode = optioner.Some("62701") })
 
 	raw, err = json.Marshal(bare)
 	assert.NoError(t, err)
@@ -144,21 +144,21 @@ func Test_MailingAddress_JSON(t *testing.T) {
 
 func Test_MailingAddress_SubdivisionCountry(t *testing.T) {
 	us := usCountry()
-	subdivision := country.MustNewCountrySubdivision(optioner.Some("Illinois"), optioner.None[[]string](), optioner.None[string](), us, optioner.None[iso31662.ISO31662]())
+	subdivision := country.MustNewCountrySubdivision(optioner.Some("Illinois"), optioner.None[[]string](), optioner.None[string](), us, optioner.None[iso_3166_2.ISO31662]())
 	assert.NoError(t, subdivision.Validate())
 
-	address := mailingaddress.MailingAddress{Id: id.MustParse(testId), AddressLines: []string{"123 Main St"}, Country: us, Subdivision: optioner.Some(subdivision)}
+	address := mailing_address.MailingAddress{Id: id.MustParse(testId), AddressLines: []string{"123 Main St"}, Country: us, Subdivision: optioner.Some(subdivision)}
 	assert.NoError(t, address.Validate())
 
-	other := country.MustNewCountrySubdivision(optioner.Some("Bavaria"), optioner.None[[]string](), optioner.None[string](), usCountry(), optioner.None[iso31662.ISO31662]())
+	other := country.MustNewCountrySubdivision(optioner.Some("Bavaria"), optioner.None[[]string](), optioner.None[string](), usCountry(), optioner.None[iso_3166_2.ISO31662]())
 	address.Subdivision = optioner.Some(other)
-	assert.ErrorIs(t, address.Validate(), mailingaddress.ErrSubdivisionCountry)
+	assert.ErrorIs(t, address.Validate(), mailing_address.ErrSubdivisionCountry)
 }
 
 func Test_MailingAddressDto(t *testing.T) {
 	l := label.MustNew("Home", []string{"HM"}, "")
 	us := usCountry()
-	actual := mailingaddress.MustNew(
+	actual := mailing_address.MustNew(
 		[]string{"123 Main St"},
 		us,
 		optioner.Some("John Smith"),

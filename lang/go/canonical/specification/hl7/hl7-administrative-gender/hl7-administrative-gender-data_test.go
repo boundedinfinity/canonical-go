@@ -1,4 +1,4 @@
-package hl7administrativegender_test
+package hl7_administrative_gender_test
 
 import (
 	"testing"
@@ -14,7 +14,7 @@ const dataFile = "hl7-administrative-gender.json"
 // diverges from the spec's dataset. Regenerate it with
 // `go generate ./lang/go/canonical/specification/...`.
 func Test_data_loads(t *testing.T) {
-	genders := hl7administrativegender.HL7AdministrativeGenders
+	genders := hl7_administrative_gender.HL7AdministrativeGenders
 
 	require.Len(t, genders, 4)
 

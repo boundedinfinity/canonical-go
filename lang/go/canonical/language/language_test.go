@@ -9,7 +9,7 @@ import (
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/id"
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/language"
 	hl7 "github.com/boundedinfinity/canonical-go/lang/go/canonical/specification/hl7/hl7-language"
-	iso639 "github.com/boundedinfinity/canonical-go/lang/go/canonical/specification/iso/iso-639"
+	iso_639 "github.com/boundedinfinity/canonical-go/lang/go/canonical/specification/iso/iso-639"
 	"github.com/boundedinfinity/go-commoner/functional/optioner"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -17,8 +17,8 @@ import (
 
 const testId = "b5a5b96c-5955-44c4-8d53-2c7fd1090a02"
 
-func isoEntry() iso639.ISO639 {
-	return iso639.MustNewISO639("deu", "ger", "deu", "de", "Individual", "Living", "German")
+func isoEntry() iso_639.ISO639 {
+	return iso_639.MustNewISO639("deu", "ger", "deu", "de", "Individual", "Living", "German")
 }
 
 func hl7Entry() hl7.HL7Language {
@@ -57,7 +57,7 @@ func Test_Language_Validate(t *testing.T) {
 			entry := isoEntry()
 			entry.Name = ""
 			l.ISO639 = optioner.Some(entry)
-		}), errs: []error{language.ErrISO639, iso639.ErrName}},
+		}), errs: []error{language.ErrISO639, iso_639.ErrName}},
 		{name: "hl7 invalid", input: valid(func(l *language.Language) {
 			entry := hl7Entry()
 			entry.Name = "Germanic"
@@ -103,7 +103,7 @@ func Test_LanguageDto(t *testing.T) {
 	assert.Equal(t, optioner.Some(iso.Id), dto.ISO639)
 	assert.Equal(t, optioner.Some(hl.Id), dto.HL7Language)
 
-	codes := resolve.Func[id.ID, iso639.ISO639](func(key id.ID) (iso639.ISO639, error) { return iso, nil })
+	codes := resolve.Func[id.ID, iso_639.ISO639](func(key id.ID) (iso_639.ISO639, error) { return iso, nil })
 	languages := resolve.Func[id.ID, hl7.HL7Language](func(key id.ID) (hl7.HL7Language, error) { return hl, nil })
 
 	model, err := dto.ToModel(codes, languages)
@@ -114,5 +114,5 @@ func Test_LanguageDto(t *testing.T) {
 	_, err = dto.ToModel(nil, languages)
 	assert.ErrorIs(t, err, resolve.ErrResolve)
 
-	require.NotEmpty(t, iso639.ISO639Languages)
+	require.NotEmpty(t, iso_639.ISO639Languages)
 }

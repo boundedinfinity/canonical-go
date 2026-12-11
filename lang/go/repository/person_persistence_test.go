@@ -32,7 +32,7 @@ func Test_Specification_CRUD(t *testing.T) {
 			ctx := context.Background()
 			repo := dbtest.Repository(t, dialect)
 
-			value := iso639.ISO639Languages[0]
+			value := iso_639.ISO639Languages[0]
 			value.Id = id.Random()
 
 			saved, err := repo.Specification().ISO().ISO639().Save(ctx, value)
@@ -65,7 +65,7 @@ func Test_ISO31662_References(t *testing.T) {
 			ctx := context.Background()
 			repo := dbtest.Repository(t, dialect)
 
-			countryRow := iso3166.ISO3166{
+			countryRow := iso_3166.ISO3166{
 				Id:          id.Random(),
 				Alpha2Code:  "US",
 				Alpha3Code:  "USA",
@@ -77,7 +77,7 @@ func Test_ISO31662_References(t *testing.T) {
 			savedCountry, err := repo.Specification().ISO().ISO3166().Save(ctx, countryRow)
 			require.NoError(t, err)
 
-			parent := iso31662.ISO31662{
+			parent := iso_3166_2.ISO31662{
 				Id:      id.Random(),
 				Code:    "US-CA",
 				Country: savedCountry,
@@ -151,7 +151,7 @@ func Test_EmailAddress_Join(t *testing.T) {
 			customer, err := repo.Label().Save(ctx, sampleLabel("Customer"))
 			require.NoError(t, err)
 
-			value := emailaddress.EmailAddress{
+			value := email_address.EmailAddress{
 				Address: "someone@example.com",
 				Labels:  optioner.Some([]label.Label{customer}),
 			}
@@ -205,7 +205,7 @@ func Test_Country_And_MailingAddress(t *testing.T) {
 			savedCountry, err := repo.Location().Country().Save(ctx, countryValue)
 			require.NoError(t, err)
 
-			address := mailingaddress.MailingAddress{
+			address := mailing_address.MailingAddress{
 				AddressLines: []string{"1 Main St"},
 				Country:      savedCountry,
 			}

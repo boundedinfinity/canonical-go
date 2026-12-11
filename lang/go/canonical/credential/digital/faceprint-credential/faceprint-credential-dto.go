@@ -1,4 +1,4 @@
-package faceprintcredential
+package faceprint_credential
 
 // Source of truth: canonical-entities/docs/credential/digital/faceprint-credential.md,
 // docs/global-notes/dto.md

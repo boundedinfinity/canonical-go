@@ -20,7 +20,7 @@ func Test_IdentityProvider_CRUD(t *testing.T) {
 			ctx := context.Background()
 			repo := dbtest.Repository(t, dialect)
 
-			value := identityprovider.MustNew(
+			value := identity_provider.MustNew(
 				"Example",
 				optioner.Some(id.MustParseURI("https://example.com")),
 				[]string{"OAuth 2.0", "OIDC"},
@@ -54,7 +54,7 @@ func Test_IdentityProvider_CRUD(t *testing.T) {
 			// The embedded data set loads through Save, so it can be read back.
 			require.NoError(t, repo.Identity().IdentityProvider().Load(ctx))
 
-			for _, provider := range identityprovider.IdentityProviders {
+			for _, provider := range identity_provider.IdentityProviders {
 				read, err := repo.Identity().IdentityProvider().Get(ctx, provider.Id)
 				require.NoError(t, err)
 				assert.Equal(t, provider.Name, read.Name)

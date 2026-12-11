@@ -1,7 +1,7 @@
-// Package iso639 implements the ISO639 data type.
+// Package iso_639 implements the ISO639 data type.
 //
 // Source of truth: canonical-entities/docs/specifications/iso/iso-639.md
-package iso639
+package iso_639
 
 import (
 	"encoding/json"

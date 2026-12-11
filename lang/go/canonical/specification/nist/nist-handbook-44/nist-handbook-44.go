@@ -1,7 +1,7 @@
-// Package nisthandbook44 implements the NISTHandbook44 data type.
+// Package nist_handbook_44 implements the NISTHandbook44 data type.
 //
 // Source of truth: canonical-entities/docs/specifications/nist/nist-handbook-44.md
-package nisthandbook44
+package nist_handbook_44
 
 import (
 	"encoding/json"

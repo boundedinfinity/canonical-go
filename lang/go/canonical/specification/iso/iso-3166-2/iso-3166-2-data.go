@@ -1,4 +1,4 @@
-package iso31662
+package iso_3166_2
 
 // Source of truth: the ## Notes and ## Data sections of
 // canonical-entities/docs/specifications/iso/iso-3166-2.md
@@ -12,7 +12,7 @@ import (
 	"strings"
 
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/id"
-	iso3166 "github.com/boundedinfinity/canonical-go/lang/go/canonical/specification/iso/iso-3166"
+	iso_3166 "github.com/boundedinfinity/canonical-go/lang/go/canonical/specification/iso/iso-3166"
 	"github.com/boundedinfinity/go-commoner/errorer"
 	"github.com/boundedinfinity/go-commoner/functional/optioner"
 )
@@ -99,14 +99,14 @@ func mustLoadEntries() []entry {
 	var rows []entry
 
 	if err := json.Unmarshal(ISO31662JSON, &rows); err != nil {
-		panic(fmt.Errorf("iso31662: loading iso-3166-2.json: %w", err))
+		panic(fmt.Errorf("iso_3166_2: loading iso-3166-2.json: %w", err))
 	}
 
 	seen := map[string]bool{}
 
 	for _, row := range rows {
 		if seen[row.Code] {
-			panic(fmt.Errorf("iso31662: loading iso-3166-2.json: repeated code %q", row.Code))
+			panic(fmt.Errorf("iso_3166_2: loading iso-3166-2.json: repeated code %q", row.Code))
 		}
 
 		seen[row.Code] = true
@@ -153,7 +153,7 @@ func mustLoad() ISO31662List {
 			return ISO31662{}, fmt.Errorf("%q is not in iso-3166-2.json", code)
 		}
 
-		country, err := iso3166.CountryCodes.Resolve(row.Country)
+		country, err := iso_3166.CountryCodes.Resolve(row.Country)
 
 		if err != nil {
 			return ISO31662{}, fmt.Errorf("country %q: %w", row.Country, err)
@@ -196,7 +196,7 @@ func mustLoad() ISO31662List {
 		iso, err := build(row.Code, 0)
 
 		if err != nil {
-			panic(fmt.Errorf("iso31662: loading iso-3166-2.json: %w", err))
+			panic(fmt.Errorf("iso_3166_2: loading iso-3166-2.json: %w", err))
 		}
 
 		list.byCode[codeKey(iso.Code)] = len(list.all)

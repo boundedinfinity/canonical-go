@@ -42,11 +42,11 @@ var (
 // one coding standard. It links to the entry for it in each standard that has
 // one. The linked records are not owned.
 type Language struct {
-	Id          id.ID                                    `json:"id"`
-	Name        optioner.Option[string]                  `json:"name,omitzero"`
-	Aliases     optioner.Option[[]string]                `json:"aliases,omitzero"`
-	ISO639      optioner.Option[iso639.ISO639]           `json:"iso-639,omitzero"`
-	HL7Language optioner.Option[hl7language.HL7Language] `json:"hl7-language,omitzero"`
+	Id          id.ID                                     `json:"id"`
+	Name        optioner.Option[string]                   `json:"name,omitzero"`
+	Aliases     optioner.Option[[]string]                 `json:"aliases,omitzero"`
+	ISO639      optioner.Option[iso_639.ISO639]           `json:"iso-639,omitzero"`
+	HL7Language optioner.Option[hl7_language.HL7Language] `json:"hl7-language,omitzero"`
 }
 
 // Validate checks every field and returns all failures joined together. Each
@@ -137,14 +137,14 @@ func (this *Language) UnmarshalJSON(data []byte) error {
 func New(
 	name optioner.Option[string],
 	aliases optioner.Option[[]string],
-	iso639 optioner.Option[iso639.ISO639],
-	hl7Language optioner.Option[hl7language.HL7Language],
+	iso_639 optioner.Option[iso_639.ISO639],
+	hl7Language optioner.Option[hl7_language.HL7Language],
 ) (Language, error) {
 	language := Language{
 		Id:          id.Random(),
 		Name:        name,
 		Aliases:     aliases,
-		ISO639:      iso639,
+		ISO639:      iso_639,
 		HL7Language: hl7Language,
 	}
 
@@ -159,10 +159,10 @@ func New(
 func MustNew(
 	name optioner.Option[string],
 	aliases optioner.Option[[]string],
-	iso639 optioner.Option[iso639.ISO639],
-	hl7Language optioner.Option[hl7language.HL7Language],
+	iso_639 optioner.Option[iso_639.ISO639],
+	hl7Language optioner.Option[hl7_language.HL7Language],
 ) Language {
-	language, err := New(name, aliases, iso639, hl7Language)
+	language, err := New(name, aliases, iso_639, hl7Language)
 
 	if err != nil {
 		panic(err)

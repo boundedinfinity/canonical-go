@@ -25,7 +25,7 @@ func CreatePhoneNumberTables(ctx context.Context, q Querier, d Dialect) error {
 
 // InsertPhoneNumber writes a PhoneNumber. The caller must supply an ID and the
 // region must already be stored.
-func InsertPhoneNumber(ctx context.Context, q Querier, d Dialect, value phonenumber.PhoneNumber) error {
+func InsertPhoneNumber(ctx context.Context, q Querier, d Dialect, value phone_number.PhoneNumber) error {
 	if err := requireId(value.Id, "phone_number id"); err != nil {
 		return err
 	}
@@ -36,7 +36,7 @@ func InsertPhoneNumber(ctx context.Context, q Querier, d Dialect, value phonenum
 }
 
 // UpdatePhoneNumber rewrites a PhoneNumber by ID.
-func UpdatePhoneNumber(ctx context.Context, q Querier, d Dialect, value phonenumber.PhoneNumber) error {
+func UpdatePhoneNumber(ctx context.Context, q Querier, d Dialect, value phone_number.PhoneNumber) error {
 	if err := requireId(value.Id, "phone_number id"); err != nil {
 		return err
 	}
@@ -58,7 +58,7 @@ func UpdatePhoneNumber(ctx context.Context, q Querier, d Dialect, value phonenum
 
 // UpsertPhoneNumber writes a PhoneNumber by ID, inserting it when the row is
 // missing.
-func UpsertPhoneNumber(ctx context.Context, q Querier, d Dialect, value phonenumber.PhoneNumber) error {
+func UpsertPhoneNumber(ctx context.Context, q Querier, d Dialect, value phone_number.PhoneNumber) error {
 	if err := requireId(value.Id, "phone_number id"); err != nil {
 		return err
 	}

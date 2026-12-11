@@ -1,8 +1,8 @@
-// Package geographiccoordinate implements the GeographicCoordinate
+// Package geographic_coordinate implements the GeographicCoordinate
 // canonical-struct.
 //
 // Source of truth: canonical-entities/docs/location/geographic-coordinate/geographic-coordinate.md
-package geographiccoordinate
+package geographic_coordinate
 
 import (
 	"encoding/json"

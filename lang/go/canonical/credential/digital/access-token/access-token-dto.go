@@ -1,4 +1,4 @@
-package accesstoken
+package access_token
 
 // Source of truth: canonical-entities/docs/credential/digital/access-token.md,
 // docs/global-notes/dto.md

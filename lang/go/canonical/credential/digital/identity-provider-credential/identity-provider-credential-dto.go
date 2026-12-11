@@ -1,4 +1,4 @@
-package identityprovidercredential
+package identity_provider_credential
 
 // Source of truth: canonical-entities/docs/credential/digital/identity-provider-credential.md,
 // docs/global-notes/dto.md
@@ -16,7 +16,7 @@ import (
 )
 
 // IdentityProviderCredentialDto is the data transfer object for IdentityProviderCredential.
-// IdentityProvider holds the ID of the identityprovider.IdentityProvider record instead of the
+// IdentityProvider holds the ID of the identity_provider.IdentityProvider record instead of the
 // record.
 type IdentityProviderCredentialDto struct {
 	Id               id.ID                                    `json:"id"`
@@ -103,7 +103,7 @@ func (this IdentityProviderCredential) ToDto() IdentityProviderCredentialDto {
 }
 
 // ToModel resolves IdentityProvider and returns the validated IdentityProviderCredential.
-func (this IdentityProviderCredentialDto) ToModel(biometrics resolve.Resolver[id.ID, identityprovider.IdentityProvider]) (IdentityProviderCredential, error) {
+func (this IdentityProviderCredentialDto) ToModel(biometrics resolve.Resolver[id.ID, identity_provider.IdentityProvider]) (IdentityProviderCredential, error) {
 	biometric, err := resolve.One(biometrics, this.IdentityProvider)
 
 	if err != nil {

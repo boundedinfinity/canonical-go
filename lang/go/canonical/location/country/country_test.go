@@ -9,16 +9,16 @@ import (
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/id"
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/location/country"
 	cc "github.com/boundedinfinity/canonical-go/lang/go/canonical/specification/commonwealth-sport/country-code"
-	iso3166 "github.com/boundedinfinity/canonical-go/lang/go/canonical/specification/iso/iso-3166"
-	iso31662 "github.com/boundedinfinity/canonical-go/lang/go/canonical/specification/iso/iso-3166-2"
+	iso_3166 "github.com/boundedinfinity/canonical-go/lang/go/canonical/specification/iso/iso-3166"
+	iso_3166_2 "github.com/boundedinfinity/canonical-go/lang/go/canonical/specification/iso/iso-3166-2"
 	"github.com/boundedinfinity/go-commoner/functional/optioner"
 	"github.com/stretchr/testify/assert"
 )
 
 const testId = "b5a5b96c-5955-44c4-8d53-2c7fd1090a02"
 
-func usCode() iso3166.ISO3166 {
-	return iso3166.ISO3166{Alpha2Code: "US", Alpha3Code: "USA", NumericCode: "840", ShortName: "United States of America", Independent: true}
+func usCode() iso_3166.ISO3166 {
+	return iso_3166.ISO3166{Alpha2Code: "US", Alpha3Code: "USA", NumericCode: "840", ShortName: "United States of America", Independent: true}
 }
 
 func england() cc.CountryCode {
@@ -52,7 +52,7 @@ func Test_Country_Validate(t *testing.T) {
 		{name: "name too long", input: validCountry(func(c *country.Country) { c.Name = optioner.Some(strings.Repeat("a", 101)) }), errs: []error{country.ErrName}},
 		{name: "aliases empty", input: validCountry(func(c *country.Country) { c.Aliases = optioner.Some([]string{}) }), errs: []error{country.ErrAliases}},
 		{name: "alias repeated", input: validCountry(func(c *country.Country) { c.Aliases = optioner.Some([]string{"USA", "USA"}) }), errs: []error{country.ErrAliases}},
-		{name: "iso invalid", input: validCountry(func(c *country.Country) { c.ISO3166 = optioner.Some(iso3166.ISO3166{Alpha2Code: "us"}) }), errs: []error{country.ErrISO3166}},
+		{name: "iso invalid", input: validCountry(func(c *country.Country) { c.ISO3166 = optioner.Some(iso_3166.ISO3166{Alpha2Code: "us"}) }), errs: []error{country.ErrISO3166}},
 		{name: "commonwealth invalid", input: validCountry(func(c *country.Country) { c.Commonwealth = optioner.Some(cc.CountryCode{Code: "eng"}) }), errs: []error{country.ErrCommonwealth, cc.ErrCode}},
 	}
 
@@ -91,7 +91,7 @@ func Test_CountryDto(t *testing.T) {
 	dto := actual.ToDto()
 	assert.Equal(t, optioner.Some("US"), dto.ISO3166)
 
-	codes := resolve.Func[string, iso3166.ISO3166](func(key string) (iso3166.ISO3166, error) { return usCode(), nil })
+	codes := resolve.Func[string, iso_3166.ISO3166](func(key string) (iso_3166.ISO3166, error) { return usCode(), nil })
 	model, err := dto.ToModel(codes, nil)
 	assert.NoError(t, err)
 	assert.Equal(t, actual, model)
@@ -103,7 +103,7 @@ func Test_CountryDto(t *testing.T) {
 
 func Test_CountrySubdivision_Validate(t *testing.T) {
 	us := country.MustNew(optioner.Some("United States"), optioner.None[[]string](), optioner.Some(usCode()), optioner.None[cc.CountryCode]())
-	alabama := iso31662.ISO31662{Id: id.Random(), Code: "US-AL", Country: usCode(), Name: "Alabama"}
+	alabama := iso_3166_2.ISO31662{Id: id.Random(), Code: "US-AL", Country: usCode(), Name: "Alabama"}
 
 	valid := func(fn func(*country.CountrySubdivision)) country.CountrySubdivision {
 		s := country.CountrySubdivision{Id: id.MustParse(testId), Name: optioner.Some("Alabama"), Country: us}
@@ -130,7 +130,7 @@ func Test_CountrySubdivision_Validate(t *testing.T) {
 		{name: "aliases empty", input: valid(func(s *country.CountrySubdivision) { s.Aliases = optioner.Some([]string{}) }), errs: []error{country.ErrInvalidCountrySubdivision, country.ErrAliases}},
 		{name: "subdivision name too long", input: valid(func(s *country.CountrySubdivision) { s.SubdivisionName = optioner.Some(strings.Repeat("a", 51)) }), errs: []error{country.ErrInvalidCountrySubdivision, country.ErrSubdivisionName}},
 		{name: "iso country differs", input: valid(func(s *country.CountrySubdivision) {
-			other := iso31662.ISO31662{Id: id.Random(), Code: "DE-BY", Country: iso3166.ISO3166{Alpha2Code: "DE", Alpha3Code: "DEU", NumericCode: "276", ShortName: "Germany", Independent: true}, Name: "Bavaria"}
+			other := iso_3166_2.ISO31662{Id: id.Random(), Code: "DE-BY", Country: iso_3166.ISO3166{Alpha2Code: "DE", Alpha3Code: "DEU", NumericCode: "276", ShortName: "Germany", Independent: true}, Name: "Bavaria"}
 			s.ISO31662 = optioner.Some(other)
 		}), errs: []error{country.ErrInvalidCountrySubdivision, country.ErrISO31662}},
 	}
@@ -154,7 +154,7 @@ func Test_CountrySubdivision_Validate(t *testing.T) {
 
 func Test_CountrySubdivisionDto(t *testing.T) {
 	us := country.MustNew(optioner.Some("United States"), optioner.None[[]string](), optioner.Some(usCode()), optioner.None[cc.CountryCode]())
-	alabama := iso31662.ISO31662{Id: id.Random(), Code: "US-AL", Country: usCode(), Name: "Alabama"}
+	alabama := iso_3166_2.ISO31662{Id: id.Random(), Code: "US-AL", Country: usCode(), Name: "Alabama"}
 	actual := country.MustNewCountrySubdivision(optioner.Some("Alabama"), optioner.None[[]string](), optioner.None[string](), us, optioner.Some(alabama))
 
 	dto := actual.ToDto()
@@ -162,7 +162,7 @@ func Test_CountrySubdivisionDto(t *testing.T) {
 	assert.Equal(t, optioner.Some(alabama.Id), dto.ISO31662)
 
 	countries := resolve.Func[id.ID, country.Country](func(key id.ID) (country.Country, error) { return us, nil })
-	entries := resolve.Func[id.ID, iso31662.ISO31662](func(key id.ID) (iso31662.ISO31662, error) { return alabama, nil })
+	entries := resolve.Func[id.ID, iso_3166_2.ISO31662](func(key id.ID) (iso_3166_2.ISO31662, error) { return alabama, nil })
 
 	model, err := dto.ToModel(countries, entries)
 	assert.NoError(t, err)

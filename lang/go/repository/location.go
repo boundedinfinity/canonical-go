@@ -154,8 +154,8 @@ func readCountry(ctx context.Context, q database.Querier, d database.Dialect, ke
 	actual := country.Country{
 		Id:           row.Id,
 		Name:         row.Name,
-		ISO3166:      optioner.None[iso3166.ISO3166](),
-		Commonwealth: optioner.None[countrycode.CountryCode](),
+		ISO3166:      optioner.None[iso_3166.ISO3166](),
+		Commonwealth: optioner.None[country_code.CountryCode](),
 	}
 
 	if row.ISO3166Id.Defined() {
@@ -324,7 +324,7 @@ func readCountrySubdivision(ctx context.Context, q database.Querier, d database.
 		Name:            row.Name,
 		SubdivisionName: row.SubdivisionName,
 		Country:         country.Country{},
-		ISO31662:        optioner.None[iso31662.ISO31662](),
+		ISO31662:        optioner.None[iso_3166_2.ISO31662](),
 	}
 
 	countryValue, err := readCountry(ctx, q, d, row.CountryId)

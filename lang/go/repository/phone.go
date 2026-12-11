@@ -14,7 +14,7 @@ import (
 
 // phoneNumberRepository is the PhoneNumber operations reachable through
 // Repository.Phone().PhoneNumber().
-var _ resolve.Resolver[id.ID, phonenumber.PhoneNumber] = (*phoneNumberRepository)(nil)
+var _ resolve.Resolver[id.ID, phone_number.PhoneNumber] = (*phoneNumberRepository)(nil)
 
 type phoneNumberRepository struct {
 	store
@@ -22,7 +22,7 @@ type phoneNumberRepository struct {
 
 // Save validates the model, assigns an ID when it is Nil, and writes the model
 // under its ID, inserting the row when it is missing.
-func (this *phoneNumberRepository) Save(ctx context.Context, value phonenumber.PhoneNumber) (phonenumber.PhoneNumber, error) {
+func (this *phoneNumberRepository) Save(ctx context.Context, value phone_number.PhoneNumber) (phone_number.PhoneNumber, error) {
 	if value.Id.IsZero() {
 		return this.insert(ctx, value)
 	}
@@ -36,13 +36,13 @@ func (this *phoneNumberRepository) Save(ctx context.Context, value phonenumber.P
 	return saved, err
 }
 
-func (this *phoneNumberRepository) insert(ctx context.Context, value phonenumber.PhoneNumber) (phonenumber.PhoneNumber, error) {
+func (this *phoneNumberRepository) insert(ctx context.Context, value phone_number.PhoneNumber) (phone_number.PhoneNumber, error) {
 	if value.Id.IsZero() {
 		value.Id = id.Random()
 	}
 
 	if err := value.Validate(); err != nil {
-		return phonenumber.PhoneNumber{}, err
+		return phone_number.PhoneNumber{}, err
 	}
 
 	err := this.withTx(ctx, func(q database.Querier) error {
@@ -54,19 +54,19 @@ func (this *phoneNumberRepository) insert(ctx context.Context, value phonenumber
 	})
 
 	if err != nil {
-		return phonenumber.PhoneNumber{}, err
+		return phone_number.PhoneNumber{}, err
 	}
 
 	return value, nil
 }
 
-func (this *phoneNumberRepository) update(ctx context.Context, value phonenumber.PhoneNumber) (phonenumber.PhoneNumber, error) {
+func (this *phoneNumberRepository) update(ctx context.Context, value phone_number.PhoneNumber) (phone_number.PhoneNumber, error) {
 	if value.Id.IsZero() {
-		return phonenumber.PhoneNumber{}, errInvalidIdFn("PhoneNumber id is not assigned")
+		return phone_number.PhoneNumber{}, errInvalidIdFn("PhoneNumber id is not assigned")
 	}
 
 	if err := value.Validate(); err != nil {
-		return phonenumber.PhoneNumber{}, err
+		return phone_number.PhoneNumber{}, err
 	}
 
 	err := this.withTx(ctx, func(q database.Querier) error {
@@ -78,18 +78,18 @@ func (this *phoneNumberRepository) update(ctx context.Context, value phonenumber
 	})
 
 	if errors.Is(err, database.ErrNotFound) {
-		return phonenumber.PhoneNumber{}, errNotFoundFn("PhoneNumber %s", value.Id)
+		return phone_number.PhoneNumber{}, errNotFoundFn("PhoneNumber %s", value.Id)
 	}
 
 	if err != nil {
-		return phonenumber.PhoneNumber{}, err
+		return phone_number.PhoneNumber{}, err
 	}
 
 	return value, nil
 }
 
 // Get reads a PhoneNumber by ID, resolves its region, and validates the result.
-func (this *phoneNumberRepository) Get(ctx context.Context, key id.ID) (phonenumber.PhoneNumber, error) {
+func (this *phoneNumberRepository) Get(ctx context.Context, key id.ID) (phone_number.PhoneNumber, error) {
 	return readPhoneNumber(ctx, this.db, this.dialect, key)
 }
 
@@ -107,11 +107,11 @@ func (this *phoneNumberRepository) Delete(ctx context.Context, key id.ID) error 
 }
 
 // Resolve returns the PhoneNumber with the given ID.
-func (this *phoneNumberRepository) Resolve(key id.ID) (phonenumber.PhoneNumber, error) {
+func (this *phoneNumberRepository) Resolve(key id.ID) (phone_number.PhoneNumber, error) {
 	return this.Get(context.Background(), key)
 }
 
-func (this *phoneNumberRepository) requireRefs(ctx context.Context, q database.Querier, value phonenumber.PhoneNumber) error {
+func (this *phoneNumberRepository) requireRefs(ctx context.Context, q database.Querier, value phone_number.PhoneNumber) error {
 	if _, err := database.GetISO3166(ctx, q, this.dialect, value.Region.Id); err != nil {
 		if errors.Is(err, database.ErrNotFound) {
 			return errNotFoundFn("ISO3166 %s", value.Region.Id)
@@ -125,24 +125,24 @@ func (this *phoneNumberRepository) requireRefs(ctx context.Context, q database.Q
 
 // readPhoneNumber reads a PhoneNumber by ID, resolves its region, and validates
 // it.
-func readPhoneNumber(ctx context.Context, q database.Querier, d database.Dialect, key id.ID) (phonenumber.PhoneNumber, error) {
+func readPhoneNumber(ctx context.Context, q database.Querier, d database.Dialect, key id.ID) (phone_number.PhoneNumber, error) {
 	row, err := database.GetPhoneNumber(ctx, q, d, key)
 
 	if errors.Is(err, database.ErrNotFound) {
-		return phonenumber.PhoneNumber{}, errNotFoundFn("PhoneNumber %s", key)
+		return phone_number.PhoneNumber{}, errNotFoundFn("PhoneNumber %s", key)
 	}
 
 	if err != nil {
-		return phonenumber.PhoneNumber{}, err
+		return phone_number.PhoneNumber{}, err
 	}
 
 	region, err := readISO3166(ctx, q, d, row.Region)
 
 	if err != nil {
-		return phonenumber.PhoneNumber{}, err
+		return phone_number.PhoneNumber{}, err
 	}
 
-	actual := phonenumber.PhoneNumber{
+	actual := phone_number.PhoneNumber{
 		Id:                        row.Id,
 		CountryCode:               row.CountryCode,
 		NationalSignificantNumber: row.NationalSignificantNumber,
@@ -152,7 +152,7 @@ func readPhoneNumber(ctx context.Context, q database.Querier, d database.Dialect
 	}
 
 	if err := actual.Validate(); err != nil {
-		return phonenumber.PhoneNumber{}, errInvalidStoredFn("PhoneNumber %s: %w", key, err)
+		return phone_number.PhoneNumber{}, errInvalidStoredFn("PhoneNumber %s: %w", key, err)
 	}
 
 	return actual, nil

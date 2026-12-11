@@ -8,7 +8,7 @@ import (
 	"fmt"
 
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/id"
-	iso31662 "github.com/boundedinfinity/canonical-go/lang/go/canonical/specification/iso/iso-3166-2"
+	iso_3166_2 "github.com/boundedinfinity/canonical-go/lang/go/canonical/specification/iso/iso-3166-2"
 	"github.com/boundedinfinity/canonical-go/lang/go/resolve"
 	"github.com/boundedinfinity/go-commoner/errorer"
 	"github.com/boundedinfinity/go-commoner/functional/optioner"
@@ -107,7 +107,7 @@ func (this *CountrySubdivisionDto) UnmarshalJSON(data []byte) error {
 // field is present, so the ISO resolver may be nil otherwise.
 func (this CountrySubdivisionDto) ToModel(
 	countries resolve.Resolver[id.ID, Country],
-	isoEntries resolve.Resolver[id.ID, iso31662.ISO31662],
+	isoEntries resolve.Resolver[id.ID, iso_3166_2.ISO31662],
 ) (CountrySubdivision, error) {
 	if err := this.Validate(); err != nil {
 		return CountrySubdivision{}, err
@@ -155,6 +155,6 @@ func (this CountrySubdivision) ToDto() CountrySubdivisionDto {
 		Aliases:         this.Aliases,
 		SubdivisionName: this.SubdivisionName,
 		Country:         this.Country.Id,
-		ISO31662:        optioner.Map(this.ISO31662, func(entry iso31662.ISO31662) id.ID { return entry.Id }),
+		ISO31662:        optioner.Map(this.ISO31662, func(entry iso_3166_2.ISO31662) id.ID { return entry.Id }),
 	}
 }

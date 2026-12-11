@@ -6,7 +6,7 @@ import (
 
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/id"
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/phone/phone-number"
-	iso3166 "github.com/boundedinfinity/canonical-go/lang/go/canonical/specification/iso/iso-3166"
+	iso_3166 "github.com/boundedinfinity/canonical-go/lang/go/canonical/specification/iso/iso-3166"
 	"github.com/boundedinfinity/canonical-go/lang/go/database/dbtest"
 	"github.com/boundedinfinity/canonical-go/lang/go/repository"
 	"github.com/boundedinfinity/go-commoner/functional/optioner"
@@ -20,7 +20,7 @@ func Test_PhoneNumber_CRUD(t *testing.T) {
 			ctx := context.Background()
 			repo := dbtest.Repository(t, dialect)
 
-			region, err := repo.Specification().ISO().ISO3166().Save(ctx, iso3166.ISO3166{
+			region, err := repo.Specification().ISO().ISO3166().Save(ctx, iso_3166.ISO3166{
 				Id:          id.Random(),
 				Alpha2Code:  "US",
 				Alpha3Code:  "USA",
@@ -30,7 +30,7 @@ func Test_PhoneNumber_CRUD(t *testing.T) {
 			})
 			require.NoError(t, err)
 
-			number, err := phonenumber.New(1, "4155552671", region, "204")
+			number, err := phone_number.New(1, "4155552671", region, "204")
 			require.NoError(t, err)
 
 			saved, err := repo.Phone().PhoneNumber().Save(ctx, number)
@@ -64,22 +64,22 @@ func Test_PhoneNumber_CRUD(t *testing.T) {
 			invalid.CountryCode = 0
 
 			_, err = repo.Phone().PhoneNumber().Save(ctx, invalid)
-			assert.ErrorIs(t, err, phonenumber.ErrCountryCode)
+			assert.ErrorIs(t, err, phone_number.ErrCountryCode)
 
 			read, err = repo.Phone().PhoneNumber().Get(ctx, saved.Id)
 			require.NoError(t, err)
 			assert.Equal(t, 1, read.CountryCode)
 
 			// A region that is not stored is refused.
-			missingRegion := iso3166.MustNew("GB", "GBR", "826", "United Kingdom", "", true)
-			missing, err := phonenumber.New(1, "4155550000", missingRegion, "")
+			missingRegion := iso_3166.MustNew("GB", "GBR", "826", "United Kingdom", "", true)
+			missing, err := phone_number.New(1, "4155550000", missingRegion, "")
 			require.NoError(t, err)
 
 			_, err = repo.Phone().PhoneNumber().Save(ctx, missing)
 			assert.ErrorIs(t, err, repository.ErrNotFound)
 
 			// E.164 is unique across the data set.
-			duplicate, err := phonenumber.New(1, "4155552671", region, "")
+			duplicate, err := phone_number.New(1, "4155552671", region, "")
 			require.NoError(t, err)
 
 			_, err = repo.Phone().PhoneNumber().Save(ctx, duplicate)

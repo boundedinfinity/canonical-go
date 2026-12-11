@@ -1,8 +1,8 @@
-package cdcraceandethnicity_test
+package cdc_race_and_ethnicity_test
 
 import (
 	"encoding/json"
-	cdcraceandethnicity "github.com/boundedinfinity/canonical-go/lang/go/canonical/specification/cdc/cdc-race-and-ethnicity"
+	cdc_race_and_ethnicity "github.com/boundedinfinity/canonical-go/lang/go/canonical/specification/cdc/cdc-race-and-ethnicity"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -20,14 +20,14 @@ func Test_data_matches_file(t *testing.T) {
 	}
 
 	var rows []row
-	require.NoError(t, json.Unmarshal(cdcraceandethnicity.CDCRaceAndEthnicityJSON, &rows))
+	require.NoError(t, json.Unmarshal(cdc_race_and_ethnicity.CDCRaceAndEthnicityJSON, &rows))
 
 	require.Len(t, rows, 43)
-	require.Len(t, cdcraceandethnicity.CDCRaceAndEthnicities, len(rows))
+	require.Len(t, cdc_race_and_ethnicity.CDCRaceAndEthnicities, len(rows))
 
 	codes := map[string]bool{}
 
-	for i, race := range cdcraceandethnicity.CDCRaceAndEthnicities {
+	for i, race := range cdc_race_and_ethnicity.CDCRaceAndEthnicities {
 		assert.False(t, race.Id.IsZero(), "entry %d has a generated id", i)
 		assert.Equal(t, rows[i].Code, race.Code)
 		assert.Equal(t, rows[i].Name, race.Name)
@@ -39,7 +39,7 @@ func Test_data_matches_file(t *testing.T) {
 	}
 
 	// Every parent names a code in the same file, so the data forms a tree.
-	for _, race := range cdcraceandethnicity.CDCRaceAndEthnicities {
+	for _, race := range cdc_race_and_ethnicity.CDCRaceAndEthnicities {
 		if parent := race.ParentCode.OrElse(""); parent != "" {
 			assert.True(t, codes[parent], "parent %q of %q is a code in the file", parent, race.Code)
 		}

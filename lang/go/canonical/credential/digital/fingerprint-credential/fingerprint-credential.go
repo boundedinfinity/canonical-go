@@ -1,7 +1,7 @@
-// Package fingerprintcredential implements the Faceprint Credential entity.
+// Package fingerprint_credential implements the Faceprint Credential entity.
 //
 // Source of truth: canonical-entities/docs/credential/digital/fingerprint-credential.md
-package fingerprintcredential
+package fingerprint_credential
 
 import (
 	"encoding/json"

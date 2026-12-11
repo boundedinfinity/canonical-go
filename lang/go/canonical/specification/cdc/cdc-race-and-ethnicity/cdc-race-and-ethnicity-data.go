@@ -1,4 +1,4 @@
-package cdcraceandethnicity
+package cdc_race_and_ethnicity
 
 // Source of truth: the ## References section of
 // canonical-entities/docs/specifications/cdc/cdc-race-and-ethnicity.md
@@ -49,7 +49,7 @@ func mustLoadCDCRows() []cdcRow {
 	var rows []cdcRow
 
 	if err := json.Unmarshal(CDCRaceAndEthnicityJSON, &rows); err != nil {
-		panic(fmt.Errorf("cdcraceandethnicity: loading cdc-race-and-ethnicity.json: %w", err))
+		panic(fmt.Errorf("cdc_race_and_ethnicity: loading cdc-race-and-ethnicity.json: %w", err))
 	}
 
 	return rows
@@ -85,7 +85,7 @@ func loadCDCRaceAndEthnicities(rows []cdcRow) []CDCRaceAndEthnicity {
 		}
 
 		if err := code.Validate(); err != nil {
-			panic(fmt.Errorf("cdcraceandethnicity: loading cdc-race-and-ethnicity.json: %w", err))
+			panic(fmt.Errorf("cdc_race_and_ethnicity: loading cdc-race-and-ethnicity.json: %w", err))
 		}
 
 		codes[i] = code

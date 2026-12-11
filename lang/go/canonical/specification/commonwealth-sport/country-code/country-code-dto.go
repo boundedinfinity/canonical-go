@@ -1,4 +1,4 @@
-package countrycode
+package country_code
 
 // Source of truth: canonical-entities/docs/specifications/commonwealth-sport/country-code.md,
 // docs/global-notes/dto.md

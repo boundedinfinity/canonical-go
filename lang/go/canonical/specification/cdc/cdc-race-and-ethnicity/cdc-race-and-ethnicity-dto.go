@@ -1,4 +1,4 @@
-package cdcraceandethnicity
+package cdc_race_and_ethnicity
 
 // Source of truth: canonical-entities/docs/specifications/cdc/cdc-race-and-ethnicity.md,
 // docs/global-notes/dto.md

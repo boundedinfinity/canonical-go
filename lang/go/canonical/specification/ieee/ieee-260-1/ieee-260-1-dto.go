@@ -1,4 +1,4 @@
-package ieee2601
+package ieee_260_1
 
 // Source of truth: canonical-entities/docs/specifications/ieee/ieee-260-1.md,
 // docs/global-notes/dto.md

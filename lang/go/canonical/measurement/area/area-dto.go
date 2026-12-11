@@ -103,13 +103,13 @@ func (this Area) ToDto() AreaDto {
 // to no other entity, so the DTO has the same fields, and its Validate reuses
 // the model's.
 type AreaUnitDto struct {
-	Id                      id.ID                                           `json:"id"`
-	Name                    optioner.Option[string]                         `json:"name,omitzero"`
-	Description             optioner.Option[description.Description]        `json:"description,omitzero"`
-	IEEE                    optioner.Option[ieee2601.IEEE2601]              `json:"ieee-260-1,omitzero"`
-	NIST                    optioner.Option[nisthandbook44.NISTHandbook44]  `json:"nist-handbook-44,omitzero"`
-	UKWeightsAndMeasuresAct optioner.Option[uk.UKWeightsAndMeasuresAct1985] `json:"uk-weights-and-measures-act-1985,omitzero"`
-	UCUM                    optioner.Option[ucum.UCUM]                      `json:"ucum,omitzero"`
+	Id                      id.ID                                            `json:"id"`
+	Name                    optioner.Option[string]                          `json:"name,omitzero"`
+	Description             optioner.Option[description.Description]         `json:"description,omitzero"`
+	IEEE                    optioner.Option[ieee_260_1.IEEE2601]             `json:"ieee-260-1,omitzero"`
+	NIST                    optioner.Option[nist_handbook_44.NISTHandbook44] `json:"nist-handbook-44,omitzero"`
+	UKWeightsAndMeasuresAct optioner.Option[uk.UKWeightsAndMeasuresAct1985]  `json:"uk-weights-and-measures-act-1985,omitzero"`
+	UCUM                    optioner.Option[ucum.UCUM]                       `json:"ucum,omitzero"`
 }
 
 // Validate applies the AreaUnit rules.

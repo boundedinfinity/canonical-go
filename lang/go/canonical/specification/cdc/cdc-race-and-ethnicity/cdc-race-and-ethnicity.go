@@ -1,7 +1,7 @@
-// Package cdcraceandethnicity implements the CDCRaceAndEthnicity data type.
+// Package cdc_race_and_ethnicity implements the CDCRaceAndEthnicity data type.
 //
 // Source of truth: canonical-entities/docs/specifications/cdc/cdc-race-and-ethnicity.md
-package cdcraceandethnicity
+package cdc_race_and_ethnicity
 
 import (
 	"encoding/json"

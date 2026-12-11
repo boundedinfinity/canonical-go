@@ -1,4 +1,4 @@
-package ombspd15_test
+package omb_spd_15_test
 
 import (
 	"encoding/json"
@@ -20,8 +20,8 @@ const (
 	badIdValue = "not-an-id"
 )
 
-func validOMBSPD15() ombspd15.OMBSPD15 {
-	return ombspd15.OMBSPD15{
+func validOMBSPD15() omb_spd_15.OMBSPD15 {
+	return omb_spd_15.OMBSPD15{
 		Id:         id.MustParse(rawId),
 		Name:       whiteName,
 		Definition: whiteDef,
@@ -31,57 +31,57 @@ func validOMBSPD15() ombspd15.OMBSPD15 {
 func Test_OMBSPD15_Validate(t *testing.T) {
 	tcs := []struct {
 		name  string
-		input ombspd15.OMBSPD15
+		input omb_spd_15.OMBSPD15
 		errs  []error
 	}{
 		{name: "white", input: validOMBSPD15()},
-		{name: "asian", input: func() ombspd15.OMBSPD15 {
+		{name: "asian", input: func() omb_spd_15.OMBSPD15 {
 			c := validOMBSPD15()
 			c.Name = asianName
 			c.Definition = asianDef
 			return c
 		}()},
-		{name: "nil id is valid", input: func() ombspd15.OMBSPD15 {
+		{name: "nil id is valid", input: func() omb_spd_15.OMBSPD15 {
 			c := validOMBSPD15()
 			c.Id = id.Zero()
 			return c
 		}()},
-		{name: "longest data definition is valid", input: func() ombspd15.OMBSPD15 {
+		{name: "longest data definition is valid", input: func() omb_spd_15.OMBSPD15 {
 			// "White" has a fixed definition in the data, so only a data
 			// entry can exercise the length rule. Use the longest entry.
-			return ombspd15.OMBSPD15s[0]
+			return omb_spd_15.OMBSPD15s[0]
 		}()},
-		{name: "unknown name", input: func() ombspd15.OMBSPD15 {
+		{name: "unknown name", input: func() omb_spd_15.OMBSPD15 {
 			c := validOMBSPD15()
 			c.Name = "Martian"
 			return c
-		}(), errs: []error{ombspd15.ErrName}},
-		{name: "empty name", input: func() ombspd15.OMBSPD15 {
+		}(), errs: []error{omb_spd_15.ErrName}},
+		{name: "empty name", input: func() omb_spd_15.OMBSPD15 {
 			c := validOMBSPD15()
 			c.Name = ""
 			return c
-		}(), errs: []error{ombspd15.ErrName}},
-		{name: "empty definition", input: func() ombspd15.OMBSPD15 {
+		}(), errs: []error{omb_spd_15.ErrName}},
+		{name: "empty definition", input: func() omb_spd_15.OMBSPD15 {
 			c := validOMBSPD15()
 			c.Definition = ""
 			return c
-		}(), errs: []error{ombspd15.ErrDefinition}},
-		{name: "definition too long", input: func() ombspd15.OMBSPD15 {
+		}(), errs: []error{omb_spd_15.ErrDefinition}},
+		{name: "definition too long", input: func() omb_spd_15.OMBSPD15 {
 			c := validOMBSPD15()
 			c.Definition = strings.Repeat("a", 501)
 			return c
-		}(), errs: []error{ombspd15.ErrDefinition}},
-		{name: "definition differs from the file", input: func() ombspd15.OMBSPD15 {
+		}(), errs: []error{omb_spd_15.ErrDefinition}},
+		{name: "definition differs from the file", input: func() omb_spd_15.OMBSPD15 {
 			c := validOMBSPD15()
 			c.Definition = "Something else."
 			return c
-		}(), errs: []error{ombspd15.ErrDefinition}},
-		{name: "bad id", input: func() ombspd15.OMBSPD15 {
+		}(), errs: []error{omb_spd_15.ErrDefinition}},
+		{name: "bad id", input: func() omb_spd_15.OMBSPD15 {
 			c := validOMBSPD15()
 			c.Id = id.ID([16]byte{1})
 			return c
-		}(), errs: []error{ombspd15.ErrId}},
-		{name: "reports every failure", input: ombspd15.OMBSPD15{}, errs: []error{ombspd15.ErrName, ombspd15.ErrDefinition}},
+		}(), errs: []error{omb_spd_15.ErrId}},
+		{name: "reports every failure", input: omb_spd_15.OMBSPD15{}, errs: []error{omb_spd_15.ErrName, omb_spd_15.ErrDefinition}},
 	}
 
 	for _, tc := range tcs {
@@ -89,7 +89,7 @@ func Test_OMBSPD15_Validate(t *testing.T) {
 			err := tc.input.Validate()
 
 			if len(tc.errs) > 0 {
-				assert.ErrorIs(tt, err, ombspd15.ErrInvalidOMBSPD15)
+				assert.ErrorIs(tt, err, omb_spd_15.ErrInvalidOMBSPD15)
 				for _, e := range tc.errs {
 					assert.ErrorIs(tt, err, e)
 				}
@@ -102,17 +102,17 @@ func Test_OMBSPD15_Validate(t *testing.T) {
 }
 
 func Test_NewOMBSPD15(t *testing.T) {
-	actual, err := ombspd15.NewOMBSPD15(whiteName, whiteDef)
+	actual, err := omb_spd_15.NewOMBSPD15(whiteName, whiteDef)
 	assert.NoError(t, err)
 	assert.False(t, actual.Id.IsZero())
 	assert.Equal(t, whiteName, actual.Name)
 	assert.Equal(t, whiteDef, actual.Definition)
 
-	invalid, err := ombspd15.NewOMBSPD15("Martian", "Something else.")
-	assert.ErrorIs(t, err, ombspd15.ErrInvalidOMBSPD15)
-	assert.Equal(t, ombspd15.OMBSPD15{}, invalid)
+	invalid, err := omb_spd_15.NewOMBSPD15("Martian", "Something else.")
+	assert.ErrorIs(t, err, omb_spd_15.ErrInvalidOMBSPD15)
+	assert.Equal(t, omb_spd_15.OMBSPD15{}, invalid)
 
-	assert.Panics(t, func() { ombspd15.MustNewOMBSPD15(whiteName, "Something else.") })
+	assert.Panics(t, func() { omb_spd_15.MustNewOMBSPD15(whiteName, "Something else.") })
 }
 
 func Test_OMBSPD15_JSON(t *testing.T) {
@@ -123,7 +123,7 @@ func Test_OMBSPD15_JSON(t *testing.T) {
 	require.NoError(t, err)
 	assert.JSONEq(t, expected, string(data))
 
-	var actual ombspd15.OMBSPD15
+	var actual omb_spd_15.OMBSPD15
 	require.NoError(t, json.Unmarshal(data, &actual))
 	assert.Equal(t, input, actual)
 }
@@ -135,9 +135,9 @@ func Test_OMBSPD15_UnmarshalJSON_invalid(t *testing.T) {
 		err         error
 		wrapsEntity bool
 	}{
-		{name: "missing name", input: `{"definition":` + mustQuote(t, whiteDef) + `}`, err: ombspd15.ErrName, wrapsEntity: true},
-		{name: "unknown name", input: `{"name":"Martian","definition":` + mustQuote(t, whiteDef) + `}`, err: ombspd15.ErrName, wrapsEntity: true},
-		{name: "wrong definition", input: `{"name":"White","definition":"Something else."}`, err: ombspd15.ErrDefinition, wrapsEntity: true},
+		{name: "missing name", input: `{"definition":` + mustQuote(t, whiteDef) + `}`, err: omb_spd_15.ErrName, wrapsEntity: true},
+		{name: "unknown name", input: `{"name":"Martian","definition":` + mustQuote(t, whiteDef) + `}`, err: omb_spd_15.ErrName, wrapsEntity: true},
+		{name: "wrong definition", input: `{"name":"White","definition":"Something else."}`, err: omb_spd_15.ErrDefinition, wrapsEntity: true},
 		{name: "bad id", input: `{"id":"` + badIdValue + `","name":"White","definition":` + mustQuote(t, whiteDef) + `}`, err: id.ErrInvalid},
 	}
 
@@ -150,7 +150,7 @@ func Test_OMBSPD15_UnmarshalJSON_invalid(t *testing.T) {
 			assert.ErrorIs(tt, err, tc.err)
 
 			if tc.wrapsEntity {
-				assert.ErrorIs(tt, err, ombspd15.ErrInvalidOMBSPD15)
+				assert.ErrorIs(tt, err, omb_spd_15.ErrInvalidOMBSPD15)
 			}
 
 			assert.Equal(tt, start, actual, "the receiver is unchanged on error")

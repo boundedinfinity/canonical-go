@@ -1,4 +1,4 @@
-package ukweightsandmeasuresact1985
+package uk_weights_and_measures_act_1985
 
 // Source of truth: the data file linked from
 // canonical-entities/docs/specifications/uk/uk-weights-and-measures-act-1985.md
@@ -45,7 +45,7 @@ func loadUKWeightsAndMeasuresAct1985s() ([]UKWeightsAndMeasuresAct1985, map[stri
 	var rows []ukWeightsAndMeasuresAct1985Row
 
 	if err := json.Unmarshal(UKWeightsAndMeasuresAct1985JSON, &rows); err != nil {
-		panic(fmt.Errorf("ukweightsandmeasuresact1985: loading uk-weights-and-measures-act-1985.json: %w", err))
+		panic(fmt.Errorf("uk_weights_and_measures_act_1985: loading uk-weights-and-measures-act-1985.json: %w", err))
 	}
 
 	units := make([]UKWeightsAndMeasuresAct1985, len(rows))

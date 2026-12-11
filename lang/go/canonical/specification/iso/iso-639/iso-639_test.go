@@ -1,4 +1,4 @@
-package iso639_test
+package iso_639_test
 
 import (
 	"encoding/json"
@@ -49,67 +49,67 @@ func Test_New(t *testing.T) {
 		{
 			name: "set 3 not in the file", set3: "xxx",
 			scope: "Individual", typ: "Living", nname: "Ghotuo",
-			errs: []error{iso639.ErrSet3Code},
+			errs: []error{iso_639.ErrSet3Code},
 		},
 		{
 			name: "set 3 too short", set3: "de",
 			scope: "Individual", typ: "Living", nname: "German",
-			errs: []error{iso639.ErrSet3Code},
+			errs: []error{iso_639.ErrSet3Code},
 		},
 		{
 			name: "set 2 bibliographic bad", set3: "deu", set2b: "de",
 			scope: "Individual", typ: "Living", nname: "German",
-			errs: []error{iso639.ErrSet2BibliographicCode},
+			errs: []error{iso_639.ErrSet2BibliographicCode},
 		},
 		{
 			name: "set 2 terminology bad", set3: "deu", set2t: "deu1",
 			scope: "Individual", typ: "Living", nname: "German",
-			errs: []error{iso639.ErrSet2TerminologyCode},
+			errs: []error{iso_639.ErrSet2TerminologyCode},
 		},
 		{
 			name: "set 1 bad", set3: "deu", set1: "deu",
 			scope: "Individual", typ: "Living", nname: "German",
-			errs: []error{iso639.ErrSet1Code},
+			errs: []error{iso_639.ErrSet1Code},
 		},
 		{
 			name: "scope bad", set3: "deu",
 			scope: "Group", typ: "Living", nname: "German",
-			errs: []error{iso639.ErrScope},
+			errs: []error{iso_639.ErrScope},
 		},
 		{
 			name: "type bad", set3: "deu",
 			scope: "Individual", typ: "Dead", nname: "German",
-			errs: []error{iso639.ErrType},
+			errs: []error{iso_639.ErrType},
 		},
 		{
 			name: "name empty", set3: "deu",
 			scope: "Individual", typ: "Living", nname: "",
-			errs: []error{iso639.ErrName},
+			errs: []error{iso_639.ErrName},
 		},
 		{
 			name: "name too long", set3: "deu",
 			scope: "Individual", typ: "Living", nname: strings.Repeat("a", 151),
-			errs: []error{iso639.ErrName},
+			errs: []error{iso_639.ErrName},
 		},
 		{
 			name: "reports every failure", set3: "de", set2b: "de", set1: "d",
 			scope: "", typ: "", nname: "",
-			errs: []error{iso639.ErrSet3Code, iso639.ErrSet2BibliographicCode, iso639.ErrSet1Code, iso639.ErrScope, iso639.ErrType, iso639.ErrName},
+			errs: []error{iso_639.ErrSet3Code, iso_639.ErrSet2BibliographicCode, iso_639.ErrSet1Code, iso_639.ErrScope, iso_639.ErrType, iso_639.ErrName},
 		},
 	}
 
 	for _, tc := range tcs {
 		t.Run(tc.name, func(tt *testing.T) {
-			actual, err := iso639.NewISO639(tc.set3, tc.set2b, tc.set2t, tc.set1, tc.scope, tc.typ, tc.nname)
+			actual, err := iso_639.NewISO639(tc.set3, tc.set2b, tc.set2t, tc.set1, tc.scope, tc.typ, tc.nname)
 
 			if len(tc.errs) > 0 {
-				assert.ErrorIs(tt, err, iso639.ErrInvalidISO639)
+				assert.ErrorIs(tt, err, iso_639.ErrInvalidISO639)
 
 				for _, expected := range tc.errs {
 					assert.ErrorIs(tt, err, expected)
 				}
 
-				assert.Equal(tt, iso639.ISO639{}, actual)
+				assert.Equal(tt, iso_639.ISO639{}, actual)
 				return
 			}
 
@@ -123,20 +123,20 @@ func Test_New(t *testing.T) {
 
 func Test_MustNew_panics(t *testing.T) {
 	assert.Panics(t, func() {
-		iso639.MustNewISO639("xxx", "", "", "", "Individual", "Living", "Ghotuo")
+		iso_639.MustNewISO639("xxx", "", "", "", "Individual", "Living", "Ghotuo")
 	})
 }
 
 func Test_Validate_bad_id(t *testing.T) {
-	err := iso639.ISO639{Id: id.ID{1}, Set3Code: "deu", Scope: "Individual", Type: "Living", Name: "German"}.Validate()
+	err := iso_639.ISO639{Id: id.ID{1}, Set3Code: "deu", Scope: "Individual", Type: "Living", Name: "German"}.Validate()
 
-	assert.ErrorIs(t, err, iso639.ErrInvalidISO639)
-	assert.ErrorIs(t, err, iso639.ErrId)
+	assert.ErrorIs(t, err, iso_639.ErrInvalidISO639)
+	assert.ErrorIs(t, err, iso_639.ErrId)
 	assert.ErrorIs(t, err, id.ErrInvalid)
 }
 
 func Test_JSON(t *testing.T) {
-	language := iso639.MustNewISO639("deu", "ger", "deu", "de", "Individual", "Living", "German")
+	language := iso_639.MustNewISO639("deu", "ger", "deu", "de", "Individual", "Living", "German")
 
 	data, err := json.Marshal(language)
 	assert.NoError(t, err)
@@ -151,7 +151,7 @@ func Test_JSON(t *testing.T) {
 		"name":"German"
 	}`, string(data))
 
-	var actual iso639.ISO639
+	var actual iso_639.ISO639
 	assert.NoError(t, json.Unmarshal(data, &actual))
 	assert.Equal(t, language, actual)
 
@@ -159,7 +159,7 @@ func Test_JSON(t *testing.T) {
 	assert.Equal(t, language, actual, "unchanged on null")
 
 	err = json.Unmarshal([]byte(`{"set-3-code":"deu","scope":"Individual","type":"Living","name":""}`), &actual)
-	assert.ErrorIs(t, err, iso639.ErrName)
+	assert.ErrorIs(t, err, iso_639.ErrName)
 	assert.Equal(t, language, actual, "unchanged on error")
 
 	assert.NoError(t, json.Unmarshal([]byte(`{"set-3-code":"AAA","scope":"Individual","type":"Living","name":"Ghotuo"}`), &actual))
@@ -169,7 +169,7 @@ func Test_JSON(t *testing.T) {
 }
 
 func Test_MarshalJSON_omits_absent_codes(t *testing.T) {
-	language := iso639.MustNewISO639("aaa", "", "", "", "Individual", "Living", "Ghotuo")
+	language := iso_639.MustNewISO639("aaa", "", "", "", "Individual", "Living", "Ghotuo")
 
 	data, err := json.Marshal(language)
 	assert.NoError(t, err)

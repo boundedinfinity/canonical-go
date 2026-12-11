@@ -7,7 +7,7 @@ import (
 	"database/sql"
 
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/id"
-	iso31662 "github.com/boundedinfinity/canonical-go/lang/go/canonical/specification/iso/iso-3166-2"
+	iso_3166_2 "github.com/boundedinfinity/canonical-go/lang/go/canonical/specification/iso/iso-3166-2"
 	"github.com/boundedinfinity/go-commoner/functional/optioner"
 )
 
@@ -26,24 +26,24 @@ func CreateISO31662Tables(ctx context.Context, q Querier, d Dialect) error {
 
 // InsertISO31662 writes a ISO31662. The caller must supply an ID; every reference
 // must already be stored.
-func InsertISO31662(ctx context.Context, q Querier, d Dialect, value iso31662.ISO31662) error {
+func InsertISO31662(ctx context.Context, q Querier, d Dialect, value iso_3166_2.ISO31662) error {
 	if err := requireId(value.Id, "iso_3166_2 id"); err != nil {
 		return err
 	}
 
-	if err := insertColumns(ctx, q, d, "iso_3166_2", []string{"id", "code", "name", "category", "alternate_code", "previous_code", "country", "parent"}, []any{value.Id.String(), value.Code, value.Name, stringValue(value.Category), stringValue(value.AlternateCode), stringValue(value.PreviousCode), reference("iso_3166", value.Country.Id), referenceOption("iso_3166_2", optioner.Map(value.Parent, func(v iso31662.ISO31662) id.ID { return v.Id }))}); err != nil {
+	if err := insertColumns(ctx, q, d, "iso_3166_2", []string{"id", "code", "name", "category", "alternate_code", "previous_code", "country", "parent"}, []any{value.Id.String(), value.Code, value.Name, stringValue(value.Category), stringValue(value.AlternateCode), stringValue(value.PreviousCode), reference("iso_3166", value.Country.Id), referenceOption("iso_3166_2", optioner.Map(value.Parent, func(v iso_3166_2.ISO31662) id.ID { return v.Id }))}); err != nil {
 		return err
 	}
 	return nil
 }
 
 // UpdateISO31662 rewrites a ISO31662 by ID, replacing its child rows.
-func UpdateISO31662(ctx context.Context, q Querier, d Dialect, value iso31662.ISO31662) error {
+func UpdateISO31662(ctx context.Context, q Querier, d Dialect, value iso_3166_2.ISO31662) error {
 	if err := requireId(value.Id, "iso_3166_2 id"); err != nil {
 		return err
 	}
 
-	affected, err := updateColumns(ctx, q, d, "iso_3166_2", value.Id, []string{"code", "name", "category", "alternate_code", "previous_code", "country", "parent"}, []any{value.Code, value.Name, stringValue(value.Category), stringValue(value.AlternateCode), stringValue(value.PreviousCode), reference("iso_3166", value.Country.Id), referenceOption("iso_3166_2", optioner.Map(value.Parent, func(v iso31662.ISO31662) id.ID { return v.Id }))})
+	affected, err := updateColumns(ctx, q, d, "iso_3166_2", value.Id, []string{"code", "name", "category", "alternate_code", "previous_code", "country", "parent"}, []any{value.Code, value.Name, stringValue(value.Category), stringValue(value.AlternateCode), stringValue(value.PreviousCode), reference("iso_3166", value.Country.Id), referenceOption("iso_3166_2", optioner.Map(value.Parent, func(v iso_3166_2.ISO31662) id.ID { return v.Id }))})
 
 	if err != nil {
 		return err
@@ -56,12 +56,12 @@ func UpdateISO31662(ctx context.Context, q Querier, d Dialect, value iso31662.IS
 }
 
 // UpsertISO31662 writes a ISO31662 by ID, inserting it when the row is missing.
-func UpsertISO31662(ctx context.Context, q Querier, d Dialect, value iso31662.ISO31662) error {
+func UpsertISO31662(ctx context.Context, q Querier, d Dialect, value iso_3166_2.ISO31662) error {
 	if err := requireId(value.Id, "iso_3166_2 id"); err != nil {
 		return err
 	}
 
-	if err := upsertColumns(ctx, q, d, "iso_3166_2", []string{"id", "code", "name", "category", "alternate_code", "previous_code", "country", "parent"}, []any{value.Id.String(), value.Code, value.Name, stringValue(value.Category), stringValue(value.AlternateCode), stringValue(value.PreviousCode), reference("iso_3166", value.Country.Id), referenceOption("iso_3166_2", optioner.Map(value.Parent, func(v iso31662.ISO31662) id.ID { return v.Id }))}, []string{"code", "name", "category", "alternate_code", "previous_code", "country", "parent"}); err != nil {
+	if err := upsertColumns(ctx, q, d, "iso_3166_2", []string{"id", "code", "name", "category", "alternate_code", "previous_code", "country", "parent"}, []any{value.Id.String(), value.Code, value.Name, stringValue(value.Category), stringValue(value.AlternateCode), stringValue(value.PreviousCode), reference("iso_3166", value.Country.Id), referenceOption("iso_3166_2", optioner.Map(value.Parent, func(v iso_3166_2.ISO31662) id.ID { return v.Id }))}, []string{"code", "name", "category", "alternate_code", "previous_code", "country", "parent"}); err != nil {
 		return err
 	}
 	return nil

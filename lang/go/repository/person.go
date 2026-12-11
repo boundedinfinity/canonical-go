@@ -157,8 +157,8 @@ func readSex(ctx context.Context, q database.Querier, d database.Dialect, key id
 		Id:                      row.Id,
 		Name:                    row.Name,
 		Description:             row.Description,
-		ISOIEC5218:              optioner.None[isoiec5218.ISOIEC5218](),
-		HL7AdministrativeGender: optioner.None[hl7administrativegender.HL7AdministrativeGender](),
+		ISOIEC5218:              optioner.None[iso_iec_5218.ISOIEC5218](),
+		HL7AdministrativeGender: optioner.None[hl7_administrative_gender.HL7AdministrativeGender](),
 	}
 
 	if row.ISOIEC5218Id.Defined() {
@@ -336,9 +336,9 @@ func readEthnicity(ctx context.Context, q database.Querier, d database.Dialect, 
 		Id:                  row.Id,
 		Name:                row.Name,
 		Description:         row.Description,
-		OMBSPD15:            optioner.None[ombspd15.OMBSPD15](),
-		CDCRaceAndEthnicity: optioner.None[cdcraceandethnicity.CDCRaceAndEthnicity](),
-		ONSEthnicGroup2021:  optioner.None[onsethnicgroup2021.ONSEthnicGroup2021](),
+		OMBSPD15:            optioner.None[omb_spd_15.OMBSPD15](),
+		CDCRaceAndEthnicity: optioner.None[cdc_race_and_ethnicity.CDCRaceAndEthnicity](),
+		ONSEthnicGroup2021:  optioner.None[ons_ethnic_group_2021.ONSEthnicGroup2021](),
 	}
 
 	if row.OMBSPD15Id.Defined() {

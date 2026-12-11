@@ -1,7 +1,7 @@
-// Package ombspd15 implements the OMBSPD15 data type.
+// Package omb_spd_15 implements the OMBSPD15 data type.
 //
 // Source of truth: canonical-entities/docs/specifications/omb/omb-spd-15.md
-package ombspd15
+package omb_spd_15
 
 import (
 	"encoding/json"

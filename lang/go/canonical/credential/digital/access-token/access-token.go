@@ -1,7 +1,7 @@
-// Package accesstoken implements the Access Token entity.
+// Package access_token implements the Access Token entity.
 //
 // Source of truth: canonical-entities/docs/credential/digital/access-token.md
-package accesstoken
+package access_token
 
 import (
 	"encoding/json"

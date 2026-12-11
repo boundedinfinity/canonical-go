@@ -1,4 +1,4 @@
-package emailaddress
+package email_address
 
 // Source of truth: canonical-entities/docs/address/email-address.md,
 // docs/global-notes/dto.md

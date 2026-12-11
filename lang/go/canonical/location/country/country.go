@@ -8,7 +8,7 @@ import (
 
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/id"
 	cc "github.com/boundedinfinity/canonical-go/lang/go/canonical/specification/commonwealth-sport/country-code"
-	iso3166 "github.com/boundedinfinity/canonical-go/lang/go/canonical/specification/iso/iso-3166"
+	iso_3166 "github.com/boundedinfinity/canonical-go/lang/go/canonical/specification/iso/iso-3166"
 	"github.com/boundedinfinity/canonical-go/lang/go/validation"
 	"github.com/boundedinfinity/go-commoner/errorer"
 	"github.com/boundedinfinity/go-commoner/functional/optioner"
@@ -45,11 +45,11 @@ var (
 // It links to the entry for it in each standard that has one. The linked
 // records are not owned.
 type Country struct {
-	Id           id.ID                            `json:"id"`
-	Name         optioner.Option[string]          `json:"name,omitzero"`
-	Aliases      optioner.Option[[]string]        `json:"aliases,omitzero"`
-	ISO3166      optioner.Option[iso3166.ISO3166] `json:"iso-3166-1,omitzero"`
-	Commonwealth optioner.Option[cc.CountryCode]  `json:"commonwealth-sport-country-code,omitzero"`
+	Id           id.ID                             `json:"id"`
+	Name         optioner.Option[string]           `json:"name,omitzero"`
+	Aliases      optioner.Option[[]string]         `json:"aliases,omitzero"`
+	ISO3166      optioner.Option[iso_3166.ISO3166] `json:"iso-3166-1,omitzero"`
+	Commonwealth optioner.Option[cc.CountryCode]   `json:"commonwealth-sport-country-code,omitzero"`
 }
 
 // Validate checks every field and returns all failures joined together. Each
@@ -140,7 +140,7 @@ func (this *Country) UnmarshalJSON(data []byte) error {
 func New(
 	name optioner.Option[string],
 	aliases optioner.Option[[]string],
-	iso optioner.Option[iso3166.ISO3166],
+	iso optioner.Option[iso_3166.ISO3166],
 	commonwealth optioner.Option[cc.CountryCode],
 ) (Country, error) {
 	country := Country{
@@ -162,7 +162,7 @@ func New(
 func MustNew(
 	name optioner.Option[string],
 	aliases optioner.Option[[]string],
-	iso optioner.Option[iso3166.ISO3166],
+	iso optioner.Option[iso_3166.ISO3166],
 	commonwealth optioner.Option[cc.CountryCode],
 ) Country {
 	country, err := New(name, aliases, iso, commonwealth)

@@ -1,7 +1,7 @@
-// Package countrycode implements the Commonwealth Sport CountryCode entity.
+// Package country_code implements the Commonwealth Sport CountryCode entity.
 //
 // Source of truth: canonical-entities/docs/specifications/commonwealth-sport/country-code.md
-package countrycode
+package country_code
 
 import (
 	"encoding/json"

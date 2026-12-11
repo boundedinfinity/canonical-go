@@ -13,11 +13,11 @@ import (
 	country "github.com/boundedinfinity/canonical-go/lang/go/canonical/location/country"
 	person "github.com/boundedinfinity/canonical-go/lang/go/canonical/person"
 	name "github.com/boundedinfinity/canonical-go/lang/go/canonical/person/name"
-	phonenumber "github.com/boundedinfinity/canonical-go/lang/go/canonical/phone/phone-number"
-	iso3166 "github.com/boundedinfinity/canonical-go/lang/go/canonical/specification/iso/iso-3166"
-	iso31662 "github.com/boundedinfinity/canonical-go/lang/go/canonical/specification/iso/iso-3166-2"
-	iso639 "github.com/boundedinfinity/canonical-go/lang/go/canonical/specification/iso/iso-639"
-	isoiec5218 "github.com/boundedinfinity/canonical-go/lang/go/canonical/specification/iso/iso-iec-5218"
+	phone_number "github.com/boundedinfinity/canonical-go/lang/go/canonical/phone/phone-number"
+	iso_3166 "github.com/boundedinfinity/canonical-go/lang/go/canonical/specification/iso/iso-3166"
+	iso_3166_2 "github.com/boundedinfinity/canonical-go/lang/go/canonical/specification/iso/iso-3166-2"
+	iso_639 "github.com/boundedinfinity/canonical-go/lang/go/canonical/specification/iso/iso-639"
+	iso_iec_5218 "github.com/boundedinfinity/canonical-go/lang/go/canonical/specification/iso/iso-iec-5218"
 	ucum "github.com/boundedinfinity/canonical-go/lang/go/canonical/specification/ucum"
 )
 
@@ -748,7 +748,7 @@ func (this *phoneNode) PhoneNumber() *phoneNumberNode {
 }
 
 // phoneNumberNode mirrors one directory of the canonical package tree.
-var _ resolve.Resolver[id.ID, phonenumber.PhoneNumber] = (*phoneNumberNode)(nil)
+var _ resolve.Resolver[id.ID, phone_number.PhoneNumber] = (*phoneNumberNode)(nil)
 
 type phoneNumberNode struct {
 	store
@@ -767,12 +767,12 @@ func (this *phoneNumberNode) PhoneNumber() *phoneNumberRepository {
 }
 
 // Save proxies the PhoneNumber namespace.
-func (this *phoneNumberNode) Save(ctx context.Context, value phonenumber.PhoneNumber) (phonenumber.PhoneNumber, error) {
+func (this *phoneNumberNode) Save(ctx context.Context, value phone_number.PhoneNumber) (phone_number.PhoneNumber, error) {
 	return this.PhoneNumber().Save(ctx, value)
 }
 
 // Get proxies the PhoneNumber namespace.
-func (this *phoneNumberNode) Get(ctx context.Context, key id.ID) (phonenumber.PhoneNumber, error) {
+func (this *phoneNumberNode) Get(ctx context.Context, key id.ID) (phone_number.PhoneNumber, error) {
 	return this.PhoneNumber().Get(ctx, key)
 }
 
@@ -782,7 +782,7 @@ func (this *phoneNumberNode) Delete(ctx context.Context, key id.ID) error {
 }
 
 // Resolve proxies the PhoneNumber namespace.
-func (this *phoneNumberNode) Resolve(key id.ID) (phonenumber.PhoneNumber, error) {
+func (this *phoneNumberNode) Resolve(key id.ID) (phone_number.PhoneNumber, error) {
 	return this.PhoneNumber().Resolve(key)
 }
 
@@ -1033,7 +1033,7 @@ func (this *isoNode) ISOIEC5218() *isoIEC5218Node {
 }
 
 // iso3166Node mirrors one directory of the canonical package tree.
-var _ resolve.Resolver[id.ID, iso3166.ISO3166] = (*iso3166Node)(nil)
+var _ resolve.Resolver[id.ID, iso_3166.ISO3166] = (*iso3166Node)(nil)
 
 type iso3166Node struct {
 	store
@@ -1052,12 +1052,12 @@ func (this *iso3166Node) ISO3166() *iso3166Repository {
 }
 
 // Save proxies the ISO3166 namespace.
-func (this *iso3166Node) Save(ctx context.Context, value iso3166.ISO3166) (iso3166.ISO3166, error) {
+func (this *iso3166Node) Save(ctx context.Context, value iso_3166.ISO3166) (iso_3166.ISO3166, error) {
 	return this.ISO3166().Save(ctx, value)
 }
 
 // Get proxies the ISO3166 namespace.
-func (this *iso3166Node) Get(ctx context.Context, key id.ID) (iso3166.ISO3166, error) {
+func (this *iso3166Node) Get(ctx context.Context, key id.ID) (iso_3166.ISO3166, error) {
 	return this.ISO3166().Get(ctx, key)
 }
 
@@ -1067,12 +1067,12 @@ func (this *iso3166Node) Delete(ctx context.Context, key id.ID) error {
 }
 
 // Resolve proxies the ISO3166 namespace.
-func (this *iso3166Node) Resolve(key id.ID) (iso3166.ISO3166, error) {
+func (this *iso3166Node) Resolve(key id.ID) (iso_3166.ISO3166, error) {
 	return this.ISO3166().Resolve(key)
 }
 
 // iso31662Node mirrors one directory of the canonical package tree.
-var _ resolve.Resolver[id.ID, iso31662.ISO31662] = (*iso31662Node)(nil)
+var _ resolve.Resolver[id.ID, iso_3166_2.ISO31662] = (*iso31662Node)(nil)
 
 type iso31662Node struct {
 	store
@@ -1091,12 +1091,12 @@ func (this *iso31662Node) ISO31662() *iso31662Repository {
 }
 
 // Save proxies the ISO31662 namespace.
-func (this *iso31662Node) Save(ctx context.Context, value iso31662.ISO31662) (iso31662.ISO31662, error) {
+func (this *iso31662Node) Save(ctx context.Context, value iso_3166_2.ISO31662) (iso_3166_2.ISO31662, error) {
 	return this.ISO31662().Save(ctx, value)
 }
 
 // Get proxies the ISO31662 namespace.
-func (this *iso31662Node) Get(ctx context.Context, key id.ID) (iso31662.ISO31662, error) {
+func (this *iso31662Node) Get(ctx context.Context, key id.ID) (iso_3166_2.ISO31662, error) {
 	return this.ISO31662().Get(ctx, key)
 }
 
@@ -1106,12 +1106,12 @@ func (this *iso31662Node) Delete(ctx context.Context, key id.ID) error {
 }
 
 // Resolve proxies the ISO31662 namespace.
-func (this *iso31662Node) Resolve(key id.ID) (iso31662.ISO31662, error) {
+func (this *iso31662Node) Resolve(key id.ID) (iso_3166_2.ISO31662, error) {
 	return this.ISO31662().Resolve(key)
 }
 
 // iso639Node mirrors one directory of the canonical package tree.
-var _ resolve.Resolver[id.ID, iso639.ISO639] = (*iso639Node)(nil)
+var _ resolve.Resolver[id.ID, iso_639.ISO639] = (*iso639Node)(nil)
 
 type iso639Node struct {
 	store
@@ -1130,12 +1130,12 @@ func (this *iso639Node) ISO639() *iso639Repository {
 }
 
 // Save proxies the ISO639 namespace.
-func (this *iso639Node) Save(ctx context.Context, value iso639.ISO639) (iso639.ISO639, error) {
+func (this *iso639Node) Save(ctx context.Context, value iso_639.ISO639) (iso_639.ISO639, error) {
 	return this.ISO639().Save(ctx, value)
 }
 
 // Get proxies the ISO639 namespace.
-func (this *iso639Node) Get(ctx context.Context, key id.ID) (iso639.ISO639, error) {
+func (this *iso639Node) Get(ctx context.Context, key id.ID) (iso_639.ISO639, error) {
 	return this.ISO639().Get(ctx, key)
 }
 
@@ -1145,12 +1145,12 @@ func (this *iso639Node) Delete(ctx context.Context, key id.ID) error {
 }
 
 // Resolve proxies the ISO639 namespace.
-func (this *iso639Node) Resolve(key id.ID) (iso639.ISO639, error) {
+func (this *iso639Node) Resolve(key id.ID) (iso_639.ISO639, error) {
 	return this.ISO639().Resolve(key)
 }
 
 // isoIEC5218Node mirrors one directory of the canonical package tree.
-var _ resolve.Resolver[id.ID, isoiec5218.ISOIEC5218] = (*isoIEC5218Node)(nil)
+var _ resolve.Resolver[id.ID, iso_iec_5218.ISOIEC5218] = (*isoIEC5218Node)(nil)
 
 type isoIEC5218Node struct {
 	store
@@ -1169,12 +1169,12 @@ func (this *isoIEC5218Node) ISOIEC5218() *isoIEC5218Repository {
 }
 
 // Save proxies the ISOIEC5218 namespace.
-func (this *isoIEC5218Node) Save(ctx context.Context, value isoiec5218.ISOIEC5218) (isoiec5218.ISOIEC5218, error) {
+func (this *isoIEC5218Node) Save(ctx context.Context, value iso_iec_5218.ISOIEC5218) (iso_iec_5218.ISOIEC5218, error) {
 	return this.ISOIEC5218().Save(ctx, value)
 }
 
 // Get proxies the ISOIEC5218 namespace.
-func (this *isoIEC5218Node) Get(ctx context.Context, key id.ID) (isoiec5218.ISOIEC5218, error) {
+func (this *isoIEC5218Node) Get(ctx context.Context, key id.ID) (iso_iec_5218.ISOIEC5218, error) {
 	return this.ISOIEC5218().Get(ctx, key)
 }
 
@@ -1184,7 +1184,7 @@ func (this *isoIEC5218Node) Delete(ctx context.Context, key id.ID) error {
 }
 
 // Resolve proxies the ISOIEC5218 namespace.
-func (this *isoIEC5218Node) Resolve(key id.ID) (isoiec5218.ISOIEC5218, error) {
+func (this *isoIEC5218Node) Resolve(key id.ID) (iso_iec_5218.ISOIEC5218, error) {
 	return this.ISOIEC5218().Resolve(key)
 }
 

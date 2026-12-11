@@ -1,4 +1,4 @@
-package geographiccoordinate
+package geographic_coordinate
 
 // Source of truth: canonical-entities/docs/location/geographic-coordinate/geographic-coordinate.md,
 // docs/global-notes/dto.md

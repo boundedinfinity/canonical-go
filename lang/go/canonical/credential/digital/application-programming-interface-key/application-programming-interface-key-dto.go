@@ -1,4 +1,4 @@
-package applicationprogramminginterfacekey
+package application_programming_interface_key
 
 // Source of truth: canonical-entities/docs/credential/digital/application-programming-interface-key.md,
 // docs/global-notes/dto.md

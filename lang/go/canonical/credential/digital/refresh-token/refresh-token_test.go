@@ -1,4 +1,4 @@
-package refreshtoken_test
+package refresh_token_test
 
 import (
 	"encoding/json"
@@ -15,8 +15,8 @@ import (
 
 const testId = "b5a5b96c-5955-44c4-8d53-2c7fd1090a02"
 
-func validToken(fn func(*refreshtoken.RefreshToken)) refreshtoken.RefreshToken {
-	value := refreshtoken.RefreshToken{Id: idpkg.MustParse(testId), Value: "bearer.token"}
+func validToken(fn func(*refresh_token.RefreshToken)) refresh_token.RefreshToken {
+	value := refresh_token.RefreshToken{Id: idpkg.MustParse(testId), Value: "bearer.token"}
 	fn(&value)
 	return value
 }
@@ -32,31 +32,31 @@ func expiresAt() optioner.Option[time.DateTime] {
 func Test_RefreshToken_Validate(t *testing.T) {
 	tcs := []struct {
 		name  string
-		input refreshtoken.RefreshToken
+		input refresh_token.RefreshToken
 		errs  []error
 	}{
-		{name: "value only", input: validToken(func(*refreshtoken.RefreshToken) {})},
-		{name: "all fields", input: validToken(func(t *refreshtoken.RefreshToken) {
+		{name: "value only", input: validToken(func(*refresh_token.RefreshToken) {})},
+		{name: "all fields", input: validToken(func(t *refresh_token.RefreshToken) {
 			t.IssuedAt = issuedAt()
 			t.ExpiresAt = expiresAt()
 			t.URL = optioner.Some(url.MustParse("https://api.example.com/"))
 			t.Description = optioner.Some(description.Description("Issued to the reporting client."))
 		})},
-		{name: "nil id is valid", input: validToken(func(t *refreshtoken.RefreshToken) { t.Id = idpkg.Zero() })},
-		{name: "value empty", input: validToken(func(t *refreshtoken.RefreshToken) { t.Value = "" }), errs: []error{refreshtoken.ErrValue}},
-		{name: "expires before issued", input: validToken(func(t *refreshtoken.RefreshToken) {
+		{name: "nil id is valid", input: validToken(func(t *refresh_token.RefreshToken) { t.Id = idpkg.Zero() })},
+		{name: "value empty", input: validToken(func(t *refresh_token.RefreshToken) { t.Value = "" }), errs: []error{refresh_token.ErrValue}},
+		{name: "expires before issued", input: validToken(func(t *refresh_token.RefreshToken) {
 			t.IssuedAt = expiresAt()
 			t.ExpiresAt = issuedAt()
-		}), errs: []error{refreshtoken.ErrExpiresAt}},
-		{name: "expires equal to issued", input: validToken(func(t *refreshtoken.RefreshToken) {
+		}), errs: []error{refresh_token.ErrExpiresAt}},
+		{name: "expires equal to issued", input: validToken(func(t *refresh_token.RefreshToken) {
 			t.IssuedAt = issuedAt()
 			t.ExpiresAt = issuedAt()
-		}), errs: []error{refreshtoken.ErrExpiresAt}},
-		{name: "expires at alone is valid", input: validToken(func(t *refreshtoken.RefreshToken) { t.ExpiresAt = expiresAt() })},
-		{name: "url invalid", input: validToken(func(t *refreshtoken.RefreshToken) { t.URL = optioner.Some(url.URL("not-a-url")) }), errs: []error{refreshtoken.ErrUrl}},
-		{name: "description empty", input: validToken(func(t *refreshtoken.RefreshToken) {
+		}), errs: []error{refresh_token.ErrExpiresAt}},
+		{name: "expires at alone is valid", input: validToken(func(t *refresh_token.RefreshToken) { t.ExpiresAt = expiresAt() })},
+		{name: "url invalid", input: validToken(func(t *refresh_token.RefreshToken) { t.URL = optioner.Some(url.URL("not-a-url")) }), errs: []error{refresh_token.ErrUrl}},
+		{name: "description empty", input: validToken(func(t *refresh_token.RefreshToken) {
 			t.Description = optioner.Some(description.Description(""))
-		}), errs: []error{refreshtoken.ErrDescription}},
+		}), errs: []error{refresh_token.ErrDescription}},
 	}
 
 	for _, tc := range tcs {
@@ -64,7 +64,7 @@ func Test_RefreshToken_Validate(t *testing.T) {
 			err := tc.input.Validate()
 
 			if len(tc.errs) > 0 {
-				assert.ErrorIs(tt, err, refreshtoken.ErrInvalid)
+				assert.ErrorIs(tt, err, refresh_token.ErrInvalid)
 
 				for _, e := range tc.errs {
 					assert.ErrorIs(tt, err, e)
@@ -79,7 +79,7 @@ func Test_RefreshToken_Validate(t *testing.T) {
 }
 
 func Test_RefreshToken_New(t *testing.T) {
-	actual, err := refreshtoken.New("bearer.token", issuedAt(), expiresAt(), optioner.None[url.URL](), " Issued to the reporting client. ")
+	actual, err := refresh_token.New("bearer.token", issuedAt(), expiresAt(), optioner.None[url.URL](), " Issued to the reporting client. ")
 	assert.NoError(t, err)
 	assert.False(t, actual.Id.IsZero())
 	assert.Equal(t, issuedAt(), actual.IssuedAt)
@@ -87,22 +87,22 @@ func Test_RefreshToken_New(t *testing.T) {
 	assert.Equal(t, optioner.Some(description.Description("Issued to the reporting client.")), actual.Description)
 	assert.False(t, actual.URL.Defined())
 
-	bare, err := refreshtoken.New("bearer.token", optioner.None[time.DateTime](), optioner.None[time.DateTime](), optioner.None[url.URL](), "")
+	bare, err := refresh_token.New("bearer.token", optioner.None[time.DateTime](), optioner.None[time.DateTime](), optioner.None[url.URL](), "")
 	assert.NoError(t, err)
 	assert.False(t, bare.IssuedAt.Defined())
 	assert.False(t, bare.ExpiresAt.Defined())
 	assert.False(t, bare.Description.Defined())
 
-	_, err = refreshtoken.New("", optioner.None[time.DateTime](), optioner.None[time.DateTime](), optioner.None[url.URL](), "")
-	assert.ErrorIs(t, err, refreshtoken.ErrValue)
+	_, err = refresh_token.New("", optioner.None[time.DateTime](), optioner.None[time.DateTime](), optioner.None[url.URL](), "")
+	assert.ErrorIs(t, err, refresh_token.ErrValue)
 
 	assert.Panics(t, func() {
-		refreshtoken.MustNew("", optioner.None[time.DateTime](), optioner.None[time.DateTime](), optioner.None[url.URL](), "")
+		refresh_token.MustNew("", optioner.None[time.DateTime](), optioner.None[time.DateTime](), optioner.None[url.URL](), "")
 	})
 }
 
 func Test_RefreshToken_JSON_and_DTO(t *testing.T) {
-	actual := validToken(func(t *refreshtoken.RefreshToken) {
+	actual := validToken(func(t *refresh_token.RefreshToken) {
 		t.IssuedAt = issuedAt()
 		t.ExpiresAt = expiresAt()
 	})
@@ -117,11 +117,11 @@ func Test_RefreshToken_JSON_and_DTO(t *testing.T) {
 	assert.NotContains(t, fields, "labels")
 	assert.NotContains(t, fields, "scopes")
 
-	var decoded refreshtoken.RefreshToken
+	var decoded refresh_token.RefreshToken
 	assert.NoError(t, json.Unmarshal(raw, &decoded))
 	assert.Equal(t, actual, decoded)
 
-	bare := validToken(func(*refreshtoken.RefreshToken) {})
+	bare := validToken(func(*refresh_token.RefreshToken) {})
 
 	raw, err = json.Marshal(bare)
 	assert.NoError(t, err)

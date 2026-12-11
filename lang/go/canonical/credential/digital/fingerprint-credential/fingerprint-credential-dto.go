@@ -1,4 +1,4 @@
-package fingerprintcredential
+package fingerprint_credential
 
 // Source of truth: canonical-entities/docs/credential/digital/fingerprint-credential.md,
 // docs/global-notes/dto.md

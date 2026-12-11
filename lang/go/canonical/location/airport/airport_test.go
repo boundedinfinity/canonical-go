@@ -18,10 +18,10 @@ import (
 )
 
 func Test_Airport_RoundTrip(t *testing.T) {
-	countryValue := country.MustNew(optioner.Some("United Kingdom"), optioner.None[[]string](), optioner.None[iso3166.ISO3166](), optioner.None[cc.CountryCode]())
+	countryValue := country.MustNew(optioner.Some("United Kingdom"), optioner.None[[]string](), optioner.None[iso_3166.ISO3166](), optioner.None[cc.CountryCode]())
 	iataCode := iata.MustNew("LHR", "London Heathrow Airport")
 	icaoCode := icao.MustNew("EGLL", "London Heathrow Airport")
-	coordinate := geographiccoordinate.MustParse("geo:51.4775,-0.4614")
+	coordinate := geographic_coordinate.MustParse("geo:51.4775,-0.4614")
 
 	actual := airport.MustNew(
 		"London Heathrow Airport",

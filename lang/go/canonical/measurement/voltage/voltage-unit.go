@@ -37,7 +37,7 @@ type VoltageUnit struct {
 	Id          id.ID                                    `json:"id"`
 	Name        optioner.Option[string]                  `json:"name,omitzero"`
 	Description optioner.Option[description.Description] `json:"description,omitzero"`
-	IEEE        optioner.Option[ieee2601.IEEE2601]       `json:"ieee-260-1,omitzero"`
+	IEEE        optioner.Option[ieee_260_1.IEEE2601]     `json:"ieee-260-1,omitzero"`
 	UCUM        optioner.Option[ucum.UCUM]               `json:"ucum,omitzero"`
 }
 
@@ -149,7 +149,7 @@ func (this *VoltageUnit) UnmarshalJSON(data []byte) error {
 func NewVoltageUnit(
 	name optioner.Option[string],
 	desc optioner.Option[description.Description],
-	ieee optioner.Option[ieee2601.IEEE2601],
+	ieee optioner.Option[ieee_260_1.IEEE2601],
 	ucumUnit optioner.Option[ucum.UCUM],
 ) (VoltageUnit, error) {
 	unit := VoltageUnit{
@@ -172,7 +172,7 @@ func NewVoltageUnit(
 func MustNewVoltageUnit(
 	name optioner.Option[string],
 	desc optioner.Option[description.Description],
-	ieee optioner.Option[ieee2601.IEEE2601],
+	ieee optioner.Option[ieee_260_1.IEEE2601],
 	ucumUnit optioner.Option[ucum.UCUM],
 ) VoltageUnit {
 	unit, err := NewVoltageUnit(name, desc, ieee, ucumUnit)

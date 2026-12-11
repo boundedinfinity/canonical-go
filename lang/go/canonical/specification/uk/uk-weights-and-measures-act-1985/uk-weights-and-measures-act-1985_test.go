@@ -1,4 +1,4 @@
-package ukweightsandmeasuresact1985_test
+package uk_weights_and_measures_act_1985_test
 
 import (
 	"encoding/json"

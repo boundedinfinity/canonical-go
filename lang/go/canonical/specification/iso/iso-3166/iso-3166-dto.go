@@ -1,4 +1,4 @@
-package iso3166
+package iso_3166
 
 // Source of truth: canonical-entities/docs/specifications/iso/iso-3166.md,
 // docs/global-notes/dto.md

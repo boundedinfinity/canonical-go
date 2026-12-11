@@ -153,8 +153,8 @@ func readLanguage(ctx context.Context, q database.Querier, d database.Dialect, k
 	actual := language.Language{
 		Id:          row.Id,
 		Name:        row.Name,
-		ISO639:      optioner.None[iso639.ISO639](),
-		HL7Language: optioner.None[hl7language.HL7Language](),
+		ISO639:      optioner.None[iso_639.ISO639](),
+		HL7Language: optioner.None[hl7_language.HL7Language](),
 	}
 
 	if row.ISO639Id.Defined() {

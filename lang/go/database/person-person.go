@@ -619,7 +619,7 @@ func languageIds(values optioner.Option[[]language.Language]) []id.ID {
 	return ids
 }
 
-func emailAddressIds(values optioner.Option[[]emailaddress.EmailAddress]) []id.ID {
+func emailAddressIds(values optioner.Option[[]email_address.EmailAddress]) []id.ID {
 	if values.Empty() {
 		return nil
 	}
@@ -633,7 +633,7 @@ func emailAddressIds(values optioner.Option[[]emailaddress.EmailAddress]) []id.I
 	return ids
 }
 
-func mailingAddressIds(values optioner.Option[[]mailingaddress.MailingAddress]) []id.ID {
+func mailingAddressIds(values optioner.Option[[]mailing_address.MailingAddress]) []id.ID {
 	if values.Empty() {
 		return nil
 	}

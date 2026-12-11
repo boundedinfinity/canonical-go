@@ -33,7 +33,7 @@ func InsertCountry(ctx context.Context, q Querier, d Dialect, value country.Coun
 		return err
 	}
 
-	if err := insertColumns(ctx, q, d, "country", []string{"id", "name", "iso_3166_1", "commonwealth_sport_country_code"}, []any{value.Id.String(), stringValue(value.Name), referenceOption("iso_3166", optioner.Map(value.ISO3166, func(v iso3166.ISO3166) id.ID { return v.Id })), referenceOption("country_code", optioner.Map(value.Commonwealth, func(v countrycode.CountryCode) id.ID { return v.Id }))}); err != nil {
+	if err := insertColumns(ctx, q, d, "country", []string{"id", "name", "iso_3166_1", "commonwealth_sport_country_code"}, []any{value.Id.String(), stringValue(value.Name), referenceOption("iso_3166", optioner.Map(value.ISO3166, func(v iso_3166.ISO3166) id.ID { return v.Id })), referenceOption("country_code", optioner.Map(value.Commonwealth, func(v country_code.CountryCode) id.ID { return v.Id }))}); err != nil {
 		return err
 	}
 
@@ -56,7 +56,7 @@ func UpdateCountry(ctx context.Context, q Querier, d Dialect, value country.Coun
 		return err
 	}
 
-	affected, err := updateColumns(ctx, q, d, "country", value.Id, []string{"name", "iso_3166_1", "commonwealth_sport_country_code"}, []any{stringValue(value.Name), referenceOption("iso_3166", optioner.Map(value.ISO3166, func(v iso3166.ISO3166) id.ID { return v.Id })), referenceOption("country_code", optioner.Map(value.Commonwealth, func(v countrycode.CountryCode) id.ID { return v.Id }))})
+	affected, err := updateColumns(ctx, q, d, "country", value.Id, []string{"name", "iso_3166_1", "commonwealth_sport_country_code"}, []any{stringValue(value.Name), referenceOption("iso_3166", optioner.Map(value.ISO3166, func(v iso_3166.ISO3166) id.ID { return v.Id })), referenceOption("country_code", optioner.Map(value.Commonwealth, func(v country_code.CountryCode) id.ID { return v.Id }))})
 
 	if err != nil {
 		return err
@@ -85,7 +85,7 @@ func UpsertCountry(ctx context.Context, q Querier, d Dialect, value country.Coun
 		return err
 	}
 
-	if err := upsertColumns(ctx, q, d, "country", []string{"id", "name", "iso_3166_1", "commonwealth_sport_country_code"}, []any{value.Id.String(), stringValue(value.Name), referenceOption("iso_3166", optioner.Map(value.ISO3166, func(v iso3166.ISO3166) id.ID { return v.Id })), referenceOption("country_code", optioner.Map(value.Commonwealth, func(v countrycode.CountryCode) id.ID { return v.Id }))}, []string{"name", "iso_3166_1", "commonwealth_sport_country_code"}); err != nil {
+	if err := upsertColumns(ctx, q, d, "country", []string{"id", "name", "iso_3166_1", "commonwealth_sport_country_code"}, []any{value.Id.String(), stringValue(value.Name), referenceOption("iso_3166", optioner.Map(value.ISO3166, func(v iso_3166.ISO3166) id.ID { return v.Id })), referenceOption("country_code", optioner.Map(value.Commonwealth, func(v country_code.CountryCode) id.ID { return v.Id }))}, []string{"name", "iso_3166_1", "commonwealth_sport_country_code"}); err != nil {
 		return err
 	}
 
@@ -186,7 +186,7 @@ func InsertCountrySubdivision(ctx context.Context, q Querier, d Dialect, value c
 		return err
 	}
 
-	if err := insertColumns(ctx, q, d, "country_subdivision", []string{"id", "name", "subdivision_name", "country", "iso_3166_2"}, []any{value.Id.String(), stringValue(value.Name), stringValue(value.SubdivisionName), reference("country", value.Country.Id), referenceOption("iso_3166_2", optioner.Map(value.ISO31662, func(v iso31662.ISO31662) id.ID { return v.Id }))}); err != nil {
+	if err := insertColumns(ctx, q, d, "country_subdivision", []string{"id", "name", "subdivision_name", "country", "iso_3166_2"}, []any{value.Id.String(), stringValue(value.Name), stringValue(value.SubdivisionName), reference("country", value.Country.Id), referenceOption("iso_3166_2", optioner.Map(value.ISO31662, func(v iso_3166_2.ISO31662) id.ID { return v.Id }))}); err != nil {
 		return err
 	}
 
@@ -209,7 +209,7 @@ func UpdateCountrySubdivision(ctx context.Context, q Querier, d Dialect, value c
 		return err
 	}
 
-	affected, err := updateColumns(ctx, q, d, "country_subdivision", value.Id, []string{"name", "subdivision_name", "country", "iso_3166_2"}, []any{stringValue(value.Name), stringValue(value.SubdivisionName), reference("country", value.Country.Id), referenceOption("iso_3166_2", optioner.Map(value.ISO31662, func(v iso31662.ISO31662) id.ID { return v.Id }))})
+	affected, err := updateColumns(ctx, q, d, "country_subdivision", value.Id, []string{"name", "subdivision_name", "country", "iso_3166_2"}, []any{stringValue(value.Name), stringValue(value.SubdivisionName), reference("country", value.Country.Id), referenceOption("iso_3166_2", optioner.Map(value.ISO31662, func(v iso_3166_2.ISO31662) id.ID { return v.Id }))})
 
 	if err != nil {
 		return err
@@ -238,7 +238,7 @@ func UpsertCountrySubdivision(ctx context.Context, q Querier, d Dialect, value c
 		return err
 	}
 
-	if err := upsertColumns(ctx, q, d, "country_subdivision", []string{"id", "name", "subdivision_name", "country", "iso_3166_2"}, []any{value.Id.String(), stringValue(value.Name), stringValue(value.SubdivisionName), reference("country", value.Country.Id), referenceOption("iso_3166_2", optioner.Map(value.ISO31662, func(v iso31662.ISO31662) id.ID { return v.Id }))}, []string{"name", "subdivision_name", "country", "iso_3166_2"}); err != nil {
+	if err := upsertColumns(ctx, q, d, "country_subdivision", []string{"id", "name", "subdivision_name", "country", "iso_3166_2"}, []any{value.Id.String(), stringValue(value.Name), stringValue(value.SubdivisionName), reference("country", value.Country.Id), referenceOption("iso_3166_2", optioner.Map(value.ISO31662, func(v iso_3166_2.ISO31662) id.ID { return v.Id }))}, []string{"name", "subdivision_name", "country", "iso_3166_2"}); err != nil {
 		return err
 	}
 

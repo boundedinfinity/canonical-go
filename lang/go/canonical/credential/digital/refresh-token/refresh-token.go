@@ -1,7 +1,7 @@
-// Package refreshtoken implements the Bearer Token entity.
+// Package refresh_token implements the Bearer Token entity.
 //
 // Source of truth: canonical-entities/docs/credential/digital/refresh-token.md
-package refreshtoken
+package refresh_token
 
 import (
 	"encoding/json"

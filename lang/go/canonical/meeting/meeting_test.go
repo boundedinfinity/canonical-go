@@ -30,8 +30,8 @@ func organizer() person.Person {
 		optioner.None[int](), optioner.None[person.Sex](), optioner.None[person.Ethnicity](),
 		optioner.None[[]time.CategorizedDate](), optioner.None[person.BodyMeasurement](),
 		optioner.None[[]language.Language](), optioner.None[int](),
-		optioner.None[[]emailaddress.EmailAddress](), optioner.None[int](),
-		optioner.None[[]mailingaddress.MailingAddress](), optioner.None[int](),
+		optioner.None[[]email_address.EmailAddress](), optioner.None[int](),
+		optioner.None[[]mailing_address.MailingAddress](), optioner.None[int](),
 		optioner.None[description.Description](), optioner.None[[]label.Label](),
 	)
 }

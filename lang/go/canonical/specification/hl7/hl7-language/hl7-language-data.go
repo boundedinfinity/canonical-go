@@ -1,4 +1,4 @@
-package hl7language
+package hl7_language
 
 // Source of truth: the ## Notes section of
 // canonical-entities/docs/specifications/hl7/hl7-language.md
@@ -48,7 +48,7 @@ func mustLoadHL7Languages() hl7LanguageDataset {
 	var rows []hl7LanguageRow
 
 	if err := json.Unmarshal(HL7LanguageJSON, &rows); err != nil {
-		panic(fmt.Errorf("hl7language: loading hl7-language.json: %w", err))
+		panic(fmt.Errorf("hl7_language: loading hl7-language.json: %w", err))
 	}
 
 	dataset := hl7LanguageDataset{

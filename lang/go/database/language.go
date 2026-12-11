@@ -32,7 +32,7 @@ func InsertLanguage(ctx context.Context, q Querier, d Dialect, value language.La
 		return err
 	}
 
-	if err := insertColumns(ctx, q, d, "language", []string{"id", "name", "iso_639", "hl7_language"}, []any{value.Id.String(), stringValue(value.Name), referenceOption("iso_639", optioner.Map(value.ISO639, func(v iso639.ISO639) id.ID { return v.Id })), referenceOption("hl7_language", optioner.Map(value.HL7Language, func(v hl7language.HL7Language) id.ID { return v.Id }))}); err != nil {
+	if err := insertColumns(ctx, q, d, "language", []string{"id", "name", "iso_639", "hl7_language"}, []any{value.Id.String(), stringValue(value.Name), referenceOption("iso_639", optioner.Map(value.ISO639, func(v iso_639.ISO639) id.ID { return v.Id })), referenceOption("hl7_language", optioner.Map(value.HL7Language, func(v hl7_language.HL7Language) id.ID { return v.Id }))}); err != nil {
 		return err
 	}
 
@@ -55,7 +55,7 @@ func UpdateLanguage(ctx context.Context, q Querier, d Dialect, value language.La
 		return err
 	}
 
-	affected, err := updateColumns(ctx, q, d, "language", value.Id, []string{"name", "iso_639", "hl7_language"}, []any{stringValue(value.Name), referenceOption("iso_639", optioner.Map(value.ISO639, func(v iso639.ISO639) id.ID { return v.Id })), referenceOption("hl7_language", optioner.Map(value.HL7Language, func(v hl7language.HL7Language) id.ID { return v.Id }))})
+	affected, err := updateColumns(ctx, q, d, "language", value.Id, []string{"name", "iso_639", "hl7_language"}, []any{stringValue(value.Name), referenceOption("iso_639", optioner.Map(value.ISO639, func(v iso_639.ISO639) id.ID { return v.Id })), referenceOption("hl7_language", optioner.Map(value.HL7Language, func(v hl7_language.HL7Language) id.ID { return v.Id }))})
 
 	if err != nil {
 		return err
@@ -84,7 +84,7 @@ func UpsertLanguage(ctx context.Context, q Querier, d Dialect, value language.La
 		return err
 	}
 
-	if err := upsertColumns(ctx, q, d, "language", []string{"id", "name", "iso_639", "hl7_language"}, []any{value.Id.String(), stringValue(value.Name), referenceOption("iso_639", optioner.Map(value.ISO639, func(v iso639.ISO639) id.ID { return v.Id })), referenceOption("hl7_language", optioner.Map(value.HL7Language, func(v hl7language.HL7Language) id.ID { return v.Id }))}, []string{"name", "iso_639", "hl7_language"}); err != nil {
+	if err := upsertColumns(ctx, q, d, "language", []string{"id", "name", "iso_639", "hl7_language"}, []any{value.Id.String(), stringValue(value.Name), referenceOption("iso_639", optioner.Map(value.ISO639, func(v iso_639.ISO639) id.ID { return v.Id })), referenceOption("hl7_language", optioner.Map(value.HL7Language, func(v hl7_language.HL7Language) id.ID { return v.Id }))}, []string{"name", "iso_639", "hl7_language"}); err != nil {
 		return err
 	}
 

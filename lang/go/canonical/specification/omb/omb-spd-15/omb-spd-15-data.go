@@ -1,4 +1,4 @@
-package ombspd15
+package omb_spd_15
 
 // Source of truth: the ## References section of
 // canonical-entities/docs/specifications/omb/omb-spd-15.md
@@ -39,7 +39,7 @@ func mustLoadOMBSPD15Rows() []ombSPD15Row {
 	var rows []ombSPD15Row
 
 	if err := json.Unmarshal(OMBSPD15JSON, &rows); err != nil {
-		panic(fmt.Errorf("ombspd15: loading omb-spd-15.json: %w", err))
+		panic(fmt.Errorf("omb_spd_15: loading omb-spd-15.json: %w", err))
 	}
 
 	return rows
@@ -70,7 +70,7 @@ func loadOMBSPD15s(rows []ombSPD15Row) []OMBSPD15 {
 		}
 
 		if err := category.Validate(); err != nil {
-			panic(fmt.Errorf("ombspd15: loading omb-spd-15.json: %w", err))
+			panic(fmt.Errorf("omb_spd_15: loading omb-spd-15.json: %w", err))
 		}
 
 		categories[i] = category

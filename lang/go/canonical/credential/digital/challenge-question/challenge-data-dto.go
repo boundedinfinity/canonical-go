@@ -1,4 +1,4 @@
-package challengequestion
+package challenge_question
 
 // Source of truth: canonical-entities/docs/credential/digital/challenge-data.md,
 // docs/global-notes/dto.md

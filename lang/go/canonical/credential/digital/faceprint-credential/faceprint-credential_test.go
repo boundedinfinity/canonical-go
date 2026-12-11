@@ -1,4 +1,4 @@
-package faceprintcredential_test
+package faceprint_credential_test
 
 import (
 	"encoding/json"
@@ -21,8 +21,8 @@ func sampleFaceprint() faceprint.Faceprint {
 	return faceprint.MustNew("template-bytes", optioner.None[person.Person](), "", nil)
 }
 
-func valid(fn func(*faceprintcredential.FaceprintCredential)) faceprintcredential.FaceprintCredential {
-	value := faceprintcredential.FaceprintCredential{Biometric: sampleFaceprint()}
+func valid(fn func(*faceprint_credential.FaceprintCredential)) faceprint_credential.FaceprintCredential {
+	value := faceprint_credential.FaceprintCredential{Biometric: sampleFaceprint()}
 	fn(&value)
 	return value
 }
@@ -30,30 +30,30 @@ func valid(fn func(*faceprintcredential.FaceprintCredential)) faceprintcredentia
 func Test_FaceprintCredential_Validate(t *testing.T) {
 	tcs := []struct {
 		name  string
-		input faceprintcredential.FaceprintCredential
+		input faceprint_credential.FaceprintCredential
 		errs  []error
 	}{
-		{name: "biometric only", input: valid(func(*faceprintcredential.FaceprintCredential) {})},
-		{name: "all fields", input: valid(func(c *faceprintcredential.FaceprintCredential) {
+		{name: "biometric only", input: valid(func(*faceprint_credential.FaceprintCredential) {})},
+		{name: "all fields", input: valid(func(c *faceprint_credential.FaceprintCredential) {
 			c.URL = optioner.Some(url.MustParse("https://example.com/"))
 			c.Username = optioner.Some("ada@example.com")
 			c.Description = optioner.Some(description.Description("Work laptop"))
 		})},
-		{name: "biometric missing", input: valid(func(c *faceprintcredential.FaceprintCredential) {
+		{name: "biometric missing", input: valid(func(c *faceprint_credential.FaceprintCredential) {
 			c.Biometric = faceprint.Faceprint{}
-		}), errs: []error{faceprintcredential.ErrBiometric}},
-		{name: "biometric template empty", input: valid(func(c *faceprintcredential.FaceprintCredential) {
+		}), errs: []error{faceprint_credential.ErrBiometric}},
+		{name: "biometric template empty", input: valid(func(c *faceprint_credential.FaceprintCredential) {
 			c.Biometric.Template = ""
-		}), errs: []error{faceprintcredential.ErrBiometric, faceprint.ErrTemplate}},
-		{name: "url invalid", input: valid(func(c *faceprintcredential.FaceprintCredential) {
+		}), errs: []error{faceprint_credential.ErrBiometric, faceprint.ErrTemplate}},
+		{name: "url invalid", input: valid(func(c *faceprint_credential.FaceprintCredential) {
 			c.URL = optioner.Some(url.URL("nope"))
-		}), errs: []error{faceprintcredential.ErrUrl}},
-		{name: "username empty", input: valid(func(c *faceprintcredential.FaceprintCredential) {
+		}), errs: []error{faceprint_credential.ErrUrl}},
+		{name: "username empty", input: valid(func(c *faceprint_credential.FaceprintCredential) {
 			c.Username = optioner.Some("")
-		}), errs: []error{faceprintcredential.ErrUsername}},
-		{name: "username too long", input: valid(func(c *faceprintcredential.FaceprintCredential) {
+		}), errs: []error{faceprint_credential.ErrUsername}},
+		{name: "username too long", input: valid(func(c *faceprint_credential.FaceprintCredential) {
 			c.Username = optioner.Some(strings.Repeat("a", 255))
-		}), errs: []error{faceprintcredential.ErrUsername}},
+		}), errs: []error{faceprint_credential.ErrUsername}},
 	}
 
 	for _, tc := range tcs {
@@ -61,7 +61,7 @@ func Test_FaceprintCredential_Validate(t *testing.T) {
 			err := tc.input.Validate()
 
 			if len(tc.errs) > 0 {
-				assert.ErrorIs(tt, err, faceprintcredential.ErrInvalid)
+				assert.ErrorIs(tt, err, faceprint_credential.ErrInvalid)
 
 				for _, e := range tc.errs {
 					assert.ErrorIs(tt, err, e)
@@ -76,14 +76,14 @@ func Test_FaceprintCredential_Validate(t *testing.T) {
 }
 
 func Test_FaceprintCredential_New_and_JSON(t *testing.T) {
-	actual, err := faceprintcredential.New(sampleFaceprint(), optioner.None[url.URL](), " ada@example.com ", " Work laptop ")
+	actual, err := faceprint_credential.New(sampleFaceprint(), optioner.None[url.URL](), " ada@example.com ", " Work laptop ")
 	require.NoError(t, err)
 	assert.False(t, actual.Id.IsZero())
 	assert.Equal(t, optioner.Some("ada@example.com"), actual.Username)
 	assert.Equal(t, optioner.Some(description.Description("Work laptop")), actual.Description)
 
 	assert.Panics(t, func() {
-		faceprintcredential.MustNew(faceprint.Faceprint{}, optioner.None[url.URL](), "", "")
+		faceprint_credential.MustNew(faceprint.Faceprint{}, optioner.None[url.URL](), "", "")
 	})
 
 	raw, err := json.Marshal(actual)
@@ -94,7 +94,7 @@ func Test_FaceprintCredential_New_and_JSON(t *testing.T) {
 	assert.Contains(t, fields, "biometric")
 	assert.Contains(t, fields, "username")
 
-	var decoded faceprintcredential.FaceprintCredential
+	var decoded faceprint_credential.FaceprintCredential
 	require.NoError(t, json.Unmarshal(raw, &decoded))
 	assert.Equal(t, actual, decoded)
 

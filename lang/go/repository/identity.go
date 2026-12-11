@@ -14,7 +14,7 @@ import (
 
 // identityProviderRepository is the IdentityProvider operations reachable through
 // Repository.Identity().IdentityProvider().
-var _ resolve.Resolver[id.ID, identityprovider.IdentityProvider] = (*identityProviderRepository)(nil)
+var _ resolve.Resolver[id.ID, identity_provider.IdentityProvider] = (*identityProviderRepository)(nil)
 
 type identityProviderRepository struct {
 	store
@@ -22,7 +22,7 @@ type identityProviderRepository struct {
 
 // Save validates the model, assigns an ID when it is Nil, and writes the model
 // under its ID, inserting the row when it is missing.
-func (this *identityProviderRepository) Save(ctx context.Context, value identityprovider.IdentityProvider) (identityprovider.IdentityProvider, error) {
+func (this *identityProviderRepository) Save(ctx context.Context, value identity_provider.IdentityProvider) (identity_provider.IdentityProvider, error) {
 	if value.Id.IsZero() {
 		return this.insert(ctx, value)
 	}
@@ -36,13 +36,13 @@ func (this *identityProviderRepository) Save(ctx context.Context, value identity
 	return saved, err
 }
 
-func (this *identityProviderRepository) insert(ctx context.Context, value identityprovider.IdentityProvider) (identityprovider.IdentityProvider, error) {
+func (this *identityProviderRepository) insert(ctx context.Context, value identity_provider.IdentityProvider) (identity_provider.IdentityProvider, error) {
 	if value.Id.IsZero() {
 		value.Id = id.Random()
 	}
 
 	if err := value.Validate(); err != nil {
-		return identityprovider.IdentityProvider{}, err
+		return identity_provider.IdentityProvider{}, err
 	}
 
 	err := this.withTx(ctx, func(q database.Querier) error {
@@ -50,19 +50,19 @@ func (this *identityProviderRepository) insert(ctx context.Context, value identi
 	})
 
 	if err != nil {
-		return identityprovider.IdentityProvider{}, err
+		return identity_provider.IdentityProvider{}, err
 	}
 
 	return value, nil
 }
 
-func (this *identityProviderRepository) update(ctx context.Context, value identityprovider.IdentityProvider) (identityprovider.IdentityProvider, error) {
+func (this *identityProviderRepository) update(ctx context.Context, value identity_provider.IdentityProvider) (identity_provider.IdentityProvider, error) {
 	if value.Id.IsZero() {
-		return identityprovider.IdentityProvider{}, errInvalidIdFn("IdentityProvider id is not assigned")
+		return identity_provider.IdentityProvider{}, errInvalidIdFn("IdentityProvider id is not assigned")
 	}
 
 	if err := value.Validate(); err != nil {
-		return identityprovider.IdentityProvider{}, err
+		return identity_provider.IdentityProvider{}, err
 	}
 
 	err := this.withTx(ctx, func(q database.Querier) error {
@@ -70,18 +70,18 @@ func (this *identityProviderRepository) update(ctx context.Context, value identi
 	})
 
 	if errors.Is(err, database.ErrNotFound) {
-		return identityprovider.IdentityProvider{}, errNotFoundFn("IdentityProvider %s", value.Id)
+		return identity_provider.IdentityProvider{}, errNotFoundFn("IdentityProvider %s", value.Id)
 	}
 
 	if err != nil {
-		return identityprovider.IdentityProvider{}, err
+		return identity_provider.IdentityProvider{}, err
 	}
 
 	return value, nil
 }
 
 // Get reads an IdentityProvider by ID and validates it.
-func (this *identityProviderRepository) Get(ctx context.Context, key id.ID) (identityprovider.IdentityProvider, error) {
+func (this *identityProviderRepository) Get(ctx context.Context, key id.ID) (identity_provider.IdentityProvider, error) {
 	return readIdentityProvider(ctx, this.db, this.dialect, key)
 }
 
@@ -100,7 +100,7 @@ func (this *identityProviderRepository) Delete(ctx context.Context, key id.ID) e
 
 // Load saves the embedded data set. It never deletes.
 func (this *identityProviderRepository) Load(ctx context.Context) error {
-	for _, value := range identityprovider.IdentityProviders {
+	for _, value := range identity_provider.IdentityProviders {
 		if _, err := this.Save(ctx, value); err != nil {
 			return err
 		}
@@ -110,23 +110,23 @@ func (this *identityProviderRepository) Load(ctx context.Context) error {
 }
 
 // Resolve returns the identity provider with the given ID.
-func (this *identityProviderRepository) Resolve(key id.ID) (identityprovider.IdentityProvider, error) {
+func (this *identityProviderRepository) Resolve(key id.ID) (identity_provider.IdentityProvider, error) {
 	return this.Get(context.Background(), key)
 }
 
 // readIdentityProvider reads an IdentityProvider by ID and validates it.
-func readIdentityProvider(ctx context.Context, q database.Querier, d database.Dialect, key id.ID) (identityprovider.IdentityProvider, error) {
+func readIdentityProvider(ctx context.Context, q database.Querier, d database.Dialect, key id.ID) (identity_provider.IdentityProvider, error) {
 	row, err := database.GetIdentityProvider(ctx, q, d, key)
 
 	if errors.Is(err, database.ErrNotFound) {
-		return identityprovider.IdentityProvider{}, errNotFoundFn("IdentityProvider %s", key)
+		return identity_provider.IdentityProvider{}, errNotFoundFn("IdentityProvider %s", key)
 	}
 
 	if err != nil {
-		return identityprovider.IdentityProvider{}, err
+		return identity_provider.IdentityProvider{}, err
 	}
 
-	actual := identityprovider.IdentityProvider{
+	actual := identity_provider.IdentityProvider{
 		Id:          row.Id,
 		Name:        row.Name,
 		Issuer:      row.Issuer,
@@ -135,7 +135,7 @@ func readIdentityProvider(ctx context.Context, q database.Querier, d database.Di
 	}
 
 	if err := actual.Validate(); err != nil {
-		return identityprovider.IdentityProvider{}, errInvalidStoredFn("IdentityProvider %s: %w", key, err)
+		return identity_provider.IdentityProvider{}, errInvalidStoredFn("IdentityProvider %s: %w", key, err)
 	}
 
 	return actual, nil

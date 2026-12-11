@@ -20,14 +20,14 @@ import (
 
 // accessTokenRepository is the AccessToken operations reachable through
 // Repository.Credential().AccessToken().
-var _ resolve.Resolver[id.ID, accesstoken.AccessToken] = (*accessTokenRepository)(nil)
+var _ resolve.Resolver[id.ID, access_token.AccessToken] = (*accessTokenRepository)(nil)
 
 type accessTokenRepository struct {
 	store
 }
 
 // Save validates the model, assigns an ID when it is Nil, and writes it.
-func (this *accessTokenRepository) Save(ctx context.Context, value accesstoken.AccessToken) (accesstoken.AccessToken, error) {
+func (this *accessTokenRepository) Save(ctx context.Context, value access_token.AccessToken) (access_token.AccessToken, error) {
 	if value.Id.IsZero() {
 		return this.insert(ctx, value)
 	}
@@ -41,13 +41,13 @@ func (this *accessTokenRepository) Save(ctx context.Context, value accesstoken.A
 	return saved, err
 }
 
-func (this *accessTokenRepository) insert(ctx context.Context, value accesstoken.AccessToken) (accesstoken.AccessToken, error) {
+func (this *accessTokenRepository) insert(ctx context.Context, value access_token.AccessToken) (access_token.AccessToken, error) {
 	if value.Id.IsZero() {
 		value.Id = id.Random()
 	}
 
 	if err := value.Validate(); err != nil {
-		return accesstoken.AccessToken{}, err
+		return access_token.AccessToken{}, err
 	}
 
 	err := this.withTx(ctx, func(q database.Querier) error {
@@ -59,19 +59,19 @@ func (this *accessTokenRepository) insert(ctx context.Context, value accesstoken
 	})
 
 	if err != nil {
-		return accesstoken.AccessToken{}, err
+		return access_token.AccessToken{}, err
 	}
 
 	return value, nil
 }
 
-func (this *accessTokenRepository) update(ctx context.Context, value accesstoken.AccessToken) (accesstoken.AccessToken, error) {
+func (this *accessTokenRepository) update(ctx context.Context, value access_token.AccessToken) (access_token.AccessToken, error) {
 	if value.Id.IsZero() {
-		return accesstoken.AccessToken{}, errInvalidIdFn("AccessToken id is not assigned")
+		return access_token.AccessToken{}, errInvalidIdFn("AccessToken id is not assigned")
 	}
 
 	if err := value.Validate(); err != nil {
-		return accesstoken.AccessToken{}, err
+		return access_token.AccessToken{}, err
 	}
 
 	err := this.withTx(ctx, func(q database.Querier) error {
@@ -83,18 +83,18 @@ func (this *accessTokenRepository) update(ctx context.Context, value accesstoken
 	})
 
 	if errors.Is(err, database.ErrNotFound) {
-		return accesstoken.AccessToken{}, errNotFoundFn("AccessToken %s", value.Id)
+		return access_token.AccessToken{}, errNotFoundFn("AccessToken %s", value.Id)
 	}
 
 	if err != nil {
-		return accesstoken.AccessToken{}, err
+		return access_token.AccessToken{}, err
 	}
 
 	return value, nil
 }
 
 // Get reads an AccessToken by ID and validates it.
-func (this *accessTokenRepository) Get(ctx context.Context, key id.ID) (accesstoken.AccessToken, error) {
+func (this *accessTokenRepository) Get(ctx context.Context, key id.ID) (access_token.AccessToken, error) {
 	return readAccessToken(ctx, this.db, this.dialect, key)
 }
 
@@ -111,28 +111,28 @@ func (this *accessTokenRepository) Delete(ctx context.Context, key id.ID) error 
 	return err
 }
 
-// Resolve implements the accesstoken.Resolver interface.
-func (this *accessTokenRepository) Resolve(key id.ID) (accesstoken.AccessToken, error) {
+// Resolve implements the access_token.Resolver interface.
+func (this *accessTokenRepository) Resolve(key id.ID) (access_token.AccessToken, error) {
 	return this.Get(context.Background(), key)
 }
 
-func (this *accessTokenRepository) requireRefs(ctx context.Context, q database.Querier, value accesstoken.AccessToken) error {
+func (this *accessTokenRepository) requireRefs(ctx context.Context, q database.Querier, value access_token.AccessToken) error {
 	return nil
 }
 
 // readAccessToken reads an AccessToken by ID and validates it.
-func readAccessToken(ctx context.Context, q database.Querier, d database.Dialect, key id.ID) (accesstoken.AccessToken, error) {
+func readAccessToken(ctx context.Context, q database.Querier, d database.Dialect, key id.ID) (access_token.AccessToken, error) {
 	row, err := database.GetAccessToken(ctx, q, d, key)
 
 	if errors.Is(err, database.ErrNotFound) {
-		return accesstoken.AccessToken{}, errNotFoundFn("AccessToken %s", key)
+		return access_token.AccessToken{}, errNotFoundFn("AccessToken %s", key)
 	}
 
 	if err != nil {
-		return accesstoken.AccessToken{}, err
+		return access_token.AccessToken{}, err
 	}
 
-	actual := accesstoken.AccessToken{
+	actual := access_token.AccessToken{
 		Id:          row.Id,
 		Value:       row.Value,
 		IssuedAt:    row.IssuedAt,
@@ -143,7 +143,7 @@ func readAccessToken(ctx context.Context, q database.Querier, d database.Dialect
 	}
 
 	if err := actual.Validate(); err != nil {
-		return accesstoken.AccessToken{}, errInvalidStoredFn("AccessToken %s: %w", key, err)
+		return access_token.AccessToken{}, errInvalidStoredFn("AccessToken %s: %w", key, err)
 	}
 
 	return actual, nil
@@ -151,14 +151,14 @@ func readAccessToken(ctx context.Context, q database.Querier, d database.Dialect
 
 // bearerTokenRepository is the BearerToken operations reachable through
 // Repository.Credential().BearerToken().
-var _ resolve.Resolver[id.ID, bearertoken.BearerToken] = (*bearerTokenRepository)(nil)
+var _ resolve.Resolver[id.ID, bearer_token.BearerToken] = (*bearerTokenRepository)(nil)
 
 type bearerTokenRepository struct {
 	store
 }
 
 // Save validates the model, assigns an ID when it is Nil, and writes it.
-func (this *bearerTokenRepository) Save(ctx context.Context, value bearertoken.BearerToken) (bearertoken.BearerToken, error) {
+func (this *bearerTokenRepository) Save(ctx context.Context, value bearer_token.BearerToken) (bearer_token.BearerToken, error) {
 	if value.Id.IsZero() {
 		return this.insert(ctx, value)
 	}
@@ -172,13 +172,13 @@ func (this *bearerTokenRepository) Save(ctx context.Context, value bearertoken.B
 	return saved, err
 }
 
-func (this *bearerTokenRepository) insert(ctx context.Context, value bearertoken.BearerToken) (bearertoken.BearerToken, error) {
+func (this *bearerTokenRepository) insert(ctx context.Context, value bearer_token.BearerToken) (bearer_token.BearerToken, error) {
 	if value.Id.IsZero() {
 		value.Id = id.Random()
 	}
 
 	if err := value.Validate(); err != nil {
-		return bearertoken.BearerToken{}, err
+		return bearer_token.BearerToken{}, err
 	}
 
 	err := this.withTx(ctx, func(q database.Querier) error {
@@ -190,19 +190,19 @@ func (this *bearerTokenRepository) insert(ctx context.Context, value bearertoken
 	})
 
 	if err != nil {
-		return bearertoken.BearerToken{}, err
+		return bearer_token.BearerToken{}, err
 	}
 
 	return value, nil
 }
 
-func (this *bearerTokenRepository) update(ctx context.Context, value bearertoken.BearerToken) (bearertoken.BearerToken, error) {
+func (this *bearerTokenRepository) update(ctx context.Context, value bearer_token.BearerToken) (bearer_token.BearerToken, error) {
 	if value.Id.IsZero() {
-		return bearertoken.BearerToken{}, errInvalidIdFn("BearerToken id is not assigned")
+		return bearer_token.BearerToken{}, errInvalidIdFn("BearerToken id is not assigned")
 	}
 
 	if err := value.Validate(); err != nil {
-		return bearertoken.BearerToken{}, err
+		return bearer_token.BearerToken{}, err
 	}
 
 	err := this.withTx(ctx, func(q database.Querier) error {
@@ -214,18 +214,18 @@ func (this *bearerTokenRepository) update(ctx context.Context, value bearertoken
 	})
 
 	if errors.Is(err, database.ErrNotFound) {
-		return bearertoken.BearerToken{}, errNotFoundFn("BearerToken %s", value.Id)
+		return bearer_token.BearerToken{}, errNotFoundFn("BearerToken %s", value.Id)
 	}
 
 	if err != nil {
-		return bearertoken.BearerToken{}, err
+		return bearer_token.BearerToken{}, err
 	}
 
 	return value, nil
 }
 
 // Get reads a BearerToken by ID and validates it.
-func (this *bearerTokenRepository) Get(ctx context.Context, key id.ID) (bearertoken.BearerToken, error) {
+func (this *bearerTokenRepository) Get(ctx context.Context, key id.ID) (bearer_token.BearerToken, error) {
 	return readBearerToken(ctx, this.db, this.dialect, key)
 }
 
@@ -242,28 +242,28 @@ func (this *bearerTokenRepository) Delete(ctx context.Context, key id.ID) error 
 	return err
 }
 
-// Resolve implements the bearertoken.Resolver interface.
-func (this *bearerTokenRepository) Resolve(key id.ID) (bearertoken.BearerToken, error) {
+// Resolve implements the bearer_token.Resolver interface.
+func (this *bearerTokenRepository) Resolve(key id.ID) (bearer_token.BearerToken, error) {
 	return this.Get(context.Background(), key)
 }
 
-func (this *bearerTokenRepository) requireRefs(ctx context.Context, q database.Querier, value bearertoken.BearerToken) error {
+func (this *bearerTokenRepository) requireRefs(ctx context.Context, q database.Querier, value bearer_token.BearerToken) error {
 	return nil
 }
 
 // readBearerToken reads a BearerToken by ID and validates it.
-func readBearerToken(ctx context.Context, q database.Querier, d database.Dialect, key id.ID) (bearertoken.BearerToken, error) {
+func readBearerToken(ctx context.Context, q database.Querier, d database.Dialect, key id.ID) (bearer_token.BearerToken, error) {
 	row, err := database.GetBearerToken(ctx, q, d, key)
 
 	if errors.Is(err, database.ErrNotFound) {
-		return bearertoken.BearerToken{}, errNotFoundFn("BearerToken %s", key)
+		return bearer_token.BearerToken{}, errNotFoundFn("BearerToken %s", key)
 	}
 
 	if err != nil {
-		return bearertoken.BearerToken{}, err
+		return bearer_token.BearerToken{}, err
 	}
 
-	actual := bearertoken.BearerToken{
+	actual := bearer_token.BearerToken{
 		Id:          row.Id,
 		Value:       row.Value,
 		IssuedAt:    row.IssuedAt,
@@ -273,7 +273,7 @@ func readBearerToken(ctx context.Context, q database.Querier, d database.Dialect
 	}
 
 	if err := actual.Validate(); err != nil {
-		return bearertoken.BearerToken{}, errInvalidStoredFn("BearerToken %s: %w", key, err)
+		return bearer_token.BearerToken{}, errInvalidStoredFn("BearerToken %s: %w", key, err)
 	}
 
 	return actual, nil
@@ -281,7 +281,7 @@ func readBearerToken(ctx context.Context, q database.Querier, d database.Dialect
 
 // refreshTokenRepository is the RefreshToken operations reachable through
 // Repository.Credential().RefreshToken().
-var _ resolve.Resolver[id.ID, refreshtoken.RefreshToken] = (*refreshTokenRepository)(nil)
+var _ resolve.Resolver[id.ID, refresh_token.RefreshToken] = (*refreshTokenRepository)(nil)
 
 type refreshTokenRepository struct {
 	store
@@ -289,7 +289,7 @@ type refreshTokenRepository struct {
 
 // Save validates the model, assigns an ID when it is Nil, and writes the model
 // under its ID, inserting the row when it is missing.
-func (this *refreshTokenRepository) Save(ctx context.Context, value refreshtoken.RefreshToken) (refreshtoken.RefreshToken, error) {
+func (this *refreshTokenRepository) Save(ctx context.Context, value refresh_token.RefreshToken) (refresh_token.RefreshToken, error) {
 	if value.Id.IsZero() {
 		return this.insert(ctx, value)
 	}
@@ -303,13 +303,13 @@ func (this *refreshTokenRepository) Save(ctx context.Context, value refreshtoken
 	return saved, err
 }
 
-func (this *refreshTokenRepository) insert(ctx context.Context, value refreshtoken.RefreshToken) (refreshtoken.RefreshToken, error) {
+func (this *refreshTokenRepository) insert(ctx context.Context, value refresh_token.RefreshToken) (refresh_token.RefreshToken, error) {
 	if value.Id.IsZero() {
 		value.Id = id.Random()
 	}
 
 	if err := value.Validate(); err != nil {
-		return refreshtoken.RefreshToken{}, err
+		return refresh_token.RefreshToken{}, err
 	}
 
 	err := this.withTx(ctx, func(q database.Querier) error {
@@ -321,19 +321,19 @@ func (this *refreshTokenRepository) insert(ctx context.Context, value refreshtok
 	})
 
 	if err != nil {
-		return refreshtoken.RefreshToken{}, err
+		return refresh_token.RefreshToken{}, err
 	}
 
 	return value, nil
 }
 
-func (this *refreshTokenRepository) update(ctx context.Context, value refreshtoken.RefreshToken) (refreshtoken.RefreshToken, error) {
+func (this *refreshTokenRepository) update(ctx context.Context, value refresh_token.RefreshToken) (refresh_token.RefreshToken, error) {
 	if value.Id.IsZero() {
-		return refreshtoken.RefreshToken{}, errInvalidIdFn("RefreshToken id is not assigned")
+		return refresh_token.RefreshToken{}, errInvalidIdFn("RefreshToken id is not assigned")
 	}
 
 	if err := value.Validate(); err != nil {
-		return refreshtoken.RefreshToken{}, err
+		return refresh_token.RefreshToken{}, err
 	}
 
 	err := this.withTx(ctx, func(q database.Querier) error {
@@ -345,18 +345,18 @@ func (this *refreshTokenRepository) update(ctx context.Context, value refreshtok
 	})
 
 	if errors.Is(err, database.ErrNotFound) {
-		return refreshtoken.RefreshToken{}, errNotFoundFn("RefreshToken %s", value.Id)
+		return refresh_token.RefreshToken{}, errNotFoundFn("RefreshToken %s", value.Id)
 	}
 
 	if err != nil {
-		return refreshtoken.RefreshToken{}, err
+		return refresh_token.RefreshToken{}, err
 	}
 
 	return value, nil
 }
 
 // Get reads a RefreshToken by ID and validates it.
-func (this *refreshTokenRepository) Get(ctx context.Context, key id.ID) (refreshtoken.RefreshToken, error) {
+func (this *refreshTokenRepository) Get(ctx context.Context, key id.ID) (refresh_token.RefreshToken, error) {
 	return readRefreshToken(ctx, this.db, this.dialect, key)
 }
 
@@ -373,28 +373,28 @@ func (this *refreshTokenRepository) Delete(ctx context.Context, key id.ID) error
 	return err
 }
 
-// Resolve implements the refreshtoken.Resolver interface.
-func (this *refreshTokenRepository) Resolve(key id.ID) (refreshtoken.RefreshToken, error) {
+// Resolve implements the refresh_token.Resolver interface.
+func (this *refreshTokenRepository) Resolve(key id.ID) (refresh_token.RefreshToken, error) {
 	return this.Get(context.Background(), key)
 }
 
-func (this *refreshTokenRepository) requireRefs(ctx context.Context, q database.Querier, value refreshtoken.RefreshToken) error {
+func (this *refreshTokenRepository) requireRefs(ctx context.Context, q database.Querier, value refresh_token.RefreshToken) error {
 	return nil
 }
 
 // readRefreshToken reads a RefreshToken by ID and validates it.
-func readRefreshToken(ctx context.Context, q database.Querier, d database.Dialect, key id.ID) (refreshtoken.RefreshToken, error) {
+func readRefreshToken(ctx context.Context, q database.Querier, d database.Dialect, key id.ID) (refresh_token.RefreshToken, error) {
 	row, err := database.GetRefreshToken(ctx, q, d, key)
 
 	if errors.Is(err, database.ErrNotFound) {
-		return refreshtoken.RefreshToken{}, errNotFoundFn("RefreshToken %s", key)
+		return refresh_token.RefreshToken{}, errNotFoundFn("RefreshToken %s", key)
 	}
 
 	if err != nil {
-		return refreshtoken.RefreshToken{}, err
+		return refresh_token.RefreshToken{}, err
 	}
 
-	actual := refreshtoken.RefreshToken{
+	actual := refresh_token.RefreshToken{
 		Id:          row.Id,
 		Value:       row.Value,
 		IssuedAt:    row.IssuedAt,
@@ -404,7 +404,7 @@ func readRefreshToken(ctx context.Context, q database.Querier, d database.Dialec
 	}
 
 	if err := actual.Validate(); err != nil {
-		return refreshtoken.RefreshToken{}, errInvalidStoredFn("RefreshToken %s: %w", key, err)
+		return refresh_token.RefreshToken{}, errInvalidStoredFn("RefreshToken %s: %w", key, err)
 	}
 
 	return actual, nil
@@ -417,7 +417,7 @@ type challengeDataRepository struct {
 }
 
 // Save validates the model, assigns an ID when it is Nil, and writes it.
-func (this *challengeDataRepository) Save(ctx context.Context, value challengequestion.ChallengeData) (challengequestion.ChallengeData, error) {
+func (this *challengeDataRepository) Save(ctx context.Context, value challenge_question.ChallengeData) (challenge_question.ChallengeData, error) {
 	if value.Id.IsZero() {
 		return this.insert(ctx, value)
 	}
@@ -431,13 +431,13 @@ func (this *challengeDataRepository) Save(ctx context.Context, value challengequ
 	return saved, err
 }
 
-func (this *challengeDataRepository) insert(ctx context.Context, value challengequestion.ChallengeData) (challengequestion.ChallengeData, error) {
+func (this *challengeDataRepository) insert(ctx context.Context, value challenge_question.ChallengeData) (challenge_question.ChallengeData, error) {
 	if value.Id.IsZero() {
 		value.Id = id.Random()
 	}
 
 	if err := value.Validate(); err != nil {
-		return challengequestion.ChallengeData{}, err
+		return challenge_question.ChallengeData{}, err
 	}
 
 	err := this.withTx(ctx, func(q database.Querier) error {
@@ -445,19 +445,19 @@ func (this *challengeDataRepository) insert(ctx context.Context, value challenge
 	})
 
 	if err != nil {
-		return challengequestion.ChallengeData{}, err
+		return challenge_question.ChallengeData{}, err
 	}
 
 	return value, nil
 }
 
-func (this *challengeDataRepository) update(ctx context.Context, value challengequestion.ChallengeData) (challengequestion.ChallengeData, error) {
+func (this *challengeDataRepository) update(ctx context.Context, value challenge_question.ChallengeData) (challenge_question.ChallengeData, error) {
 	if value.Id.IsZero() {
-		return challengequestion.ChallengeData{}, errInvalidIdFn("ChallengeData id is not assigned")
+		return challenge_question.ChallengeData{}, errInvalidIdFn("ChallengeData id is not assigned")
 	}
 
 	if err := value.Validate(); err != nil {
-		return challengequestion.ChallengeData{}, err
+		return challenge_question.ChallengeData{}, err
 	}
 
 	err := this.withTx(ctx, func(q database.Querier) error {
@@ -465,18 +465,18 @@ func (this *challengeDataRepository) update(ctx context.Context, value challenge
 	})
 
 	if errors.Is(err, database.ErrNotFound) {
-		return challengequestion.ChallengeData{}, errNotFoundFn("ChallengeData %s", value.Id)
+		return challenge_question.ChallengeData{}, errNotFoundFn("ChallengeData %s", value.Id)
 	}
 
 	if err != nil {
-		return challengequestion.ChallengeData{}, err
+		return challenge_question.ChallengeData{}, err
 	}
 
 	return value, nil
 }
 
 // Get reads a ChallengeData by ID and validates it.
-func (this *challengeDataRepository) Get(ctx context.Context, key id.ID) (challengequestion.ChallengeData, error) {
+func (this *challengeDataRepository) Get(ctx context.Context, key id.ID) (challenge_question.ChallengeData, error) {
 	return readChallengeData(ctx, this.db, this.dialect, key)
 }
 
@@ -494,25 +494,25 @@ func (this *challengeDataRepository) Delete(ctx context.Context, key id.ID) erro
 }
 
 // readChallengeData reads a ChallengeData by ID and validates it.
-func readChallengeData(ctx context.Context, q database.Querier, d database.Dialect, key id.ID) (challengequestion.ChallengeData, error) {
+func readChallengeData(ctx context.Context, q database.Querier, d database.Dialect, key id.ID) (challenge_question.ChallengeData, error) {
 	row, err := database.GetChallengeData(ctx, q, d, key)
 
 	if errors.Is(err, database.ErrNotFound) {
-		return challengequestion.ChallengeData{}, errNotFoundFn("ChallengeData %s", key)
+		return challenge_question.ChallengeData{}, errNotFoundFn("ChallengeData %s", key)
 	}
 
 	if err != nil {
-		return challengequestion.ChallengeData{}, err
+		return challenge_question.ChallengeData{}, err
 	}
 
-	actual := challengequestion.ChallengeData{
+	actual := challenge_question.ChallengeData{
 		Id:          row.Id,
 		Questions:   row.Questions,
 		Description: row.Description,
 	}
 
 	if err := actual.Validate(); err != nil {
-		return challengequestion.ChallengeData{}, errInvalidStoredFn("ChallengeData %s: %w", key, err)
+		return challenge_question.ChallengeData{}, errInvalidStoredFn("ChallengeData %s: %w", key, err)
 	}
 
 	return actual, nil
@@ -524,10 +524,10 @@ type usernamePasswordRepository struct {
 	store
 }
 
-var _ resolve.Resolver[id.ID, usernamepassword.UsernamePassword] = (*usernamePasswordRepository)(nil)
+var _ resolve.Resolver[id.ID, username_password.UsernamePassword] = (*usernamePasswordRepository)(nil)
 
 // Save validates the model, assigns an ID when it is Nil, and writes it.
-func (this *usernamePasswordRepository) Save(ctx context.Context, value usernamepassword.UsernamePassword) (usernamepassword.UsernamePassword, error) {
+func (this *usernamePasswordRepository) Save(ctx context.Context, value username_password.UsernamePassword) (username_password.UsernamePassword, error) {
 	if value.Id.IsZero() {
 		return this.insert(ctx, value)
 	}
@@ -541,13 +541,13 @@ func (this *usernamePasswordRepository) Save(ctx context.Context, value username
 	return saved, err
 }
 
-func (this *usernamePasswordRepository) insert(ctx context.Context, value usernamepassword.UsernamePassword) (usernamepassword.UsernamePassword, error) {
+func (this *usernamePasswordRepository) insert(ctx context.Context, value username_password.UsernamePassword) (username_password.UsernamePassword, error) {
 	if value.Id.IsZero() {
 		value.Id = id.Random()
 	}
 
 	if err := value.Validate(); err != nil {
-		return usernamepassword.UsernamePassword{}, err
+		return username_password.UsernamePassword{}, err
 	}
 
 	err := this.withTx(ctx, func(q database.Querier) error {
@@ -559,19 +559,19 @@ func (this *usernamePasswordRepository) insert(ctx context.Context, value userna
 	})
 
 	if err != nil {
-		return usernamepassword.UsernamePassword{}, err
+		return username_password.UsernamePassword{}, err
 	}
 
 	return value, nil
 }
 
-func (this *usernamePasswordRepository) update(ctx context.Context, value usernamepassword.UsernamePassword) (usernamepassword.UsernamePassword, error) {
+func (this *usernamePasswordRepository) update(ctx context.Context, value username_password.UsernamePassword) (username_password.UsernamePassword, error) {
 	if value.Id.IsZero() {
-		return usernamepassword.UsernamePassword{}, errInvalidIdFn("UsernamePassword id is not assigned")
+		return username_password.UsernamePassword{}, errInvalidIdFn("UsernamePassword id is not assigned")
 	}
 
 	if err := value.Validate(); err != nil {
-		return usernamepassword.UsernamePassword{}, err
+		return username_password.UsernamePassword{}, err
 	}
 
 	err := this.withTx(ctx, func(q database.Querier) error {
@@ -583,18 +583,18 @@ func (this *usernamePasswordRepository) update(ctx context.Context, value userna
 	})
 
 	if errors.Is(err, database.ErrNotFound) {
-		return usernamepassword.UsernamePassword{}, errNotFoundFn("UsernamePassword %s", value.Id)
+		return username_password.UsernamePassword{}, errNotFoundFn("UsernamePassword %s", value.Id)
 	}
 
 	if err != nil {
-		return usernamepassword.UsernamePassword{}, err
+		return username_password.UsernamePassword{}, err
 	}
 
 	return value, nil
 }
 
 // Get reads a UsernamePassword by ID, resolves its references, and validates it.
-func (this *usernamePasswordRepository) Get(ctx context.Context, key id.ID) (usernamepassword.UsernamePassword, error) {
+func (this *usernamePasswordRepository) Get(ctx context.Context, key id.ID) (username_password.UsernamePassword, error) {
 	return readUsernamePassword(ctx, this.db, this.dialect, key)
 }
 
@@ -611,12 +611,12 @@ func (this *usernamePasswordRepository) Delete(ctx context.Context, key id.ID) e
 	return err
 }
 
-// Resolve implements the usernamepassword.Resolver interface.
-func (this *usernamePasswordRepository) Resolve(key id.ID) (usernamepassword.UsernamePassword, error) {
+// Resolve implements the username_password.Resolver interface.
+func (this *usernamePasswordRepository) Resolve(key id.ID) (username_password.UsernamePassword, error) {
 	return this.Get(context.Background(), key)
 }
 
-func (this *usernamePasswordRepository) requireRefs(ctx context.Context, q database.Querier, value usernamepassword.UsernamePassword) error {
+func (this *usernamePasswordRepository) requireRefs(ctx context.Context, q database.Querier, value username_password.UsernamePassword) error {
 	if value.ChallengeData.Defined() {
 		if _, err := database.GetChallengeData(ctx, q, this.dialect, value.ChallengeData.Get().Id); err != nil {
 			if errors.Is(err, database.ErrNotFound) {
@@ -642,32 +642,32 @@ func (this *usernamePasswordRepository) requireRefs(ctx context.Context, q datab
 
 // readUsernamePassword reads a UsernamePassword by ID, resolves its references,
 // and validates it.
-func readUsernamePassword(ctx context.Context, q database.Querier, d database.Dialect, key id.ID) (usernamepassword.UsernamePassword, error) {
+func readUsernamePassword(ctx context.Context, q database.Querier, d database.Dialect, key id.ID) (username_password.UsernamePassword, error) {
 	row, err := database.GetUsernamePassword(ctx, q, d, key)
 
 	if errors.Is(err, database.ErrNotFound) {
-		return usernamepassword.UsernamePassword{}, errNotFoundFn("UsernamePassword %s", key)
+		return username_password.UsernamePassword{}, errNotFoundFn("UsernamePassword %s", key)
 	}
 
 	if err != nil {
-		return usernamepassword.UsernamePassword{}, err
+		return username_password.UsernamePassword{}, err
 	}
 
-	actual := usernamepassword.UsernamePassword{
+	actual := username_password.UsernamePassword{
 		Id:            row.Id,
 		Username:      row.Username,
 		Password:      row.Password,
 		URL:           row.URL,
 		Description:   row.Description,
-		ChallengeData: optioner.None[challengequestion.ChallengeData](),
-		BackupEmail:   optioner.None[emailaddress.EmailAddress](),
+		ChallengeData: optioner.None[challenge_question.ChallengeData](),
+		BackupEmail:   optioner.None[email_address.EmailAddress](),
 	}
 
 	if row.ChallengeDataId.Defined() {
 		value, err := readChallengeData(ctx, q, d, row.ChallengeDataId.Get())
 
 		if err != nil {
-			return usernamepassword.UsernamePassword{}, err
+			return username_password.UsernamePassword{}, err
 		}
 
 		actual.ChallengeData = optioner.Some(value)
@@ -677,14 +677,14 @@ func readUsernamePassword(ctx context.Context, q database.Querier, d database.Di
 		value, err := readEmailAddress(ctx, q, d, row.BackupEmailId.Get())
 
 		if err != nil {
-			return usernamepassword.UsernamePassword{}, err
+			return username_password.UsernamePassword{}, err
 		}
 
 		actual.BackupEmail = optioner.Some(value)
 	}
 
 	if err := actual.Validate(); err != nil {
-		return usernamepassword.UsernamePassword{}, errInvalidStoredFn("UsernamePassword %s: %w", key, err)
+		return username_password.UsernamePassword{}, errInvalidStoredFn("UsernamePassword %s: %w", key, err)
 	}
 
 	return actual, nil

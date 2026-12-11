@@ -1,7 +1,7 @@
-// Package iso85591 implements the ISO 8559-1 body measurement entity.
+// Package iso_8559_1 implements the ISO 8559-1 body measurement entity.
 //
 // Source of truth: canonical-entities/docs/specifications/iso/iso-8559-1.md
-package iso85591
+package iso_8559_1
 
 import (
 	"encoding/json"

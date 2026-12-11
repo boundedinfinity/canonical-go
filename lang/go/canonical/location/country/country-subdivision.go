@@ -6,7 +6,7 @@ import (
 	"encoding/json"
 
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/id"
-	iso31662 "github.com/boundedinfinity/canonical-go/lang/go/canonical/specification/iso/iso-3166-2"
+	iso_3166_2 "github.com/boundedinfinity/canonical-go/lang/go/canonical/specification/iso/iso-3166-2"
 	"github.com/boundedinfinity/canonical-go/lang/go/validation"
 	"github.com/boundedinfinity/go-commoner/errorer"
 	"github.com/boundedinfinity/go-commoner/functional/optioner"
@@ -35,12 +35,12 @@ var (
 // province or region, independent of any one coding standard. It owns nothing:
 // the Country and the ISO 3166-2 entry exist on their own.
 type CountrySubdivision struct {
-	Id              id.ID                              `json:"id"`
-	Name            optioner.Option[string]            `json:"name,omitzero"`
-	Aliases         optioner.Option[[]string]          `json:"aliases,omitzero"`
-	SubdivisionName optioner.Option[string]            `json:"subdivision-name,omitzero"`
-	Country         Country                            `json:"country"`
-	ISO31662        optioner.Option[iso31662.ISO31662] `json:"iso-3166-2,omitzero"`
+	Id              id.ID                                `json:"id"`
+	Name            optioner.Option[string]              `json:"name,omitzero"`
+	Aliases         optioner.Option[[]string]            `json:"aliases,omitzero"`
+	SubdivisionName optioner.Option[string]              `json:"subdivision-name,omitzero"`
+	Country         Country                              `json:"country"`
+	ISO31662        optioner.Option[iso_3166_2.ISO31662] `json:"iso-3166-2,omitzero"`
 }
 
 // Validate checks every field and returns all failures joined together. Each
@@ -145,7 +145,7 @@ func NewCountrySubdivision(
 	aliases optioner.Option[[]string],
 	subdivisionName optioner.Option[string],
 	country Country,
-	iso optioner.Option[iso31662.ISO31662],
+	iso optioner.Option[iso_3166_2.ISO31662],
 ) (CountrySubdivision, error) {
 	subdivision := CountrySubdivision{
 		Id:              id.Random(),
@@ -170,7 +170,7 @@ func MustNewCountrySubdivision(
 	aliases optioner.Option[[]string],
 	subdivisionName optioner.Option[string],
 	country Country,
-	iso optioner.Option[iso31662.ISO31662],
+	iso optioner.Option[iso_3166_2.ISO31662],
 ) CountrySubdivision {
 	subdivision, err := NewCountrySubdivision(name, aliases, subdivisionName, country, iso)
 

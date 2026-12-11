@@ -8,8 +8,8 @@ import (
 	"fmt"
 
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/id"
-	hl7administrativegender "github.com/boundedinfinity/canonical-go/lang/go/canonical/specification/hl7/hl7-administrative-gender"
-	isoiec5218 "github.com/boundedinfinity/canonical-go/lang/go/canonical/specification/iso/iso-iec-5218"
+	hl7_administrative_gender "github.com/boundedinfinity/canonical-go/lang/go/canonical/specification/hl7/hl7-administrative-gender"
+	iso_iec_5218 "github.com/boundedinfinity/canonical-go/lang/go/canonical/specification/iso/iso-iec-5218"
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/util/description"
 	"github.com/boundedinfinity/canonical-go/lang/go/resolve"
 	"github.com/boundedinfinity/go-commoner/errorer"
@@ -101,8 +101,8 @@ func (this *SexDto) UnmarshalJSON(data []byte) error {
 // resolver is only called when its field is present, so it may be nil
 // otherwise.
 func (this SexDto) ToModel(
-	isoCodes resolve.Resolver[id.ID, isoiec5218.ISOIEC5218],
-	genders resolve.Resolver[id.ID, hl7administrativegender.HL7AdministrativeGender],
+	isoCodes resolve.Resolver[id.ID, iso_iec_5218.ISOIEC5218],
+	genders resolve.Resolver[id.ID, hl7_administrative_gender.HL7AdministrativeGender],
 ) (Sex, error) {
 	if err := this.Validate(); err != nil {
 		return Sex{}, err
@@ -147,7 +147,7 @@ func (this Sex) ToDto() SexDto {
 		Id:                      this.Id,
 		Name:                    this.Name,
 		Description:             this.Description,
-		ISOIEC5218:              optioner.Map(this.ISOIEC5218, func(entry isoiec5218.ISOIEC5218) id.ID { return entry.Id }),
-		HL7AdministrativeGender: optioner.Map(this.HL7AdministrativeGender, func(entry hl7administrativegender.HL7AdministrativeGender) id.ID { return entry.Id }),
+		ISOIEC5218:              optioner.Map(this.ISOIEC5218, func(entry iso_iec_5218.ISOIEC5218) id.ID { return entry.Id }),
+		HL7AdministrativeGender: optioner.Map(this.HL7AdministrativeGender, func(entry hl7_administrative_gender.HL7AdministrativeGender) id.ID { return entry.Id }),
 	}
 }

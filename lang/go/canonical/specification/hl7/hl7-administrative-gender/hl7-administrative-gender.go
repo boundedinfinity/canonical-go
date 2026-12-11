@@ -1,8 +1,8 @@
-// Package hl7administrativegender implements the HL7AdministrativeGender data
+// Package hl7_administrative_gender implements the HL7AdministrativeGender data
 // type.
 //
 // Source of truth: canonical-entities/docs/specifications/hl7/hl7-administrative-gender.md
-package hl7administrativegender
+package hl7_administrative_gender
 
 import (
 	"encoding/json"

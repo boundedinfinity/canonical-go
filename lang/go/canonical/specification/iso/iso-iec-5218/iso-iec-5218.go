@@ -1,7 +1,7 @@
-// Package isoiec5218 implements the ISOIEC5218 data type.
+// Package iso_iec_5218 implements the ISOIEC5218 data type.
 //
 // Source of truth: canonical-entities/docs/specifications/iso/iso-iec-5218.md
-package isoiec5218
+package iso_iec_5218
 
 import (
 	"encoding/json"

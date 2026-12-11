@@ -1,4 +1,4 @@
-package nisthandbook44
+package nist_handbook_44
 
 // Source of truth: the data file linked from
 // canonical-entities/docs/specifications/nist/nist-handbook-44.md
@@ -42,7 +42,7 @@ func loadNISTHandbook44s() ([]NISTHandbook44, map[string]NISTHandbook44) {
 	var rows []nistHandbook44Row
 
 	if err := json.Unmarshal(NISTHandbook44JSON, &rows); err != nil {
-		panic(fmt.Errorf("nisthandbook44: loading nist-handbook-44.json: %w", err))
+		panic(fmt.Errorf("nist_handbook_44: loading nist-handbook-44.json: %w", err))
 	}
 
 	units := make([]NISTHandbook44, len(rows))

@@ -1,4 +1,4 @@
-package electriccurrent
+package electric_current
 
 import (
 	"encoding/json"
@@ -37,7 +37,7 @@ type ElectricCurrentUnit struct {
 	Id          id.ID                                    `json:"id"`
 	Name        optioner.Option[string]                  `json:"name,omitzero"`
 	Description optioner.Option[description.Description] `json:"description,omitzero"`
-	IEEE        optioner.Option[ieee2601.IEEE2601]       `json:"ieee-260-1,omitzero"`
+	IEEE        optioner.Option[ieee_260_1.IEEE2601]     `json:"ieee-260-1,omitzero"`
 	UCUM        optioner.Option[ucum.UCUM]               `json:"ucum,omitzero"`
 }
 
@@ -149,7 +149,7 @@ func (this *ElectricCurrentUnit) UnmarshalJSON(data []byte) error {
 func NewElectricCurrentUnit(
 	name optioner.Option[string],
 	desc optioner.Option[description.Description],
-	ieee optioner.Option[ieee2601.IEEE2601],
+	ieee optioner.Option[ieee_260_1.IEEE2601],
 	ucumUnit optioner.Option[ucum.UCUM],
 ) (ElectricCurrentUnit, error) {
 	unit := ElectricCurrentUnit{
@@ -172,7 +172,7 @@ func NewElectricCurrentUnit(
 func MustNewElectricCurrentUnit(
 	name optioner.Option[string],
 	desc optioner.Option[description.Description],
-	ieee optioner.Option[ieee2601.IEEE2601],
+	ieee optioner.Option[ieee_260_1.IEEE2601],
 	ucumUnit optioner.Option[ucum.UCUM],
 ) ElectricCurrentUnit {
 	unit, err := NewElectricCurrentUnit(name, desc, ieee, ucumUnit)

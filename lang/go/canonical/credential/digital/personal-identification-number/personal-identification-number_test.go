@@ -1,4 +1,4 @@
-package personalidentificationnumber_test
+package personal_identification_number_test
 
 import (
 	"encoding/json"
@@ -12,8 +12,8 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-func valid(fn func(*personalidentificationnumber.PersonalIdentificationNumber)) personalidentificationnumber.PersonalIdentificationNumber {
-	value := personalidentificationnumber.PersonalIdentificationNumber{Code: "0123"}
+func valid(fn func(*personal_identification_number.PersonalIdentificationNumber)) personal_identification_number.PersonalIdentificationNumber {
+	value := personal_identification_number.PersonalIdentificationNumber{Code: "0123"}
 	fn(&value)
 	return value
 }
@@ -21,20 +21,20 @@ func valid(fn func(*personalidentificationnumber.PersonalIdentificationNumber)) 
 func Test_PersonalIdentificationNumber_Validate(t *testing.T) {
 	tcs := []struct {
 		name  string
-		input personalidentificationnumber.PersonalIdentificationNumber
+		input personal_identification_number.PersonalIdentificationNumber
 		errs  []error
 	}{
-		{name: "four digits", input: valid(func(*personalidentificationnumber.PersonalIdentificationNumber) {})},
-		{name: "leading zeroes are kept", input: valid(func(v *personalidentificationnumber.PersonalIdentificationNumber) { v.Code = "0000" })},
-		{name: "twelve digits", input: valid(func(v *personalidentificationnumber.PersonalIdentificationNumber) { v.Code = "123456789012" })},
-		{name: "with description", input: valid(func(v *personalidentificationnumber.PersonalIdentificationNumber) {
+		{name: "four digits", input: valid(func(*personal_identification_number.PersonalIdentificationNumber) {})},
+		{name: "leading zeroes are kept", input: valid(func(v *personal_identification_number.PersonalIdentificationNumber) { v.Code = "0000" })},
+		{name: "twelve digits", input: valid(func(v *personal_identification_number.PersonalIdentificationNumber) { v.Code = "123456789012" })},
+		{name: "with description", input: valid(func(v *personal_identification_number.PersonalIdentificationNumber) {
 			v.Description = optioner.Some(description.Description("Bank card"))
 		})},
-		{name: "empty code", input: valid(func(v *personalidentificationnumber.PersonalIdentificationNumber) { v.Code = "" }), errs: []error{personalidentificationnumber.ErrCode}},
-		{name: "three digits", input: valid(func(v *personalidentificationnumber.PersonalIdentificationNumber) { v.Code = "123" }), errs: []error{personalidentificationnumber.ErrCode}},
-		{name: "thirteen digits", input: valid(func(v *personalidentificationnumber.PersonalIdentificationNumber) { v.Code = "1234567890123" }), errs: []error{personalidentificationnumber.ErrCode}},
-		{name: "letters", input: valid(func(v *personalidentificationnumber.PersonalIdentificationNumber) { v.Code = "12a4" }), errs: []error{personalidentificationnumber.ErrCode}},
-		{name: "spaces inside", input: valid(func(v *personalidentificationnumber.PersonalIdentificationNumber) { v.Code = "12 4" }), errs: []error{personalidentificationnumber.ErrCode}},
+		{name: "empty code", input: valid(func(v *personal_identification_number.PersonalIdentificationNumber) { v.Code = "" }), errs: []error{personal_identification_number.ErrCode}},
+		{name: "three digits", input: valid(func(v *personal_identification_number.PersonalIdentificationNumber) { v.Code = "123" }), errs: []error{personal_identification_number.ErrCode}},
+		{name: "thirteen digits", input: valid(func(v *personal_identification_number.PersonalIdentificationNumber) { v.Code = "1234567890123" }), errs: []error{personal_identification_number.ErrCode}},
+		{name: "letters", input: valid(func(v *personal_identification_number.PersonalIdentificationNumber) { v.Code = "12a4" }), errs: []error{personal_identification_number.ErrCode}},
+		{name: "spaces inside", input: valid(func(v *personal_identification_number.PersonalIdentificationNumber) { v.Code = "12 4" }), errs: []error{personal_identification_number.ErrCode}},
 	}
 
 	for _, tc := range tcs {
@@ -42,7 +42,7 @@ func Test_PersonalIdentificationNumber_Validate(t *testing.T) {
 			err := tc.input.Validate()
 
 			if len(tc.errs) > 0 {
-				assert.ErrorIs(tt, err, personalidentificationnumber.ErrInvalid)
+				assert.ErrorIs(tt, err, personal_identification_number.ErrInvalid)
 
 				for _, e := range tc.errs {
 					assert.ErrorIs(tt, err, e)
@@ -62,24 +62,24 @@ func Test_PersonalIdentificationNumber_Validate(t *testing.T) {
 }
 
 func Test_PersonalIdentificationNumber_New(t *testing.T) {
-	actual, err := personalidentificationnumber.New(" 0123 ", " Bank card ")
+	actual, err := personal_identification_number.New(" 0123 ", " Bank card ")
 	assert.NoError(t, err)
 	assert.False(t, actual.Id.IsZero())
 	assert.Equal(t, "0123", actual.Code)
 	assert.Equal(t, optioner.Some(description.Description("Bank card")), actual.Description)
 
-	bare, err := personalidentificationnumber.New("0123", "")
+	bare, err := personal_identification_number.New("0123", "")
 	assert.NoError(t, err)
 	assert.False(t, bare.Description.Defined())
 
-	_, err = personalidentificationnumber.New("123", "")
-	assert.ErrorIs(t, err, personalidentificationnumber.ErrCode)
+	_, err = personal_identification_number.New("123", "")
+	assert.ErrorIs(t, err, personal_identification_number.ErrCode)
 
-	assert.Panics(t, func() { personalidentificationnumber.MustNew("abcd", "") })
+	assert.Panics(t, func() { personal_identification_number.MustNew("abcd", "") })
 }
 
 func Test_PersonalIdentificationNumber_JSON_and_DTO(t *testing.T) {
-	actual := valid(func(v *personalidentificationnumber.PersonalIdentificationNumber) {
+	actual := valid(func(v *personal_identification_number.PersonalIdentificationNumber) {
 		v.Description = optioner.Some(description.Description("Bank card"))
 	})
 
@@ -92,16 +92,16 @@ func Test_PersonalIdentificationNumber_JSON_and_DTO(t *testing.T) {
 	assert.Contains(t, fields, "description")
 	assert.JSONEq(t, `"0123"`, string(fields["code"]))
 
-	var decoded personalidentificationnumber.PersonalIdentificationNumber
+	var decoded personal_identification_number.PersonalIdentificationNumber
 	require.NoError(t, json.Unmarshal(raw, &decoded))
 	assert.Equal(t, actual, decoded)
 
 	// A bad code is refused on decode.
-	var rejected personalidentificationnumber.PersonalIdentificationNumber
+	var rejected personal_identification_number.PersonalIdentificationNumber
 	err = json.Unmarshal([]byte(`{"code":"`+strings.Repeat("9", 13)+`"}`), &rejected)
-	assert.ErrorIs(t, err, personalidentificationnumber.ErrCode)
+	assert.ErrorIs(t, err, personal_identification_number.ErrCode)
 
-	bare := valid(func(*personalidentificationnumber.PersonalIdentificationNumber) {})
+	bare := valid(func(*personal_identification_number.PersonalIdentificationNumber) {})
 
 	raw, err = json.Marshal(bare)
 	require.NoError(t, err)

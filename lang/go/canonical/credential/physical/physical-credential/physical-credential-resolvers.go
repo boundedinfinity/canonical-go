@@ -1,4 +1,4 @@
-package physicalcredential
+package physical_credential
 
 // Source of truth: canonical-entities/docs/credential/physical/physical-credential.md,
 // docs/global-notes/dto.md

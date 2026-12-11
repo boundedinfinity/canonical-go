@@ -6,9 +6,9 @@ import (
 	"encoding/json"
 
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/id"
-	cdcraceandethnicity "github.com/boundedinfinity/canonical-go/lang/go/canonical/specification/cdc/cdc-race-and-ethnicity"
-	ombspd15 "github.com/boundedinfinity/canonical-go/lang/go/canonical/specification/omb/omb-spd-15"
-	onsethnicgroup2021 "github.com/boundedinfinity/canonical-go/lang/go/canonical/specification/uk/ons-ethnic-group-2021"
+	cdc_race_and_ethnicity "github.com/boundedinfinity/canonical-go/lang/go/canonical/specification/cdc/cdc-race-and-ethnicity"
+	omb_spd_15 "github.com/boundedinfinity/canonical-go/lang/go/canonical/specification/omb/omb-spd-15"
+	ons_ethnic_group_2021 "github.com/boundedinfinity/canonical-go/lang/go/canonical/specification/uk/ons-ethnic-group-2021"
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/util/description"
 	"github.com/boundedinfinity/canonical-go/lang/go/validation"
 	"github.com/boundedinfinity/go-commoner/errorer"
@@ -40,12 +40,12 @@ var (
 // Latino or Indian, independent of any one coding standard. It links to the
 // entry for it in each standard that has one. The linked records are not owned.
 type Ethnicity struct {
-	Id                  id.ID                                                    `json:"id"`
-	Name                optioner.Option[string]                                  `json:"name,omitzero"`
-	Description         optioner.Option[description.Description]                 `json:"description,omitzero"`
-	OMBSPD15            optioner.Option[ombspd15.OMBSPD15]                       `json:"omb-spd-15,omitzero"`
-	CDCRaceAndEthnicity optioner.Option[cdcraceandethnicity.CDCRaceAndEthnicity] `json:"cdc-race-and-ethnicity,omitzero"`
-	ONSEthnicGroup2021  optioner.Option[onsethnicgroup2021.ONSEthnicGroup2021]   `json:"ons-ethnic-group-2021,omitzero"`
+	Id                  id.ID                                                       `json:"id"`
+	Name                optioner.Option[string]                                     `json:"name,omitzero"`
+	Description         optioner.Option[description.Description]                    `json:"description,omitzero"`
+	OMBSPD15            optioner.Option[omb_spd_15.OMBSPD15]                        `json:"omb-spd-15,omitzero"`
+	CDCRaceAndEthnicity optioner.Option[cdc_race_and_ethnicity.CDCRaceAndEthnicity] `json:"cdc-race-and-ethnicity,omitzero"`
+	ONSEthnicGroup2021  optioner.Option[ons_ethnic_group_2021.ONSEthnicGroup2021]   `json:"ons-ethnic-group-2021,omitzero"`
 }
 
 // Validate checks every field and returns all failures joined together. Each
@@ -130,9 +130,9 @@ func (this *Ethnicity) UnmarshalJSON(data []byte) error {
 func NewEthnicity(
 	name optioner.Option[string],
 	desc optioner.Option[description.Description],
-	omb optioner.Option[ombspd15.OMBSPD15],
-	cdc optioner.Option[cdcraceandethnicity.CDCRaceAndEthnicity],
-	ons optioner.Option[onsethnicgroup2021.ONSEthnicGroup2021],
+	omb optioner.Option[omb_spd_15.OMBSPD15],
+	cdc optioner.Option[cdc_race_and_ethnicity.CDCRaceAndEthnicity],
+	ons optioner.Option[ons_ethnic_group_2021.ONSEthnicGroup2021],
 ) (Ethnicity, error) {
 	ethnicity := Ethnicity{
 		Id:                  id.Random(),
@@ -155,9 +155,9 @@ func NewEthnicity(
 func MustNewEthnicity(
 	name optioner.Option[string],
 	desc optioner.Option[description.Description],
-	omb optioner.Option[ombspd15.OMBSPD15],
-	cdc optioner.Option[cdcraceandethnicity.CDCRaceAndEthnicity],
-	ons optioner.Option[onsethnicgroup2021.ONSEthnicGroup2021],
+	omb optioner.Option[omb_spd_15.OMBSPD15],
+	cdc optioner.Option[cdc_race_and_ethnicity.CDCRaceAndEthnicity],
+	ons optioner.Option[ons_ethnic_group_2021.ONSEthnicGroup2021],
 ) Ethnicity {
 	ethnicity, err := NewEthnicity(name, desc, omb, cdc, ons)
 

@@ -409,9 +409,9 @@ func readPerson(ctx context.Context, q database.Querier, d database.Dialect, key
 		BodyMeasurement:         optioner.None[person.BodyMeasurement](),
 		Languages:               optioner.None[[]language.Language](),
 		PreferredLanguage:       row.PreferredLanguage,
-		EmailAddresses:          optioner.None[[]emailaddress.EmailAddress](),
+		EmailAddresses:          optioner.None[[]email_address.EmailAddress](),
 		PreferredEmailAddress:   row.PreferredEmailAddress,
-		MailingAddresses:        optioner.None[[]mailingaddress.MailingAddress](),
+		MailingAddresses:        optioner.None[[]mailing_address.MailingAddress](),
 		PreferredMailingAddress: row.PreferredMailingAddress,
 		Description:             row.Description,
 		Labels:                  optioner.None[[]label.Label](),
@@ -492,7 +492,7 @@ func readPerson(ctx context.Context, q database.Querier, d database.Dialect, key
 	}
 
 	if row.EmailAddresses.Defined() && len(row.EmailAddresses.Get()) > 0 {
-		values := make([]emailaddress.EmailAddress, 0, len(row.EmailAddresses.Get()))
+		values := make([]email_address.EmailAddress, 0, len(row.EmailAddresses.Get()))
 
 		for _, addressId := range row.EmailAddresses.Get() {
 			value, err := readEmailAddress(ctx, q, d, addressId)
@@ -508,7 +508,7 @@ func readPerson(ctx context.Context, q database.Querier, d database.Dialect, key
 	}
 
 	if row.MailingAddresses.Defined() && len(row.MailingAddresses.Get()) > 0 {
-		values := make([]mailingaddress.MailingAddress, 0, len(row.MailingAddresses.Get()))
+		values := make([]mailing_address.MailingAddress, 0, len(row.MailingAddresses.Get()))
 
 		for _, addressId := range row.MailingAddresses.Get() {
 			value, err := readMailingAddress(ctx, q, d, addressId)

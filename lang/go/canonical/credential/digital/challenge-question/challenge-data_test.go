@@ -1,4 +1,4 @@
-package challengequestion_test
+package challenge_question_test
 
 import (
 	"encoding/json"
@@ -14,46 +14,46 @@ import (
 
 const testId = "b5a5b96c-5955-44c4-8d53-2c7fd1090a02"
 
-func mother() challengequestion.ChallengeQuestion {
-	return challengequestion.MustNew("What is your mother's maiden name?", "Smith")
+func mother() challenge_question.ChallengeQuestion {
+	return challenge_question.MustNew("What is your mother's maiden name?", "Smith")
 }
 
-func validChallenge(fn func(*challengequestion.ChallengeData)) challengequestion.ChallengeData {
-	value := challengequestion.ChallengeData{Id: idpkg.MustParse(testId), Questions: []challengequestion.ChallengeQuestion{mother()}}
+func validChallenge(fn func(*challenge_question.ChallengeData)) challenge_question.ChallengeData {
+	value := challenge_question.ChallengeData{Id: idpkg.MustParse(testId), Questions: []challenge_question.ChallengeQuestion{mother()}}
 	fn(&value)
 	return value
 }
 
 func Test_ChallengeData_Validate(t *testing.T) {
-	pet := challengequestion.MustNew("What is your pet's name?", "Rex")
+	pet := challenge_question.MustNew("What is your pet's name?", "Rex")
 
 	tcs := []struct {
 		name  string
-		input challengequestion.ChallengeData
+		input challenge_question.ChallengeData
 		errs  []error
 	}{
-		{name: "one question", input: validChallenge(func(*challengequestion.ChallengeData) {})},
-		{name: "no questions", input: validChallenge(func(c *challengequestion.ChallengeData) { c.Questions = nil })},
-		{name: "all fields", input: validChallenge(func(c *challengequestion.ChallengeData) {
-			c.Questions = []challengequestion.ChallengeQuestion{mother(), pet}
+		{name: "one question", input: validChallenge(func(*challenge_question.ChallengeData) {})},
+		{name: "no questions", input: validChallenge(func(c *challenge_question.ChallengeData) { c.Questions = nil })},
+		{name: "all fields", input: validChallenge(func(c *challenge_question.ChallengeData) {
+			c.Questions = []challenge_question.ChallengeQuestion{mother(), pet}
 			c.Description = optioner.Some(description.Description("Recovery questions."))
 		})},
-		{name: "nil id is valid", input: validChallenge(func(c *challengequestion.ChallengeData) { c.Id = idpkg.Zero() })},
-		{name: "invalid question", input: validChallenge(func(c *challengequestion.ChallengeData) {
-			c.Questions = []challengequestion.ChallengeQuestion{{Question: "", Answer: "x"}}
-		}), errs: []error{challengequestion.ErrQuestions, challengequestion.ErrQuestion}},
-		{name: "duplicate question", input: validChallenge(func(c *challengequestion.ChallengeData) {
-			c.Questions = []challengequestion.ChallengeQuestion{mother(), mother()}
-		}), errs: []error{challengequestion.ErrDuplicateQuestion}},
-		{name: "duplicate question ignoring case", input: validChallenge(func(c *challengequestion.ChallengeData) {
-			c.Questions = []challengequestion.ChallengeQuestion{mother(), challengequestion.MustNew("  what is your mother's maiden name?  ", "Jones")}
-		}), errs: []error{challengequestion.ErrDuplicateQuestion}},
-		{name: "different questions are valid", input: validChallenge(func(c *challengequestion.ChallengeData) {
-			c.Questions = []challengequestion.ChallengeQuestion{mother(), pet}
+		{name: "nil id is valid", input: validChallenge(func(c *challenge_question.ChallengeData) { c.Id = idpkg.Zero() })},
+		{name: "invalid question", input: validChallenge(func(c *challenge_question.ChallengeData) {
+			c.Questions = []challenge_question.ChallengeQuestion{{Question: "", Answer: "x"}}
+		}), errs: []error{challenge_question.ErrQuestions, challenge_question.ErrQuestion}},
+		{name: "duplicate question", input: validChallenge(func(c *challenge_question.ChallengeData) {
+			c.Questions = []challenge_question.ChallengeQuestion{mother(), mother()}
+		}), errs: []error{challenge_question.ErrDuplicateQuestion}},
+		{name: "duplicate question ignoring case", input: validChallenge(func(c *challenge_question.ChallengeData) {
+			c.Questions = []challenge_question.ChallengeQuestion{mother(), challenge_question.MustNew("  what is your mother's maiden name?  ", "Jones")}
+		}), errs: []error{challenge_question.ErrDuplicateQuestion}},
+		{name: "different questions are valid", input: validChallenge(func(c *challenge_question.ChallengeData) {
+			c.Questions = []challenge_question.ChallengeQuestion{mother(), pet}
 		})},
-		{name: "description empty", input: validChallenge(func(c *challengequestion.ChallengeData) {
+		{name: "description empty", input: validChallenge(func(c *challenge_question.ChallengeData) {
 			c.Description = optioner.Some(description.Description(""))
-		}), errs: []error{challengequestion.ErrDescription}},
+		}), errs: []error{challenge_question.ErrDescription}},
 	}
 
 	for _, tc := range tcs {
@@ -61,7 +61,7 @@ func Test_ChallengeData_Validate(t *testing.T) {
 			err := tc.input.Validate()
 
 			if len(tc.errs) > 0 {
-				assert.ErrorIs(tt, err, challengequestion.ErrInvalid)
+				assert.ErrorIs(tt, err, challenge_question.ErrInvalid)
 
 				for _, e := range tc.errs {
 					assert.ErrorIs(tt, err, e)
@@ -76,7 +76,7 @@ func Test_ChallengeData_Validate(t *testing.T) {
 }
 
 func Test_ChallengeData_JSON_and_DTO(t *testing.T) {
-	actual := validChallenge(func(c *challengequestion.ChallengeData) {
+	actual := validChallenge(func(c *challenge_question.ChallengeData) {
 		c.Description = optioner.Some(description.Description("Recovery questions."))
 	})
 
@@ -89,12 +89,12 @@ func Test_ChallengeData_JSON_and_DTO(t *testing.T) {
 	assert.Contains(t, fields, "description")
 	assert.NotContains(t, fields, "labels")
 
-	var decoded challengequestion.ChallengeData
+	var decoded challenge_question.ChallengeData
 	assert.NoError(t, json.Unmarshal(raw, &decoded))
 	assert.Equal(t, actual, decoded)
 
 	// An empty Questions list is written, since the field is required.
-	bare := validChallenge(func(c *challengequestion.ChallengeData) { c.Questions = nil })
+	bare := validChallenge(func(c *challenge_question.ChallengeData) { c.Questions = nil })
 
 	raw, err = json.Marshal(bare)
 	assert.NoError(t, err)

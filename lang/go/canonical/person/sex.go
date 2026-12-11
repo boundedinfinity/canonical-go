@@ -6,8 +6,8 @@ import (
 	"encoding/json"
 
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/id"
-	hl7administrativegender "github.com/boundedinfinity/canonical-go/lang/go/canonical/specification/hl7/hl7-administrative-gender"
-	isoiec5218 "github.com/boundedinfinity/canonical-go/lang/go/canonical/specification/iso/iso-iec-5218"
+	hl7_administrative_gender "github.com/boundedinfinity/canonical-go/lang/go/canonical/specification/hl7/hl7-administrative-gender"
+	iso_iec_5218 "github.com/boundedinfinity/canonical-go/lang/go/canonical/specification/iso/iso-iec-5218"
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/util/description"
 	"github.com/boundedinfinity/canonical-go/lang/go/validation"
 	"github.com/boundedinfinity/go-commoner/errorer"
@@ -39,11 +39,11 @@ var (
 // of any one coding standard. It links to the entry for it in each standard
 // that has one. The linked records are not owned.
 type Sex struct {
-	Id                      id.ID                                                            `json:"id"`
-	Name                    optioner.Option[string]                                          `json:"name,omitzero"`
-	Description             optioner.Option[description.Description]                         `json:"description,omitzero"`
-	ISOIEC5218              optioner.Option[isoiec5218.ISOIEC5218]                           `json:"iso-iec-5218,omitzero"`
-	HL7AdministrativeGender optioner.Option[hl7administrativegender.HL7AdministrativeGender] `json:"hl7-administrative-gender,omitzero"`
+	Id                      id.ID                                                              `json:"id"`
+	Name                    optioner.Option[string]                                            `json:"name,omitzero"`
+	Description             optioner.Option[description.Description]                           `json:"description,omitzero"`
+	ISOIEC5218              optioner.Option[iso_iec_5218.ISOIEC5218]                           `json:"iso-iec-5218,omitzero"`
+	HL7AdministrativeGender optioner.Option[hl7_administrative_gender.HL7AdministrativeGender] `json:"hl7-administrative-gender,omitzero"`
 }
 
 // Validate checks every field and returns all failures joined together. Each
@@ -122,8 +122,8 @@ func (this *Sex) UnmarshalJSON(data []byte) error {
 func NewSex(
 	name optioner.Option[string],
 	desc optioner.Option[description.Description],
-	iso optioner.Option[isoiec5218.ISOIEC5218],
-	gender optioner.Option[hl7administrativegender.HL7AdministrativeGender],
+	iso optioner.Option[iso_iec_5218.ISOIEC5218],
+	gender optioner.Option[hl7_administrative_gender.HL7AdministrativeGender],
 ) (Sex, error) {
 	sex := Sex{
 		Id:                      id.Random(),
@@ -144,8 +144,8 @@ func NewSex(
 func MustNewSex(
 	name optioner.Option[string],
 	desc optioner.Option[description.Description],
-	iso optioner.Option[isoiec5218.ISOIEC5218],
-	gender optioner.Option[hl7administrativegender.HL7AdministrativeGender],
+	iso optioner.Option[iso_iec_5218.ISOIEC5218],
+	gender optioner.Option[hl7_administrative_gender.HL7AdministrativeGender],
 ) Sex {
 	sex, err := NewSex(name, desc, iso, gender)
 

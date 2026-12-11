@@ -1,4 +1,4 @@
-package usernamepassword
+package username_password
 
 // Source of truth: canonical-entities/docs/credential/digital/username-password.md,
 // docs/global-notes/dto.md
@@ -108,8 +108,8 @@ func (this *UsernamePasswordDto) UnmarshalJSON(data []byte) error {
 // returns the validated UsernamePassword. Every resolution failure is reported
 // and wraps resolve.ErrResolve.
 func (this UsernamePasswordDto) ToModel(
-	challengeData resolve.Resolver[id.ID, challengequestion.ChallengeData],
-	emails resolve.Resolver[id.ID, emailaddress.EmailAddress],
+	challengeData resolve.Resolver[id.ID, challenge_question.ChallengeData],
+	emails resolve.Resolver[id.ID, email_address.EmailAddress],
 ) (UsernamePassword, error) {
 	if err := this.Validate(); err != nil {
 		return UsernamePassword{}, err
@@ -156,8 +156,8 @@ func (this UsernamePassword) ToDto() UsernamePasswordDto {
 		Id:            this.Id,
 		Username:      this.Username,
 		Password:      this.Password,
-		ChallengeData: optioner.Map(this.ChallengeData, func(c challengequestion.ChallengeData) id.ID { return c.Id }),
-		BackupEmail:   optioner.Map(this.BackupEmail, func(e emailaddress.EmailAddress) id.ID { return e.Id }),
+		ChallengeData: optioner.Map(this.ChallengeData, func(c challenge_question.ChallengeData) id.ID { return c.Id }),
+		BackupEmail:   optioner.Map(this.BackupEmail, func(e email_address.EmailAddress) id.ID { return e.Id }),
 		URL:           this.URL,
 		Description:   this.Description,
 	}

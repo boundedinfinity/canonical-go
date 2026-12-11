@@ -35,7 +35,7 @@ func InsertSex(ctx context.Context, q Querier, d Dialect, value person.Sex) erro
 		return err
 	}
 
-	if err := insertColumns(ctx, q, d, "sex", []string{"id", "name", "description", "iso_iec_5218", "hl7_administrative_gender"}, []any{value.Id.String(), stringValue(value.Name), descriptionValue(value.Description), referenceOption("iso_iec_5218", optioner.Map(value.ISOIEC5218, func(v isoiec5218.ISOIEC5218) id.ID { return v.Id })), referenceOption("hl7_administrative_gender", optioner.Map(value.HL7AdministrativeGender, func(v hl7administrativegender.HL7AdministrativeGender) id.ID { return v.Id }))}); err != nil {
+	if err := insertColumns(ctx, q, d, "sex", []string{"id", "name", "description", "iso_iec_5218", "hl7_administrative_gender"}, []any{value.Id.String(), stringValue(value.Name), descriptionValue(value.Description), referenceOption("iso_iec_5218", optioner.Map(value.ISOIEC5218, func(v iso_iec_5218.ISOIEC5218) id.ID { return v.Id })), referenceOption("hl7_administrative_gender", optioner.Map(value.HL7AdministrativeGender, func(v hl7_administrative_gender.HL7AdministrativeGender) id.ID { return v.Id }))}); err != nil {
 		return err
 	}
 	return nil
@@ -47,7 +47,7 @@ func UpdateSex(ctx context.Context, q Querier, d Dialect, value person.Sex) erro
 		return err
 	}
 
-	affected, err := updateColumns(ctx, q, d, "sex", value.Id, []string{"name", "description", "iso_iec_5218", "hl7_administrative_gender"}, []any{stringValue(value.Name), descriptionValue(value.Description), referenceOption("iso_iec_5218", optioner.Map(value.ISOIEC5218, func(v isoiec5218.ISOIEC5218) id.ID { return v.Id })), referenceOption("hl7_administrative_gender", optioner.Map(value.HL7AdministrativeGender, func(v hl7administrativegender.HL7AdministrativeGender) id.ID { return v.Id }))})
+	affected, err := updateColumns(ctx, q, d, "sex", value.Id, []string{"name", "description", "iso_iec_5218", "hl7_administrative_gender"}, []any{stringValue(value.Name), descriptionValue(value.Description), referenceOption("iso_iec_5218", optioner.Map(value.ISOIEC5218, func(v iso_iec_5218.ISOIEC5218) id.ID { return v.Id })), referenceOption("hl7_administrative_gender", optioner.Map(value.HL7AdministrativeGender, func(v hl7_administrative_gender.HL7AdministrativeGender) id.ID { return v.Id }))})
 
 	if err != nil {
 		return err
@@ -65,7 +65,7 @@ func UpsertSex(ctx context.Context, q Querier, d Dialect, value person.Sex) erro
 		return err
 	}
 
-	if err := upsertColumns(ctx, q, d, "sex", []string{"id", "name", "description", "iso_iec_5218", "hl7_administrative_gender"}, []any{value.Id.String(), stringValue(value.Name), descriptionValue(value.Description), referenceOption("iso_iec_5218", optioner.Map(value.ISOIEC5218, func(v isoiec5218.ISOIEC5218) id.ID { return v.Id })), referenceOption("hl7_administrative_gender", optioner.Map(value.HL7AdministrativeGender, func(v hl7administrativegender.HL7AdministrativeGender) id.ID { return v.Id }))}, []string{"name", "description", "iso_iec_5218", "hl7_administrative_gender"}); err != nil {
+	if err := upsertColumns(ctx, q, d, "sex", []string{"id", "name", "description", "iso_iec_5218", "hl7_administrative_gender"}, []any{value.Id.String(), stringValue(value.Name), descriptionValue(value.Description), referenceOption("iso_iec_5218", optioner.Map(value.ISOIEC5218, func(v iso_iec_5218.ISOIEC5218) id.ID { return v.Id })), referenceOption("hl7_administrative_gender", optioner.Map(value.HL7AdministrativeGender, func(v hl7_administrative_gender.HL7AdministrativeGender) id.ID { return v.Id }))}, []string{"name", "description", "iso_iec_5218", "hl7_administrative_gender"}); err != nil {
 		return err
 	}
 	return nil
@@ -142,7 +142,7 @@ func InsertEthnicity(ctx context.Context, q Querier, d Dialect, value person.Eth
 		return err
 	}
 
-	if err := insertColumns(ctx, q, d, "ethnicity", []string{"id", "name", "description", "omb_spd_15", "cdc_race_and_ethnicity", "ons_ethnic_group_2021"}, []any{value.Id.String(), stringValue(value.Name), descriptionValue(value.Description), referenceOption("omb_spd_15", optioner.Map(value.OMBSPD15, func(v ombspd15.OMBSPD15) id.ID { return v.Id })), referenceOption("cdc_race_and_ethnicity", optioner.Map(value.CDCRaceAndEthnicity, func(v cdcraceandethnicity.CDCRaceAndEthnicity) id.ID { return v.Id })), referenceOption("ons_ethnic_group_2021", optioner.Map(value.ONSEthnicGroup2021, func(v onsethnicgroup2021.ONSEthnicGroup2021) id.ID { return v.Id }))}); err != nil {
+	if err := insertColumns(ctx, q, d, "ethnicity", []string{"id", "name", "description", "omb_spd_15", "cdc_race_and_ethnicity", "ons_ethnic_group_2021"}, []any{value.Id.String(), stringValue(value.Name), descriptionValue(value.Description), referenceOption("omb_spd_15", optioner.Map(value.OMBSPD15, func(v omb_spd_15.OMBSPD15) id.ID { return v.Id })), referenceOption("cdc_race_and_ethnicity", optioner.Map(value.CDCRaceAndEthnicity, func(v cdc_race_and_ethnicity.CDCRaceAndEthnicity) id.ID { return v.Id })), referenceOption("ons_ethnic_group_2021", optioner.Map(value.ONSEthnicGroup2021, func(v ons_ethnic_group_2021.ONSEthnicGroup2021) id.ID { return v.Id }))}); err != nil {
 		return err
 	}
 	return nil
@@ -154,7 +154,7 @@ func UpdateEthnicity(ctx context.Context, q Querier, d Dialect, value person.Eth
 		return err
 	}
 
-	affected, err := updateColumns(ctx, q, d, "ethnicity", value.Id, []string{"name", "description", "omb_spd_15", "cdc_race_and_ethnicity", "ons_ethnic_group_2021"}, []any{stringValue(value.Name), descriptionValue(value.Description), referenceOption("omb_spd_15", optioner.Map(value.OMBSPD15, func(v ombspd15.OMBSPD15) id.ID { return v.Id })), referenceOption("cdc_race_and_ethnicity", optioner.Map(value.CDCRaceAndEthnicity, func(v cdcraceandethnicity.CDCRaceAndEthnicity) id.ID { return v.Id })), referenceOption("ons_ethnic_group_2021", optioner.Map(value.ONSEthnicGroup2021, func(v onsethnicgroup2021.ONSEthnicGroup2021) id.ID { return v.Id }))})
+	affected, err := updateColumns(ctx, q, d, "ethnicity", value.Id, []string{"name", "description", "omb_spd_15", "cdc_race_and_ethnicity", "ons_ethnic_group_2021"}, []any{stringValue(value.Name), descriptionValue(value.Description), referenceOption("omb_spd_15", optioner.Map(value.OMBSPD15, func(v omb_spd_15.OMBSPD15) id.ID { return v.Id })), referenceOption("cdc_race_and_ethnicity", optioner.Map(value.CDCRaceAndEthnicity, func(v cdc_race_and_ethnicity.CDCRaceAndEthnicity) id.ID { return v.Id })), referenceOption("ons_ethnic_group_2021", optioner.Map(value.ONSEthnicGroup2021, func(v ons_ethnic_group_2021.ONSEthnicGroup2021) id.ID { return v.Id }))})
 
 	if err != nil {
 		return err
@@ -172,7 +172,7 @@ func UpsertEthnicity(ctx context.Context, q Querier, d Dialect, value person.Eth
 		return err
 	}
 
-	if err := upsertColumns(ctx, q, d, "ethnicity", []string{"id", "name", "description", "omb_spd_15", "cdc_race_and_ethnicity", "ons_ethnic_group_2021"}, []any{value.Id.String(), stringValue(value.Name), descriptionValue(value.Description), referenceOption("omb_spd_15", optioner.Map(value.OMBSPD15, func(v ombspd15.OMBSPD15) id.ID { return v.Id })), referenceOption("cdc_race_and_ethnicity", optioner.Map(value.CDCRaceAndEthnicity, func(v cdcraceandethnicity.CDCRaceAndEthnicity) id.ID { return v.Id })), referenceOption("ons_ethnic_group_2021", optioner.Map(value.ONSEthnicGroup2021, func(v onsethnicgroup2021.ONSEthnicGroup2021) id.ID { return v.Id }))}, []string{"name", "description", "omb_spd_15", "cdc_race_and_ethnicity", "ons_ethnic_group_2021"}); err != nil {
+	if err := upsertColumns(ctx, q, d, "ethnicity", []string{"id", "name", "description", "omb_spd_15", "cdc_race_and_ethnicity", "ons_ethnic_group_2021"}, []any{value.Id.String(), stringValue(value.Name), descriptionValue(value.Description), referenceOption("omb_spd_15", optioner.Map(value.OMBSPD15, func(v omb_spd_15.OMBSPD15) id.ID { return v.Id })), referenceOption("cdc_race_and_ethnicity", optioner.Map(value.CDCRaceAndEthnicity, func(v cdc_race_and_ethnicity.CDCRaceAndEthnicity) id.ID { return v.Id })), referenceOption("ons_ethnic_group_2021", optioner.Map(value.ONSEthnicGroup2021, func(v ons_ethnic_group_2021.ONSEthnicGroup2021) id.ID { return v.Id }))}, []string{"name", "description", "omb_spd_15", "cdc_race_and_ethnicity", "ons_ethnic_group_2021"}); err != nil {
 		return err
 	}
 	return nil
