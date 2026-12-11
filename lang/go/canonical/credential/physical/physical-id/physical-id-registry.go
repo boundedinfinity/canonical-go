@@ -2,13 +2,15 @@ package physicalid
 
 // Source of truth: canonical-entities/docs/credential/physical/physical-id.md
 //
-// The registry is the one place that maps a variant name to its type. Decode
-// goes through it, so the discriminator is the concrete type and a mismatch
-// cannot be represented on the way in either.
+// The registry is the one place that maps a variant name to its type, in both
+// directions: Decode reads a payload, and Parse walks the same list to see which
+// variant key is present. There is deliberately no second wire struct and no
+// name switch — adding a variant is one entry here plus its wrapper, and a
+// variant whose registry entry was forgotten is reported as an unknown key, not
+// as a miscounted payload.
 
 import (
 	"encoding/json"
-	"fmt"
 
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/credential/physical/driver-license"
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/credential/physical/passport"
@@ -18,7 +20,8 @@ import (
 // Variant is one entry of the registry: the spec's variant name and the decode
 // that turns its payload into a PhysicalID.
 type Variant struct {
-	// Name is the variant name, the spec's `one of:` value and the JSON key.
+	// Name is the variant name, the spec's `one of:` value and the JSON key its
+	// payload is written under.
 	Name string
 	// Decode reads the variant's payload.
 	Decode func(payload json.RawMessage) (PhysicalID, error)
@@ -52,27 +55,23 @@ var Variants = []Variant{
 	},
 }
 
-// variantWire is one variant's key in the flat wire form.
-type variantWire struct {
-	Variant       *string         `json:"variant"`
-	DriverLicense json.RawMessage `json:"driver-license"`
-	Passport      json.RawMessage `json:"passport"`
-}
-
-// payload returns the raw JSON of the named variant, or nil when its key is
-// absent.
-func (this variantWire) payload(name string) json.RawMessage {
-	var payload json.RawMessage
-
-	switch name {
-	case VariantDriverLicense:
-		payload = this.DriverLicense
-	case VariantPassport:
-		payload = this.Passport
+// variantByName returns the registry entry for a name.
+func variantByName(name string) (Variant, bool) {
+	for _, variant := range Variants {
+		if variant.Name == name {
+			return variant, true
+		}
 	}
 
-	// An absent key and an explicit null are the same thing: no value.
-	if len(payload) == 0 || string(payload) == "null" {
+	return Variant{}, false
+}
+
+// payloadOf returns the raw JSON of the named field, treating an absent key and
+// an explicit null the same way: no value.
+func payloadOf(fields map[string]json.RawMessage, name string) json.RawMessage {
+	payload, ok := fields[name]
+
+	if !ok || string(payload) == "null" {
 		return nil
 	}
 
@@ -81,7 +80,8 @@ func (this variantWire) payload(name string) json.RawMessage {
 
 // Parse reads the flat wire form and returns the union. It reports every failure
 // joined together: a missing or unknown discriminator, a variant key that is
-// absent when its discriminator is named, and more than one variant present.
+// absent when its discriminator is named, an unknown variant key, and more than
+// one variant present.
 //
 // Decoding is a second entrance, so this is where the exactly-one rule is
 // enforced; the constructors already make a mismatch unrepresentable.
@@ -90,75 +90,93 @@ func Parse(data []byte) (PhysicalID, error) {
 		return nil, errVariantFn("must not be null")
 	}
 
-	var wire variantWire
+	var fields map[string]json.RawMessage
 
-	if err := json.Unmarshal(data, &wire); err != nil {
+	if err := json.Unmarshal(data, &fields); err != nil {
 		return nil, errVariantFn("%w", err)
 	}
 
 	var errs []error
 
-	if wire.Variant == nil {
+	discriminator := ""
+
+	if raw := payloadOf(fields, "variant"); raw == nil {
 		errs = append(errs, errVariantFn("variant is required"))
-	} else if err := variantValidation.Validate(*wire.Variant); err != nil {
+	} else if err := json.Unmarshal(raw, &discriminator); err != nil {
+		errs = append(errs, errVariantFn("variant: %w", err))
+	} else if err := variantValidation.Validate(discriminator); err != nil {
 		errs = append(errs, errVariantFn("%w", err))
 	}
 
-	present := 0
+	present := []string{}
 
-	for _, variant := range Variants {
-		if len(wire.payload(variant.Name)) > 0 {
-			present++
+	for name := range fields {
+		if name == "variant" || payloadOf(fields, name) == nil {
+			continue
 		}
+
+		// A payload under an undeclared key is counted as present — it is a
+		// value the caller supplied — and also reported as unknown, so the
+		// count never claims a payload is missing when one is there.
+		if _, ok := variantByName(name); !ok {
+			errs = append(errs, errVariantFn("%q is not one of %s", name, variantNames()))
+		}
+
+		present = append(present, name)
 	}
 
-	if present != 1 {
-		errs = append(errs, errVariantFn("exactly one variant must be present, found %d", present))
+	if len(present) != 1 {
+		errs = append(errs, errVariantFn("exactly one variant must be present, found %d", len(present)))
 	}
 
 	if err := errorer.Join(errs...); err != nil {
 		return nil, err
 	}
 
-	for _, variant := range Variants {
-		payload := wire.payload(variant.Name)
-
-		if len(payload) == 0 {
-			continue
-		}
-
-		if *wire.Variant != variant.Name {
-			return nil, errVariantFn("variant %q does not select %s, which is present", *wire.Variant, variant.Name)
-		}
-
-		value, err := variant.Decode(payload)
-
-		if err != nil {
-			return nil, err
-		}
-
-		return create(value)
+	if discriminator != present[0] {
+		return nil, errVariantFn("variant %q does not select %s, which is present", discriminator, present[0])
 	}
 
-	return nil, fmt.Errorf("%w: no variant", ErrInvalid)
+	variant, _ := variantByName(present[0])
+
+	value, err := variant.Decode(payloadOf(fields, present[0]))
+
+	if err != nil {
+		return nil, err
+	}
+
+	return create(value)
+}
+
+// variantNames lists the declared variants for error messages.
+func variantNames() string {
+	names := ""
+
+	for i, variant := range Variants {
+		if i > 0 {
+			names += ", "
+		}
+
+		names += variant.Name
+	}
+
+	return names
 }
 
 // ParseVariant reads one variant's payload directly, for callers that already
 // know the variant and hold only its object.
 func ParseVariant(name string, payload []byte) (PhysicalID, error) {
-	for _, variant := range Variants {
-		if variant.Name != name {
-			continue
-		}
+	variant, ok := variantByName(name)
 
-		value, err := variant.Decode(payload)
-
-		if err != nil {
-			return nil, err
-		}
-
-		return create(value)
+	if !ok {
+		return nil, errVariantFn("%q is not one of %s", name, variantNames())
 	}
 
-	return nil, errVariantFn("%q is not one of %s, %s", name, VariantDriverLicense, VariantPassport)
+	value, err := variant.Decode(payload)
+
+	if err != nil {
+		return nil, err
+	}
+
+	return create(value)
 }

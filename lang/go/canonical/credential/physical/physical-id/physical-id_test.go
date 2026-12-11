@@ -151,6 +151,22 @@ func Test_PhysicalID_Parse(t *testing.T) {
 	_, err = physicalid.Parse([]byte(`{"variant":"driver-license","driver-license":` + string(raw) + `}`))
 	assert.ErrorIs(t, err, driverlicense.ErrNumber)
 
+	// An unknown variant key names itself rather than being silently dropped and
+	// reported as a miscounted payload.
+	_, err = physicalid.Parse([]byte(`{"variant":"id-card","id-card":{"number":"A1"}}`))
+	assert.ErrorIs(t, err, physicalid.ErrVariant)
+	assert.Contains(t, err.Error(), "id-card")
+	assert.NotContains(t, err.Error(), "found 0")
+
+	// A stray variant key beside a valid one is refused too.
+	_, err = physicalid.Parse([]byte(`{"variant":"passport","passport":` + string(pass) + `,"id-card":{}}`))
+	assert.ErrorIs(t, err, physicalid.ErrVariant)
+	assert.Contains(t, err.Error(), "id-card")
+
+	// A non-string discriminator is a decode failure, not a silent absence.
+	_, err = physicalid.Parse([]byte(`{"variant":1,"passport":` + string(pass) + `}`))
+	assert.ErrorIs(t, err, physicalid.ErrVariant)
+
 	// ParseVariant reads a bare variant object.
 	decoded, err := physicalid.ParseVariant(physicalid.VariantPassport, pass)
 	require.NoError(t, err)
