@@ -1,4 +1,4 @@
-package challengedata
+package challengequestion
 
 // Source of truth: canonical-entities/docs/credential/digital/challenge-data.md,
 // docs/global-notes/dto.md
@@ -7,7 +7,6 @@ import (
 	"encoding/json"
 	"strings"
 
-	"github.com/boundedinfinity/canonical-go/lang/go/canonical/credential/digital/challenge-question"
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/id"
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/util/description"
 	"github.com/boundedinfinity/go-commoner/errorer"
@@ -20,7 +19,7 @@ import (
 // hold no references, so it is copied as-is.
 type ChallengeDataDto struct {
 	Id          id.ID                                    `json:"id"`
-	Questions   []challengequestion.ChallengeQuestion    `json:"questions"`
+	Questions   []ChallengeQuestion                      `json:"questions"`
 	Description optioner.Option[description.Description] `json:"description,omitzero"`
 }
 

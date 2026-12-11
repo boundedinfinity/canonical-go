@@ -7,7 +7,7 @@ import (
 	"strings"
 
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/address/email-address"
-	"github.com/boundedinfinity/canonical-go/lang/go/canonical/credential/digital/challenge-data"
+	"github.com/boundedinfinity/canonical-go/lang/go/canonical/credential/digital/challenge-question"
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/id"
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/location/url"
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/util/description"
@@ -43,13 +43,13 @@ var (
 // an entry in a password manager. The Password is a secret: it is never logged
 // or repeated in an error message, and it is not trimmed.
 type UsernamePassword struct {
-	Id            id.ID                                        `json:"id"`
-	Username      string                                       `json:"username"`
-	Password      string                                       `json:"password"`
-	ChallengeData optioner.Option[challengedata.ChallengeData] `json:"challenge-data,omitzero"`
-	BackupEmail   optioner.Option[emailaddress.EmailAddress]   `json:"backup-email,omitzero"`
-	URL           optioner.Option[url.URL]                     `json:"url,omitzero"`
-	Description   optioner.Option[description.Description]     `json:"description,omitzero"`
+	Id            id.ID                                            `json:"id"`
+	Username      string                                           `json:"username"`
+	Password      string                                           `json:"password"`
+	ChallengeData optioner.Option[challengequestion.ChallengeData] `json:"challenge-data,omitzero"`
+	BackupEmail   optioner.Option[emailaddress.EmailAddress]       `json:"backup-email,omitzero"`
+	URL           optioner.Option[url.URL]                         `json:"url,omitzero"`
+	Description   optioner.Option[description.Description]         `json:"description,omitzero"`
 }
 
 // Validate checks every field and returns all failures joined together. Lengths
@@ -128,12 +128,12 @@ func (this *UsernamePassword) UnmarshalJSON(data []byte) error {
 
 // New returns a validated UsernamePassword with a new ID. The username is
 // trimmed; the password is kept exactly as given.
-func New(username, password string, challengeData optioner.Option[challengedata.ChallengeData], backupEmail optioner.Option[emailaddress.EmailAddress], pageUrl optioner.Option[url.URL], desc string) (UsernamePassword, error) {
+func New(username, password string, challengeData optioner.Option[challengequestion.ChallengeData], backupEmail optioner.Option[emailaddress.EmailAddress], pageUrl optioner.Option[url.URL], desc string) (UsernamePassword, error) {
 	return Create(id.Random(), username, password, challengeData, backupEmail, pageUrl, desc)
 }
 
 // Create returns a validated UsernamePassword with the given ID.
-func Create(identifier id.ID, username, password string, challengeData optioner.Option[challengedata.ChallengeData], backupEmail optioner.Option[emailaddress.EmailAddress], pageUrl optioner.Option[url.URL], desc string) (UsernamePassword, error) {
+func Create(identifier id.ID, username, password string, challengeData optioner.Option[challengequestion.ChallengeData], backupEmail optioner.Option[emailaddress.EmailAddress], pageUrl optioner.Option[url.URL], desc string) (UsernamePassword, error) {
 	value := UsernamePassword{
 		Id:            identifier,
 		Username:      strings.TrimSpace(username),
@@ -152,7 +152,7 @@ func Create(identifier id.ID, username, password string, challengeData optioner.
 }
 
 // MustNew is like New but panics if the UsernamePassword is invalid.
-func MustNew(username, password string, challengeData optioner.Option[challengedata.ChallengeData], backupEmail optioner.Option[emailaddress.EmailAddress], pageUrl optioner.Option[url.URL], desc string) UsernamePassword {
+func MustNew(username, password string, challengeData optioner.Option[challengequestion.ChallengeData], backupEmail optioner.Option[emailaddress.EmailAddress], pageUrl optioner.Option[url.URL], desc string) UsernamePassword {
 	value, err := New(username, password, challengeData, backupEmail, pageUrl, desc)
 
 	if err != nil {
@@ -163,7 +163,7 @@ func MustNew(username, password string, challengeData optioner.Option[challenged
 }
 
 // MustCreate is like Create but panics if the UsernamePassword is invalid.
-func MustCreate(identifier id.ID, username, password string, challengeData optioner.Option[challengedata.ChallengeData], backupEmail optioner.Option[emailaddress.EmailAddress], pageUrl optioner.Option[url.URL], desc string) UsernamePassword {
+func MustCreate(identifier id.ID, username, password string, challengeData optioner.Option[challengequestion.ChallengeData], backupEmail optioner.Option[emailaddress.EmailAddress], pageUrl optioner.Option[url.URL], desc string) UsernamePassword {
 	value, err := Create(identifier, username, password, challengeData, backupEmail, pageUrl, desc)
 
 	if err != nil {

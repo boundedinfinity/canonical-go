@@ -8,7 +8,7 @@ import (
 	"fmt"
 
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/address/email-address"
-	"github.com/boundedinfinity/canonical-go/lang/go/canonical/credential/digital/challenge-data"
+	"github.com/boundedinfinity/canonical-go/lang/go/canonical/credential/digital/challenge-question"
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/id"
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/location/url"
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/util/description"
@@ -108,7 +108,7 @@ func (this *UsernamePasswordDto) UnmarshalJSON(data []byte) error {
 // returns the validated UsernamePassword. Every resolution failure is reported
 // and wraps resolve.ErrResolve.
 func (this UsernamePasswordDto) ToModel(
-	challengeData resolve.Resolver[id.ID, challengedata.ChallengeData],
+	challengeData resolve.Resolver[id.ID, challengequestion.ChallengeData],
 	emails resolve.Resolver[id.ID, emailaddress.EmailAddress],
 ) (UsernamePassword, error) {
 	if err := this.Validate(); err != nil {
@@ -156,7 +156,7 @@ func (this UsernamePassword) ToDto() UsernamePasswordDto {
 		Id:            this.Id,
 		Username:      this.Username,
 		Password:      this.Password,
-		ChallengeData: optioner.Map(this.ChallengeData, func(c challengedata.ChallengeData) id.ID { return c.Id }),
+		ChallengeData: optioner.Map(this.ChallengeData, func(c challengequestion.ChallengeData) id.ID { return c.Id }),
 		BackupEmail:   optioner.Map(this.BackupEmail, func(e emailaddress.EmailAddress) id.ID { return e.Id }),
 		URL:           this.URL,
 		Description:   this.Description,

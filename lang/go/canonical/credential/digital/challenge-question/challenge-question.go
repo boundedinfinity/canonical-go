@@ -1,6 +1,10 @@
-package challengequestion
-
+// Package challengequestion implements the Challenge Question struct and the
+// Challenge Data entity. They share a package because a Challenge Data is a list
+// of Challenge Questions.
+//
 // Source of truth: canonical-entities/docs/credential/digital/challenge-question.md
+// and canonical-entities/docs/credential/digital/challenge-data.md
+package challengequestion
 
 import (
 	"encoding/json"
@@ -14,7 +18,7 @@ var (
 	answerValidation   = validation.String[string]("answer").Min(1).Max(100)
 
 	// ErrInvalid is wrapped by every ChallengeQuestion validation error.
-	ErrInvalid  = errorer.New("invalid challenge question")
+	ErrInvalid  = errorer.New("invalid challenge")
 	ErrQuestion = errorer.New("question")
 	ErrAnswer   = errorer.New("answer")
 

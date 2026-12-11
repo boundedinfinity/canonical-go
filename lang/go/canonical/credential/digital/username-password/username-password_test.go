@@ -7,7 +7,6 @@ import (
 	"testing"
 
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/address/email-address"
-	"github.com/boundedinfinity/canonical-go/lang/go/canonical/credential/digital/challenge-data"
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/credential/digital/challenge-question"
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/credential/digital/username-password"
 	idpkg "github.com/boundedinfinity/canonical-go/lang/go/canonical/id"
@@ -20,8 +19,8 @@ import (
 
 const testId = "b5a5b96c-5955-44c4-8d53-2c7fd1090a02"
 
-func testChallengeData() challengedata.ChallengeData {
-	return challengedata.MustNew([]challengequestion.ChallengeQuestion{
+func testChallengeData() challengequestion.ChallengeData {
+	return challengequestion.MustNewChallengeData([]challengequestion.ChallengeQuestion{
 		challengequestion.MustNew("What is your mother's maiden name?", "Smith"),
 	}, "")
 }
@@ -57,7 +56,7 @@ func Test_UsernamePassword_Validate(t *testing.T) {
 		{name: "password too long", input: validCredential(func(c *usernamepassword.UsernamePassword) { c.Password = strings.Repeat("a", 1025) }), errs: []error{usernamepassword.ErrPassword}},
 		{name: "challenge data invalid", input: validCredential(func(c *usernamepassword.UsernamePassword) {
 			question := challengequestion.MustNew("What is your pet's name?", "Rex")
-			c.ChallengeData = optioner.Some(challengedata.ChallengeData{Id: idpkg.Random(), Questions: []challengequestion.ChallengeQuestion{question, question}})
+			c.ChallengeData = optioner.Some(challengequestion.ChallengeData{Id: idpkg.Random(), Questions: []challengequestion.ChallengeQuestion{question, question}})
 		}), errs: []error{usernamepassword.ErrChallengeData}},
 		{name: "backup email invalid", input: validCredential(func(c *usernamepassword.UsernamePassword) {
 			c.BackupEmail = optioner.Some(emailaddress.EmailAddress{Id: idpkg.Random()})
@@ -91,7 +90,7 @@ func Test_UsernamePassword_Validate(t *testing.T) {
 
 func Test_UsernamePassword_New(t *testing.T) {
 	// The spec trims Username but keeps Password exactly as given.
-	actual, err := usernamepassword.New("  ada  ", "  s3cret  ", optioner.None[challengedata.ChallengeData](), optioner.None[emailaddress.EmailAddress](), optioner.None[url.URL](), " Home banking. ")
+	actual, err := usernamepassword.New("  ada  ", "  s3cret  ", optioner.None[challengequestion.ChallengeData](), optioner.None[emailaddress.EmailAddress](), optioner.None[url.URL](), " Home banking. ")
 	assert.NoError(t, err)
 	assert.Equal(t, "ada", actual.Username)
 	assert.Equal(t, "  s3cret  ", actual.Password)
@@ -99,11 +98,11 @@ func Test_UsernamePassword_New(t *testing.T) {
 	assert.False(t, actual.ChallengeData.Defined())
 	assert.False(t, actual.BackupEmail.Defined())
 
-	_, err = usernamepassword.New("ada", "", optioner.None[challengedata.ChallengeData](), optioner.None[emailaddress.EmailAddress](), optioner.None[url.URL](), "")
+	_, err = usernamepassword.New("ada", "", optioner.None[challengequestion.ChallengeData](), optioner.None[emailaddress.EmailAddress](), optioner.None[url.URL](), "")
 	assert.ErrorIs(t, err, usernamepassword.ErrPassword)
 
 	assert.Panics(t, func() {
-		usernamepassword.MustNew("", "s3cret", optioner.None[challengedata.ChallengeData](), optioner.None[emailaddress.EmailAddress](), optioner.None[url.URL](), "")
+		usernamepassword.MustNew("", "s3cret", optioner.None[challengequestion.ChallengeData](), optioner.None[emailaddress.EmailAddress](), optioner.None[url.URL](), "")
 	})
 }
 
@@ -129,7 +128,7 @@ func Test_UsernamePassword_JSON_and_DTO(t *testing.T) {
 	assert.NoError(t, json.Unmarshal(raw, &decoded))
 	assert.Equal(t, actual, decoded)
 
-	challenges := resolve.Func[idpkg.ID, challengedata.ChallengeData](func(key idpkg.ID) (challengedata.ChallengeData, error) {
+	challenges := resolve.Func[idpkg.ID, challengequestion.ChallengeData](func(key idpkg.ID) (challengequestion.ChallengeData, error) {
 		return challenge, nil
 	})
 	emails := resolve.Func[idpkg.ID, emailaddress.EmailAddress](func(key idpkg.ID) (emailaddress.EmailAddress, error) {

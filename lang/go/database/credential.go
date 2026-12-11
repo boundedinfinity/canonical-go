@@ -9,7 +9,6 @@ import (
 
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/credential/digital/access-token"
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/credential/digital/bearer-token"
-	"github.com/boundedinfinity/canonical-go/lang/go/canonical/credential/digital/challenge-data"
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/credential/digital/challenge-question"
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/credential/digital/refresh-token"
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/credential/digital/username-password"
@@ -603,7 +602,7 @@ func readChallengeDataQuestions(ctx context.Context, q Querier, d Dialect, key i
 }
 
 // InsertChallengeData writes a ChallengeData. The caller must supply an ID.
-func InsertChallengeData(ctx context.Context, q Querier, d Dialect, value challengedata.ChallengeData) error {
+func InsertChallengeData(ctx context.Context, q Querier, d Dialect, value challengequestion.ChallengeData) error {
 	if err := requireId(value.Id, "challenge_data id"); err != nil {
 		return err
 	}
@@ -622,7 +621,7 @@ func InsertChallengeData(ctx context.Context, q Querier, d Dialect, value challe
 }
 
 // UpdateChallengeData rewrites a ChallengeData by ID, replacing its child rows.
-func UpdateChallengeData(ctx context.Context, q Querier, d Dialect, value challengedata.ChallengeData) error {
+func UpdateChallengeData(ctx context.Context, q Querier, d Dialect, value challengequestion.ChallengeData) error {
 	if err := requireId(value.Id, "challenge_data id"); err != nil {
 		return err
 	}
@@ -648,7 +647,7 @@ func UpdateChallengeData(ctx context.Context, q Querier, d Dialect, value challe
 
 // UpsertChallengeData writes a ChallengeData by ID, inserting it when the row is
 // missing.
-func UpsertChallengeData(ctx context.Context, q Querier, d Dialect, value challengedata.ChallengeData) error {
+func UpsertChallengeData(ctx context.Context, q Querier, d Dialect, value challengequestion.ChallengeData) error {
 	if err := requireId(value.Id, "challenge_data id"); err != nil {
 		return err
 	}

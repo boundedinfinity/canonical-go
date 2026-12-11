@@ -9,7 +9,7 @@ import (
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/address/email-address"
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/credential/digital/access-token"
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/credential/digital/bearer-token"
-	"github.com/boundedinfinity/canonical-go/lang/go/canonical/credential/digital/challenge-data"
+	"github.com/boundedinfinity/canonical-go/lang/go/canonical/credential/digital/challenge-question"
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/credential/digital/refresh-token"
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/credential/digital/username-password"
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/id"
@@ -417,7 +417,7 @@ type challengeDataRepository struct {
 }
 
 // Save validates the model, assigns an ID when it is Nil, and writes it.
-func (this *challengeDataRepository) Save(ctx context.Context, value challengedata.ChallengeData) (challengedata.ChallengeData, error) {
+func (this *challengeDataRepository) Save(ctx context.Context, value challengequestion.ChallengeData) (challengequestion.ChallengeData, error) {
 	if value.Id.IsZero() {
 		return this.insert(ctx, value)
 	}
@@ -431,13 +431,13 @@ func (this *challengeDataRepository) Save(ctx context.Context, value challengeda
 	return saved, err
 }
 
-func (this *challengeDataRepository) insert(ctx context.Context, value challengedata.ChallengeData) (challengedata.ChallengeData, error) {
+func (this *challengeDataRepository) insert(ctx context.Context, value challengequestion.ChallengeData) (challengequestion.ChallengeData, error) {
 	if value.Id.IsZero() {
 		value.Id = id.Random()
 	}
 
 	if err := value.Validate(); err != nil {
-		return challengedata.ChallengeData{}, err
+		return challengequestion.ChallengeData{}, err
 	}
 
 	err := this.withTx(ctx, func(q database.Querier) error {
@@ -445,19 +445,19 @@ func (this *challengeDataRepository) insert(ctx context.Context, value challenge
 	})
 
 	if err != nil {
-		return challengedata.ChallengeData{}, err
+		return challengequestion.ChallengeData{}, err
 	}
 
 	return value, nil
 }
 
-func (this *challengeDataRepository) update(ctx context.Context, value challengedata.ChallengeData) (challengedata.ChallengeData, error) {
+func (this *challengeDataRepository) update(ctx context.Context, value challengequestion.ChallengeData) (challengequestion.ChallengeData, error) {
 	if value.Id.IsZero() {
-		return challengedata.ChallengeData{}, errInvalidIdFn("ChallengeData id is not assigned")
+		return challengequestion.ChallengeData{}, errInvalidIdFn("ChallengeData id is not assigned")
 	}
 
 	if err := value.Validate(); err != nil {
-		return challengedata.ChallengeData{}, err
+		return challengequestion.ChallengeData{}, err
 	}
 
 	err := this.withTx(ctx, func(q database.Querier) error {
@@ -465,18 +465,18 @@ func (this *challengeDataRepository) update(ctx context.Context, value challenge
 	})
 
 	if errors.Is(err, database.ErrNotFound) {
-		return challengedata.ChallengeData{}, errNotFoundFn("ChallengeData %s", value.Id)
+		return challengequestion.ChallengeData{}, errNotFoundFn("ChallengeData %s", value.Id)
 	}
 
 	if err != nil {
-		return challengedata.ChallengeData{}, err
+		return challengequestion.ChallengeData{}, err
 	}
 
 	return value, nil
 }
 
 // Get reads a ChallengeData by ID and validates it.
-func (this *challengeDataRepository) Get(ctx context.Context, key id.ID) (challengedata.ChallengeData, error) {
+func (this *challengeDataRepository) Get(ctx context.Context, key id.ID) (challengequestion.ChallengeData, error) {
 	return readChallengeData(ctx, this.db, this.dialect, key)
 }
 
@@ -494,25 +494,25 @@ func (this *challengeDataRepository) Delete(ctx context.Context, key id.ID) erro
 }
 
 // readChallengeData reads a ChallengeData by ID and validates it.
-func readChallengeData(ctx context.Context, q database.Querier, d database.Dialect, key id.ID) (challengedata.ChallengeData, error) {
+func readChallengeData(ctx context.Context, q database.Querier, d database.Dialect, key id.ID) (challengequestion.ChallengeData, error) {
 	row, err := database.GetChallengeData(ctx, q, d, key)
 
 	if errors.Is(err, database.ErrNotFound) {
-		return challengedata.ChallengeData{}, errNotFoundFn("ChallengeData %s", key)
+		return challengequestion.ChallengeData{}, errNotFoundFn("ChallengeData %s", key)
 	}
 
 	if err != nil {
-		return challengedata.ChallengeData{}, err
+		return challengequestion.ChallengeData{}, err
 	}
 
-	actual := challengedata.ChallengeData{
+	actual := challengequestion.ChallengeData{
 		Id:          row.Id,
 		Questions:   row.Questions,
 		Description: row.Description,
 	}
 
 	if err := actual.Validate(); err != nil {
-		return challengedata.ChallengeData{}, errInvalidStoredFn("ChallengeData %s: %w", key, err)
+		return challengequestion.ChallengeData{}, errInvalidStoredFn("ChallengeData %s: %w", key, err)
 	}
 
 	return actual, nil
@@ -659,7 +659,7 @@ func readUsernamePassword(ctx context.Context, q database.Querier, d database.Di
 		Password:      row.Password,
 		URL:           row.URL,
 		Description:   row.Description,
-		ChallengeData: optioner.None[challengedata.ChallengeData](),
+		ChallengeData: optioner.None[challengequestion.ChallengeData](),
 		BackupEmail:   optioner.None[emailaddress.EmailAddress](),
 	}
 

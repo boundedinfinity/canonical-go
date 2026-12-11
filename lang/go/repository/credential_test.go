@@ -7,7 +7,6 @@ import (
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/address/email-address"
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/credential/digital/access-token"
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/credential/digital/bearer-token"
-	"github.com/boundedinfinity/canonical-go/lang/go/canonical/credential/digital/challenge-data"
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/credential/digital/challenge-question"
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/credential/digital/refresh-token"
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/credential/digital/username-password"
@@ -71,7 +70,7 @@ func Test_Challenge_And_UsernamePassword_CRUD(t *testing.T) {
 			first := challengequestion.MustNew("Where were you born?", "Boston")
 			second := challengequestion.MustNew("What is your pet's name?", "Rex")
 
-			challenge, err := repo.Credential().Digital().ChallengeData().Save(ctx, challengedata.ChallengeData{Questions: []challengequestion.ChallengeQuestion{first, second}})
+			challenge, err := repo.Credential().Digital().ChallengeData().Save(ctx, challengequestion.ChallengeData{Questions: []challengequestion.ChallengeQuestion{first, second}})
 			require.NoError(t, err)
 
 			readChallenge, err := repo.Credential().Digital().ChallengeData().Get(ctx, challenge.Id)
@@ -104,7 +103,7 @@ func Test_Challenge_And_UsernamePassword_CRUD(t *testing.T) {
 
 			// Dropping the references leaves the credential readable.
 			withoutRefs := readCredential
-			withoutRefs.ChallengeData = optioner.None[challengedata.ChallengeData]()
+			withoutRefs.ChallengeData = optioner.None[challengequestion.ChallengeData]()
 			withoutRefs.BackupEmail = optioner.None[emailaddress.EmailAddress]()
 
 			_, err = repo.Credential().Digital().UsernamePassword().Save(ctx, withoutRefs)
