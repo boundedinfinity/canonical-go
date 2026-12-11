@@ -126,6 +126,33 @@ CREATE TABLE "insurance__coverage_period" (
 );
 ```
 
+### Unions
+
+A canonical union has no identity either, so it follows the struct rule: its
+records live in the child table `<owner>__<field>`, with the `variant` column
+holding the discriminator and one nullable column per variant. A variant that
+holds an entity is stored as a reference column `<variant>_rowid`; a variant
+that holds a struct or a value is stored by the struct rule or the value's
+column type. There is no synthetic row and no union table of its own, and a
+union with no owner is not stored at all, the same as a struct with no owner.
+
+For example, an owner's `Physical ID`, a union of Driver License and Passport:
+
+```sql
+CREATE TABLE "applicant__physical_id" (
+    "rowid"             INTEGER PRIMARY KEY,
+    "owner_rowid"       INTEGER NOT NULL REFERENCES "applicant" ("rowid") ON DELETE CASCADE,
+    "variant"           TEXT NOT NULL,
+    "driver_license_rowid" INTEGER REFERENCES "driver_license" ("rowid"),
+    "passport_rowid"    INTEGER REFERENCES "passport" ("rowid"),
+    UNIQUE ("owner_rowid")
+);
+```
+
+The "exactly one variant is present and it matches `variant`" rule is the
+model's validation, not a constraint: SQLite can't express it portably, so the
+code checks it on every read and write.
+
 ### Optional and required
 
 - An **absent optional** struct has **no row**. So a struct that is present

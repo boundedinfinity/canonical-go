@@ -80,7 +80,7 @@ func Test_PhysicalID_Validate(t *testing.T) {
 		{name: "no variant present", input: physicalid.PhysicalID{Variant: physicalid.VariantPassport}, errs: []error{physicalid.ErrVariant}},
 		{name: "discriminator absent", input: physicalid.PhysicalID{}, errs: []error{physicalid.ErrVariant}},
 		{name: "two variants present", input: both, errs: []error{physicalid.ErrVariant}},
-		{name: "discriminator disagrees with payload", input: both, errs: []error{physicalid.ErrVariant}},
+		{name: "discriminator disagrees with payload", input: mismatch, errs: []error{physicalid.ErrVariant}},
 		{name: "unknown variant", input: unknown, errs: []error{physicalid.ErrVariant}},
 		{name: "invalid licence payload", input: func() physicalid.PhysicalID {
 			value := physicalid.MustNewDriverLicense(sampleLicense())

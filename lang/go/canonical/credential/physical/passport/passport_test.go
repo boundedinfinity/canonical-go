@@ -22,7 +22,7 @@ func sampleCountry() country.Country {
 	}
 }
 
-func validLicense(fn func(*passport.Passport)) passport.Passport {
+func validPassport(fn func(*passport.Passport)) passport.Passport {
 	value := passport.Passport{
 		Id:             id.MustParse(testId),
 		Number:         "X1234567",
@@ -48,27 +48,27 @@ func Test_Passport_Validate(t *testing.T) {
 		input passport.Passport
 		errs  []error
 	}{
-		{name: "number and country", input: validLicense(func(*passport.Passport) {})},
-		{name: "all fields", input: validLicense(func(l *passport.Passport) {
+		{name: "number and country", input: validPassport(func(*passport.Passport) {})},
+		{name: "all fields", input: validPassport(func(l *passport.Passport) {
 			l.IssuedDate = issued()
 			l.ExpiryDate = expiry()
 		})},
-		{name: "issued only", input: validLicense(func(l *passport.Passport) { l.IssuedDate = issued() })},
-		{name: "expiry only", input: validLicense(func(l *passport.Passport) { l.ExpiryDate = expiry() })},
-		{name: "expiry equal to issued", input: validLicense(func(l *passport.Passport) {
+		{name: "issued only", input: validPassport(func(l *passport.Passport) { l.IssuedDate = issued() })},
+		{name: "expiry only", input: validPassport(func(l *passport.Passport) { l.ExpiryDate = expiry() })},
+		{name: "expiry equal to issued", input: validPassport(func(l *passport.Passport) {
 			l.IssuedDate = issued()
 			l.ExpiryDate = issued()
 		})},
-		{name: "number empty", input: validLicense(func(l *passport.Passport) { l.Number = "" }), errs: []error{passport.ErrNumber}},
-		{name: "number too long", input: validLicense(func(l *passport.Passport) {
+		{name: "number empty", input: validPassport(func(l *passport.Passport) { l.Number = "" }), errs: []error{passport.ErrNumber}},
+		{name: "number too long", input: validPassport(func(l *passport.Passport) {
 			l.Number = strings.Repeat("a", 21)
 		}), errs: []error{passport.ErrNumber}},
-		{name: "number 20 runes", input: validLicense(func(l *passport.Passport) {
+		{name: "number 20 runes", input: validPassport(func(l *passport.Passport) {
 			l.Number = strings.Repeat("é", 20)
 		})},
-		{name: "country missing", input: validLicense(func(l *passport.Passport) { l.IssuingCountry = country.Country{} }), errs: []error{passport.ErrCountry}},
-		{name: "zero id is valid", input: validLicense(func(l *passport.Passport) { l.Id = id.Zero() })},
-		{name: "expiry before issued", input: validLicense(func(l *passport.Passport) {
+		{name: "country missing", input: validPassport(func(l *passport.Passport) { l.IssuingCountry = country.Country{} }), errs: []error{passport.ErrCountry}},
+		{name: "zero id is valid", input: validPassport(func(l *passport.Passport) { l.Id = id.Zero() })},
+		{name: "expiry before issued", input: validPassport(func(l *passport.Passport) {
 			l.IssuedDate = expiry()
 			l.ExpiryDate = issued()
 		}), errs: []error{passport.ErrDates}},
@@ -107,7 +107,7 @@ func Test_Passport_New(t *testing.T) {
 }
 
 func Test_Passport_JSON_and_DTO(t *testing.T) {
-	actual := validLicense(func(l *passport.Passport) {
+	actual := validPassport(func(l *passport.Passport) {
 		l.IssuedDate = issued()
 		l.ExpiryDate = expiry()
 	})
@@ -126,7 +126,7 @@ func Test_Passport_JSON_and_DTO(t *testing.T) {
 	assert.NoError(t, json.Unmarshal(raw, &decoded))
 	assert.Equal(t, actual, decoded)
 
-	bare := validLicense(func(*passport.Passport) {})
+	bare := validPassport(func(*passport.Passport) {})
 
 	raw, err = json.Marshal(bare)
 	assert.NoError(t, err)
