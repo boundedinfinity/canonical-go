@@ -1,6 +1,11 @@
 // Package physicalid implements the Physical ID canonical-union.
 //
 // Source of truth: canonical-entities/docs/credential/physical/physical-id.md
+//
+// The union is a sealed interface: the concrete type is the discriminant, so a
+// discriminator that disagrees with its payload cannot be built or decoded.
+// JSON keeps the flat wire form {"variant":"passport","passport":{…}}; use
+// Parse to decode it, since an interface value cannot unmarshal itself.
 package physicalid
 
 import (
@@ -14,7 +19,7 @@ import (
 )
 
 // Variant names, as written in the spec's `one of:` list. Each is the bare file
-// stem of the type it selects.
+// stem of the type it selects and the JSON key that variant is written under.
 const (
 	VariantDriverLicense = "driver-license"
 	VariantPassport      = "passport"
@@ -32,106 +37,111 @@ var (
 )
 
 // PhysicalID is a physical identification document that is exactly one of
-// several kinds, such as a driver's license or a passport.
+// several kinds. It has no identity of its own: two Physical IDs are equal when
+// the same variant holds the same value.
 //
-// It has no identity of its own: two PhysicalIDs are equal when the same
-// variant holds the same value. Build one through NewDriverLicense or
-// NewPassport, which set Variant and the variant's value together.
-type PhysicalID struct {
-	Variant       string                                       `json:"variant"`
-	DriverLicense optioner.Option[driverlicense.DriverLicense] `json:"driver-license,omitzero"`
-	Passport      optioner.Option[passport.Passport]           `json:"passport,omitzero"`
+// The interface is sealed by the unexported physicalID method, so the only
+// implementations are the ones this package declares — DriverLicenseVariant and
+// PassportVariant. Because the concrete type *is* the variant, a Physical ID
+// whose Variant and payload disagree cannot be represented.
+type PhysicalID interface {
+	// Variant returns the variant name, one of the spec's `one of:` values.
+	Variant() string
+	// ToDto returns the data transfer object for this variant.
+	ToDto() PhysicalIDDto
+	// Validate checks the held value.
+	Validate() error
+	// MarshalJSON writes the flat wire form for this variant.
+	MarshalJSON() ([]byte, error)
+
+	physicalID()
 }
 
-// Validate checks that Variant names one of the declared variants and that
-// exactly one variant is present, the one Variant names. It returns all
-// failures joined together, each wrapping ErrInvalid and ErrVariant.
-//
-// This is the decode-time guard: the constructors make a mismatched PhysicalID
-// unrepresentable through the typed API, but JSON is a second entrance, so the
-// rule also runs on every decode.
-func (this PhysicalID) Validate() error {
-	var errs []error
-
-	if err := variantValidation.Validate(this.Variant); err != nil {
-		errs = append(errs, errVariantFn("%w", err))
-	}
-
-	present := 0
-
-	if this.DriverLicense.Defined() {
-		present++
-
-		if err := this.DriverLicense.Get().Validate(); err != nil {
-			errs = append(errs, errVariantFn("%s: %w", VariantDriverLicense, err))
-		}
-	}
-
-	if this.Passport.Defined() {
-		present++
-
-		if err := this.Passport.Get().Validate(); err != nil {
-			errs = append(errs, errVariantFn("%s: %w", VariantPassport, err))
-		}
-	}
-
-	if present != 1 {
-		errs = append(errs, errVariantFn("exactly one variant must be present, found %d", present))
-		return errorer.Join(errs...)
-	}
-
-	if this.DriverLicense.Defined() && this.Variant != VariantDriverLicense {
-		errs = append(errs, errVariantFn("variant %q does not select %s, which is present",
-			this.Variant, VariantDriverLicense))
-	}
-
-	if this.Passport.Defined() && this.Variant != VariantPassport {
-		errs = append(errs, errVariantFn("variant %q does not select %s, which is present",
-			this.Variant, VariantPassport))
-	}
-
-	return errorer.Join(errs...)
+// DriverLicenseVariant is a Physical ID holding a driver's license.
+type DriverLicenseVariant struct {
+	License driverlicense.DriverLicense
 }
 
-// MarshalJSON implements json.Marshaler. The form is flat:
-// {"variant":"passport","passport":{…}}, with absent variant keys omitted.
-func (this PhysicalID) MarshalJSON() ([]byte, error) {
-	type alias PhysicalID
-	return json.Marshal(alias(this))
+var _ PhysicalID = DriverLicenseVariant{}
+
+// Variant returns driver-license.
+func (this DriverLicenseVariant) Variant() string {
+	return VariantDriverLicense
 }
 
-// UnmarshalJSON implements json.Unmarshaler and validates the decoded
-// PhysicalID, so a discriminator that disagrees with the populated variant is
-// rejected. The receiver is unchanged on error or JSON null.
-func (this *PhysicalID) UnmarshalJSON(data []byte) error {
-	if string(data) == "null" {
-		return nil
+// Validate checks the held driver's license.
+func (this DriverLicenseVariant) Validate() error {
+	if err := this.License.Validate(); err != nil {
+		return errVariantFn("%s: %w", VariantDriverLicense, err)
 	}
 
-	type alias PhysicalID
-	var decoded alias
-
-	if err := json.Unmarshal(data, &decoded); err != nil {
-		return err
-	}
-
-	value := PhysicalID(decoded)
-
-	if err := value.Validate(); err != nil {
-		return err
-	}
-
-	*this = value
 	return nil
 }
 
-// NewDriverLicense returns a validated PhysicalID holding the driver's license,
-// with Variant set to driver-license.
-func NewDriverLicense(value driverlicense.DriverLicense) (PhysicalID, error) {
-	return create(PhysicalID{
+// MarshalJSON writes {"variant":"driver-license","driver-license":{…}}.
+func (this DriverLicenseVariant) MarshalJSON() ([]byte, error) {
+	type wire struct {
+		Variant       string                      `json:"variant"`
+		DriverLicense driverlicense.DriverLicense `json:"driver-license"`
+	}
+
+	return json.Marshal(wire{Variant: VariantDriverLicense, DriverLicense: this.License})
+}
+
+// ToDto returns the DTO holding the license's ID.
+func (this DriverLicenseVariant) ToDto() PhysicalIDDto {
+	return PhysicalIDDto{
 		Variant:       VariantDriverLicense,
-		DriverLicense: optioner.Some(value),
-	})
+		DriverLicense: optioner.Some(this.License.Id),
+	}
+}
+
+func (this DriverLicenseVariant) physicalID() {}
+
+// PassportVariant is a Physical ID holding a passport.
+type PassportVariant struct {
+	Passport passport.Passport
+}
+
+var _ PhysicalID = PassportVariant{}
+
+// Variant returns passport.
+func (this PassportVariant) Variant() string {
+	return VariantPassport
+}
+
+// Validate checks the held passport.
+func (this PassportVariant) Validate() error {
+	if err := this.Passport.Validate(); err != nil {
+		return errVariantFn("%s: %w", VariantPassport, err)
+	}
+
+	return nil
+}
+
+// MarshalJSON writes {"variant":"passport","passport":{…}}.
+func (this PassportVariant) MarshalJSON() ([]byte, error) {
+	type wire struct {
+		Variant  string            `json:"variant"`
+		Passport passport.Passport `json:"passport"`
+	}
+
+	return json.Marshal(wire{Variant: VariantPassport, Passport: this.Passport})
+}
+
+// ToDto returns the DTO holding the passport's ID.
+func (this PassportVariant) ToDto() PhysicalIDDto {
+	return PhysicalIDDto{
+		Variant:  VariantPassport,
+		Passport: optioner.Some(this.Passport.Id),
+	}
+}
+
+func (this PassportVariant) physicalID() {}
+
+// NewDriverLicense returns a validated Physical ID holding the driver's license.
+func NewDriverLicense(value driverlicense.DriverLicense) (PhysicalID, error) {
+	return create(DriverLicenseVariant{License: value})
 }
 
 // MustNewDriverLicense is like NewDriverLicense but panics on error.
@@ -145,13 +155,9 @@ func MustNewDriverLicense(value driverlicense.DriverLicense) PhysicalID {
 	return result
 }
 
-// NewPassport returns a validated PhysicalID holding the passport, with Variant
-// set to passport.
+// NewPassport returns a validated Physical ID holding the passport.
 func NewPassport(value passport.Passport) (PhysicalID, error) {
-	return create(PhysicalID{
-		Variant:  VariantPassport,
-		Passport: optioner.Some(value),
-	})
+	return create(PassportVariant{Passport: value})
 }
 
 // MustNewPassport is like NewPassport but panics on error.
@@ -168,7 +174,7 @@ func MustNewPassport(value passport.Passport) PhysicalID {
 // create validates the union and returns it.
 func create(value PhysicalID) (PhysicalID, error) {
 	if err := value.Validate(); err != nil {
-		return PhysicalID{}, err
+		return nil, err
 	}
 
 	return value, nil

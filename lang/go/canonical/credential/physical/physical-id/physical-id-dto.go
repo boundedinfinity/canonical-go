@@ -14,15 +14,18 @@ import (
 	"github.com/boundedinfinity/go-commoner/functional/optioner"
 )
 
-// PhysicalIDDto is the data transfer object for PhysicalID. Driver License and
-// Passport hold the IDs of the entity records instead of the records.
+// PhysicalIDDto is the data transfer object for PhysicalID. It is the wire
+// shape, not the model: the model is a sealed interface whose concrete type is
+// the discriminator, while the DTO carries the discriminator and each variant's
+// reference ID.
 type PhysicalIDDto struct {
 	Variant       string                 `json:"variant"`
 	DriverLicense optioner.Option[id.ID] `json:"driver-license,omitzero"`
 	Passport      optioner.Option[id.ID] `json:"passport,omitzero"`
 }
 
-// Validate applies the PhysicalID rules, with each variant checked as an ID.
+// Validate applies the PhysicalID rules to the wire shape: Variant names a
+// declared variant, exactly one variant is present, and it is the named one.
 func (this PhysicalIDDto) Validate() error {
 	var errs []error
 
@@ -54,13 +57,11 @@ func (this PhysicalIDDto) Validate() error {
 	}
 
 	if this.DriverLicense.Defined() && this.Variant != VariantDriverLicense {
-		errs = append(errs, errVariantFn("variant %q does not select %s, which is present",
-			this.Variant, VariantDriverLicense))
+		errs = append(errs, errVariantFn("variant %q does not select %s, which is present", this.Variant, VariantDriverLicense))
 	}
 
 	if this.Passport.Defined() && this.Variant != VariantPassport {
-		errs = append(errs, errVariantFn("variant %q does not select %s, which is present",
-			this.Variant, VariantPassport))
+		errs = append(errs, errVariantFn("variant %q does not select %s, which is present", this.Variant, VariantPassport))
 	}
 
 	return errorer.Join(errs...)
@@ -80,6 +81,7 @@ func (this *PhysicalIDDto) UnmarshalJSON(data []byte) error {
 	}
 
 	type alias PhysicalIDDto
+
 	var decoded alias
 
 	if err := json.Unmarshal(data, &decoded); err != nil {
@@ -96,45 +98,40 @@ func (this *PhysicalIDDto) UnmarshalJSON(data []byte) error {
 	return nil
 }
 
-// ToDto converts the PhysicalID to its DTO, replacing the populated variant
-// with its ID.
-func (this PhysicalID) ToDto() PhysicalIDDto {
-	return PhysicalIDDto{
-		Variant:       this.Variant,
-		DriverLicense: optioner.Map(this.DriverLicense, func(v driverlicense.DriverLicense) id.ID { return v.Id }),
-		Passport:      optioner.Map(this.Passport, func(v passport.Passport) id.ID { return v.Id }),
-	}
-}
-
 // ToModel resolves Driver License and Passport in field order and returns the
-// validated PhysicalID.
+// PhysicalID, which is always the named variant.
 func (this PhysicalIDDto) ToModel(driverLicenses resolve.Resolver[id.ID, driverlicense.DriverLicense], passports resolve.Resolver[id.ID, passport.Passport]) (PhysicalID, error) {
 	var errs []error
 
-	driverLicense, err := resolve.Option(driverLicenses, this.DriverLicense)
+	license, err := resolve.Option(driverLicenses, this.DriverLicense)
 
 	if err != nil {
 		errs = append(errs, errVariantFn("%s: %w", VariantDriverLicense, err))
 	}
 
-	passportValue, err := resolve.Option(passports, this.Passport)
+	pass, err := resolve.Option(passports, this.Passport)
 
 	if err != nil {
 		errs = append(errs, errVariantFn("%s: %w", VariantPassport, err))
 	}
 
 	if err := errorer.Join(errs...); err != nil {
-		return PhysicalID{}, err
+		return nil, err
 	}
 
-	value := PhysicalID{
-		Variant:       this.Variant,
-		DriverLicense: driverLicense,
-		Passport:      passportValue,
+	var value PhysicalID
+
+	switch {
+	case license.Defined():
+		value = DriverLicenseVariant{License: license.Get()}
+	case pass.Defined():
+		value = PassportVariant{Passport: pass.Get()}
+	default:
+		return nil, errVariantFn("exactly one variant must be present")
 	}
 
 	if err := value.Validate(); err != nil {
-		return PhysicalID{}, err
+		return nil, err
 	}
 
 	return value, nil

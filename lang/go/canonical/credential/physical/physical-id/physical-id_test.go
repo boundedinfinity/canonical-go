@@ -2,7 +2,6 @@ package physicalid_test
 
 import (
 	"encoding/json"
-	"github.com/boundedinfinity/canonical-go/lang/go/resolve"
 	"testing"
 
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/credential/physical/driver-license"
@@ -11,6 +10,7 @@ import (
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/id"
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/location/country"
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/measurement/time"
+	"github.com/boundedinfinity/canonical-go/lang/go/resolve"
 	"github.com/boundedinfinity/go-commoner/functional/optioner"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -43,58 +43,88 @@ func samplePassport() passport.Passport {
 
 func Test_PhysicalID_Constructors(t *testing.T) {
 	byPassport, err := physicalid.NewPassport(samplePassport())
-	assert.NoError(t, err)
-	assert.Equal(t, physicalid.VariantPassport, byPassport.Variant)
-	assert.True(t, byPassport.Passport.Defined())
-	assert.False(t, byPassport.DriverLicense.Defined())
+	require.NoError(t, err)
+	assert.Equal(t, physicalid.VariantPassport, byPassport.Variant())
+	_, isPassport := byPassport.(physicalid.PassportVariant)
+	assert.True(t, isPassport)
 
 	byLicense, err := physicalid.NewDriverLicense(sampleLicense())
-	assert.NoError(t, err)
-	assert.Equal(t, physicalid.VariantDriverLicense, byLicense.Variant)
-	assert.True(t, byLicense.DriverLicense.Defined())
-	assert.False(t, byLicense.Passport.Defined())
+	require.NoError(t, err)
+	assert.Equal(t, physicalid.VariantDriverLicense, byLicense.Variant())
+	_, isLicense := byLicense.(physicalid.DriverLicenseVariant)
+	assert.True(t, isLicense)
+
+	// The payload is validated, and the failure names the variant.
+	invalid := sampleLicense()
+	invalid.Number = ""
+
+	_, err = physicalid.NewDriverLicense(invalid)
+	assert.ErrorIs(t, err, physicalid.ErrVariant)
+	assert.ErrorIs(t, err, driverlicense.ErrNumber)
 
 	assert.Panics(t, func() {
 		physicalid.MustNewPassport(passport.Passport{})
 	})
 }
 
-// Test_PhysicalID_Validate covers the four invalid examples the spec requires
-// plus the valid case for each variant.
-func Test_PhysicalID_Validate(t *testing.T) {
-	both := physicalid.MustNewPassport(samplePassport())
-	both.DriverLicense = optioner.Some(sampleLicense())
+func Test_PhysicalID_JSON(t *testing.T) {
+	actual := physicalid.MustNewPassport(samplePassport())
 
-	mismatch := physicalid.MustNewPassport(samplePassport())
-	mismatch.Variant = physicalid.VariantDriverLicense
+	raw, err := json.Marshal(actual)
+	require.NoError(t, err)
 
-	unknown := physicalid.MustNewPassport(samplePassport())
-	unknown.Variant = "id-card"
+	var fields map[string]json.RawMessage
+	require.NoError(t, json.Unmarshal(raw, &fields))
+	assert.Contains(t, fields, "variant")
+	assert.Contains(t, fields, "passport")
+	assert.NotContains(t, fields, "driver-license")
+	assert.NotContains(t, fields, "value")
+	assert.JSONEq(t, `"passport"`, string(fields["variant"]))
+
+	decoded, err := physicalid.Parse(raw)
+	require.NoError(t, err)
+	assert.Equal(t, actual.Variant(), decoded.Variant())
+	assert.Equal(t, actual.ToDto(), decoded.ToDto())
+
+	// The payload travels under its own key and keeps its fields.
+	var passportFields map[string]json.RawMessage
+	require.NoError(t, json.Unmarshal(fields["passport"], &passportFields))
+	assert.Contains(t, passportFields, "number")
+	assert.Contains(t, passportFields, "issuing-country")
+}
+
+// Test_PhysicalID_Parse covers the four invalid examples the spec requires plus
+// the valid case for each variant.
+func Test_PhysicalID_Parse(t *testing.T) {
+	license, err := json.Marshal(sampleLicense())
+	require.NoError(t, err)
+
+	pass, err := json.Marshal(samplePassport())
+	require.NoError(t, err)
+
+	passportWire := `{"variant":"passport","passport":` + string(pass) + `}`
+	licenseWire := `{"variant":"driver-license","driver-license":` + string(license) + `}`
 
 	tcs := []struct {
-		name  string
-		input physicalid.PhysicalID
-		errs  []error
+		name string
+		wire string
+		errs []error
 	}{
-		{name: "passport variant", input: physicalid.MustNewPassport(samplePassport())},
-		{name: "driver license variant", input: physicalid.MustNewDriverLicense(sampleLicense())},
-		{name: "no variant present", input: physicalid.PhysicalID{Variant: physicalid.VariantPassport}, errs: []error{physicalid.ErrVariant}},
-		{name: "discriminator absent", input: physicalid.PhysicalID{}, errs: []error{physicalid.ErrVariant}},
-		{name: "two variants present", input: both, errs: []error{physicalid.ErrVariant}},
-		{name: "discriminator disagrees with payload", input: mismatch, errs: []error{physicalid.ErrVariant}},
-		{name: "unknown variant", input: unknown, errs: []error{physicalid.ErrVariant}},
-		{name: "invalid licence payload", input: func() physicalid.PhysicalID {
-			value := physicalid.MustNewDriverLicense(sampleLicense())
-			invalid := sampleLicense()
-			invalid.Number = ""
-			value.DriverLicense = optioner.Some(invalid)
-			return value
-		}(), errs: []error{physicalid.ErrVariant, driverlicense.ErrNumber}},
+		{name: "passport variant", wire: passportWire},
+		{name: "driver license variant", wire: licenseWire},
+		{name: "no variant present", wire: `{"variant":"passport"}`, errs: []error{physicalid.ErrVariant}},
+		{name: "discriminator absent", wire: `{"passport":` + string(pass) + `}`, errs: []error{physicalid.ErrVariant}},
+		{name: "discriminator null", wire: `{"variant":null,"passport":` + string(pass) + `}`, errs: []error{physicalid.ErrVariant}},
+		{name: "two variants present", wire: `{"variant":"passport","passport":` + string(pass) + `,"driver-license":` + string(license) + `}`, errs: []error{physicalid.ErrVariant}},
+		{name: "discriminator disagrees with payload", wire: `{"variant":"driver-license","passport":` + string(pass) + `}`, errs: []error{physicalid.ErrVariant}},
+		{name: "unknown variant", wire: `{"variant":"id-card","passport":` + string(pass) + `}`, errs: []error{physicalid.ErrVariant}},
+		{name: "null", wire: `null`, errs: []error{physicalid.ErrVariant}},
+		{name: "payload null", wire: `{"variant":"passport","passport":null}`, errs: []error{physicalid.ErrVariant}},
 	}
 
 	for _, tc := range tcs {
 		t.Run(tc.name, func(tt *testing.T) {
-			err := tc.input.Validate()
+			actual, err := physicalid.Parse([]byte(tc.wire))
 
 			if len(tc.errs) > 0 {
 				assert.ErrorIs(tt, err, physicalid.ErrInvalid)
@@ -103,45 +133,30 @@ func Test_PhysicalID_Validate(t *testing.T) {
 					assert.ErrorIs(tt, err, e)
 				}
 
+				assert.Nil(tt, actual)
 				return
 			}
 
 			assert.NoError(tt, err)
+			assert.NotNil(tt, actual)
 		})
 	}
-}
 
-func Test_PhysicalID_JSON(t *testing.T) {
-	actual := physicalid.MustNewPassport(samplePassport())
+	// A payload that fails its own model rules is refused on the way in.
+	invalid := sampleLicense()
+	invalid.Number = ""
+	raw, err := json.Marshal(invalid)
+	require.NoError(t, err)
 
-	raw, err := json.Marshal(actual)
-	assert.NoError(t, err)
+	_, err = physicalid.Parse([]byte(`{"variant":"driver-license","driver-license":` + string(raw) + `}`))
+	assert.ErrorIs(t, err, driverlicense.ErrNumber)
 
-	var fields map[string]json.RawMessage
-	assert.NoError(t, json.Unmarshal(raw, &fields))
-	assert.Contains(t, fields, "variant")
-	assert.Contains(t, fields, "passport")
-	assert.NotContains(t, fields, "driver-license")
-	assert.NotContains(t, fields, "value")
-	assert.JSONEq(t, `"passport"`, string(fields["variant"]))
+	// ParseVariant reads a bare variant object.
+	decoded, err := physicalid.ParseVariant(physicalid.VariantPassport, pass)
+	require.NoError(t, err)
+	assert.Equal(t, physicalid.VariantPassport, decoded.Variant())
 
-	var decoded physicalid.PhysicalID
-	assert.NoError(t, json.Unmarshal(raw, &decoded))
-	assert.Equal(t, actual, decoded)
-
-	// The discriminator and the payload must agree on decode: the typed
-	// constructors make this unrepresentable, JSON does not.
-	var rejected physicalid.PhysicalID
-	err = json.Unmarshal([]byte(`{"variant":"driver-license","passport":{"id":"0eb3d1f5-4e2b-4b7e-9d6a-1a3c5e7f9b0d","number":"X1","issuing-country":{"id":"6f1c2d3e-4a5b-4c6d-8e7f-9a0b1c2d3e4f","name":"Canada"}}}`), &rejected)
-	assert.ErrorIs(t, err, physicalid.ErrVariant)
-	assert.True(t, rejected.Passport.Defined() == false, "receiver unchanged on error")
-
-	var missing physicalid.PhysicalID
-	err = json.Unmarshal([]byte(`{"passport":{"id":"0f1c2d3e-4a5b-4c6d-8e7f-9a0b1c2d3e4f","number":"X1234567","issuing-country":{"id":"6f1c2d3e-4a5b-4c6d-8e7f-9a0b1c2d3e4f","name":"Canada"}}}`), &missing)
-	assert.ErrorIs(t, err, physicalid.ErrVariant)
-
-	var unknown physicalid.PhysicalID
-	err = json.Unmarshal([]byte(`{"variant":"id-card","passport":{"id":"0f1c2d3e-4a5b-4c6d-8e7f-9a0b1c2d3e4f","number":"X1234567","issuing-country":{"id":"6f1c2d3e-4a5b-4c6d-8e7f-9a0b1c2d3e4f","name":"Canada"}}}`), &unknown)
+	_, err = physicalid.ParseVariant("id-card", pass)
 	assert.ErrorIs(t, err, physicalid.ErrVariant)
 }
 
@@ -149,20 +164,26 @@ func Test_PhysicalID_DTO(t *testing.T) {
 	actual := physicalid.MustNewPassport(samplePassport())
 
 	dto := actual.ToDto()
+	assert.Equal(t, physicalid.VariantPassport, dto.Variant)
 	require.True(t, dto.Passport.Defined())
-	assert.Equal(t, actual.Passport.Get().Id, dto.Passport.Get())
+	assert.Equal(t, actual.(physicalid.PassportVariant).Passport.Id, dto.Passport.Get())
 	assert.False(t, dto.DriverLicense.Defined())
 
 	model, err := dto.ToModel(licenseResolver(), passportResolver())
-	assert.NoError(t, err)
-	assert.Equal(t, actual, model)
+	require.NoError(t, err)
+	assert.Equal(t, actual.ToDto(), model.ToDto())
 
-	raw, err := json.Marshal(actual)
-	assert.NoError(t, err)
+	// The DTO is the wire shape and keeps the discriminator rule.
+	raw, err := json.Marshal(dto)
+	require.NoError(t, err)
 
-	var viaJSON physicalid.PhysicalID
-	assert.NoError(t, json.Unmarshal(raw, &viaJSON))
-	assert.Equal(t, actual, viaJSON)
+	var decoded physicalid.PhysicalIDDto
+	require.NoError(t, json.Unmarshal(raw, &decoded))
+	assert.Equal(t, dto, decoded)
+
+	var rejected physicalid.PhysicalIDDto
+	err = json.Unmarshal([]byte(`{"variant":"driver-license","passport":"0eb3d1f5-4e2b-4b7e-9d6a-1a3c5e7f9b0d"}`), &rejected)
+	assert.ErrorIs(t, err, physicalid.ErrVariant)
 }
 
 func licenseResolver() resolve.Resolver[id.ID, driverlicense.DriverLicense] {
