@@ -762,6 +762,54 @@ func (this *Repository) ensureTables(ctx context.Context) error {
 		}
 	}
 
+	exists, err = database.TableExists(ctx, this.db, this.dialect, "pretty_good_privacy_key_algorithm")
+
+	if err != nil {
+		return err
+	}
+
+	if !exists {
+		if err := database.CreatePrettyGoodPrivacyKeyAlgorithmTables(ctx, this.db, this.dialect); err != nil {
+			return err
+		}
+	}
+
+	exists, err = database.TableExists(ctx, this.db, this.dialect, "secure_shell_key_algorithm")
+
+	if err != nil {
+		return err
+	}
+
+	if !exists {
+		if err := database.CreateSecureShellKeyAlgorithmTables(ctx, this.db, this.dialect); err != nil {
+			return err
+		}
+	}
+
+	exists, err = database.TableExists(ctx, this.db, this.dialect, "pretty_good_privacy_key_pair")
+
+	if err != nil {
+		return err
+	}
+
+	if !exists {
+		if err := database.CreatePrettyGoodPrivacyKeyPairTables(ctx, this.db, this.dialect); err != nil {
+			return err
+		}
+	}
+
+	exists, err = database.TableExists(ctx, this.db, this.dialect, "secure_shell_key_pair")
+
+	if err != nil {
+		return err
+	}
+
+	if !exists {
+		if err := database.CreateSecureShellKeyPairTables(ctx, this.db, this.dialect); err != nil {
+			return err
+		}
+	}
+
 	return nil
 }
 

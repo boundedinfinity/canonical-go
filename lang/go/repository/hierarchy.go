@@ -167,6 +167,18 @@ type digitalNode struct {
 
 	usernamePasswordOnce sync.Once
 	usernamePassword     *usernamePasswordRepository
+
+	prettyGoodPrivacyKeyAlgorithmOnce sync.Once
+	prettyGoodPrivacyKeyAlgorithm     *prettyGoodPrivacyKeyAlgorithmRepository
+
+	secureShellKeyAlgorithmOnce sync.Once
+	secureShellKeyAlgorithm     *secureShellKeyAlgorithmRepository
+
+	prettyGoodPrivacyKeyPairOnce sync.Once
+	prettyGoodPrivacyKeyPair     *prettyGoodPrivacyKeyPairRepository
+
+	secureShellKeyPairOnce sync.Once
+	secureShellKeyPair     *secureShellKeyPairRepository
 }
 
 // ChallengeData returns the ChallengeData operations.
@@ -212,6 +224,43 @@ func (this *digitalNode) RefreshToken() *refreshTokenRepository {
 	})
 
 	return this.refreshToken
+}
+
+// PrettyGoodPrivacyKeyAlgorithm returns the PrettyGoodPrivacyKeyAlgorithm
+// operations.
+func (this *digitalNode) PrettyGoodPrivacyKeyAlgorithm() *prettyGoodPrivacyKeyAlgorithmRepository {
+	this.prettyGoodPrivacyKeyAlgorithmOnce.Do(func() {
+		this.prettyGoodPrivacyKeyAlgorithm = &prettyGoodPrivacyKeyAlgorithmRepository{store: this.store}
+	})
+
+	return this.prettyGoodPrivacyKeyAlgorithm
+}
+
+// SecureShellKeyAlgorithm returns the SecureShellKeyAlgorithm operations.
+func (this *digitalNode) SecureShellKeyAlgorithm() *secureShellKeyAlgorithmRepository {
+	this.secureShellKeyAlgorithmOnce.Do(func() {
+		this.secureShellKeyAlgorithm = &secureShellKeyAlgorithmRepository{store: this.store}
+	})
+
+	return this.secureShellKeyAlgorithm
+}
+
+// PrettyGoodPrivacyKeyPair returns the PrettyGoodPrivacyKeyPair operations.
+func (this *digitalNode) PrettyGoodPrivacyKeyPair() *prettyGoodPrivacyKeyPairRepository {
+	this.prettyGoodPrivacyKeyPairOnce.Do(func() {
+		this.prettyGoodPrivacyKeyPair = &prettyGoodPrivacyKeyPairRepository{store: this.store}
+	})
+
+	return this.prettyGoodPrivacyKeyPair
+}
+
+// SecureShellKeyPair returns the SecureShellKeyPair operations.
+func (this *digitalNode) SecureShellKeyPair() *secureShellKeyPairRepository {
+	this.secureShellKeyPairOnce.Do(func() {
+		this.secureShellKeyPair = &secureShellKeyPairRepository{store: this.store}
+	})
+
+	return this.secureShellKeyPair
 }
 
 // identityNode mirrors one directory of the canonical package tree.
