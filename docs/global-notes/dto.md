@@ -105,7 +105,12 @@ holds a `height` (a Length). In the Person DTO, it is a Length DTO:
   `optioner.Option[[]id.ID]` (or the natural key's type in place of `id.ID`).
 - `XxxDto` has `Validate()` and validating `MarshalJSON` / `UnmarshalJSON`, the
   same as the model. It reports failures with the model's sentinels
-  (`ErrInvalid`, `ErrPrefixes`, etc.).
+  (`ErrInvalid`, `ErrPrefixes`, etc.). One exception: a cross-field rule that
+  compares a reference's *content* to another field cannot be checked while the
+  reference is still an `id.ID`. `ToModel` checks it after resolving, and
+  `Validate` says so in a comment naming the rule (e.g.
+  `SecureShellKeyPairDto`, whose algorithm code must equal its public key's key
+  type).
 - `Xxx.ToDto() XxxDto` converts a model to its DTO.
 - `XxxDto.ToModel(...) (Xxx, error)` converts back. It takes one
   `resolve.Resolver[K, T]` per referenced model type, in field order, from the

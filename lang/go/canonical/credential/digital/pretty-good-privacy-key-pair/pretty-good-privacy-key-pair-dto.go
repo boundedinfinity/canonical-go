@@ -5,6 +5,7 @@ package pretty_good_privacy_key_pair
 
 import (
 	"encoding/json"
+	"strings"
 
 	pgpalgorithm "github.com/boundedinfinity/canonical-go/lang/go/canonical/credential/digital/pretty-good-privacy-key-algorithm"
 	"github.com/boundedinfinity/canonical-go/lang/go/canonical/id"
@@ -36,11 +37,11 @@ func (this PrettyGoodPrivacyKeyPairDto) Validate() error {
 		errs = append(errs, errAlgorithmFn("%w", err))
 	}
 
-	if !armsAs(this.PublicKey, publicKeyBegin, publicKeyEnd) {
+	if armored := strings.TrimSpace(this.PublicKey); !strings.HasPrefix(armored, publicKeyBegin) || !strings.HasSuffix(armored, publicKeyEnd) {
 		errs = append(errs, errPublicKeyFn("must be an armored PGP public key block"))
 	}
 
-	if !armsAs(this.PrivateKey, privateKeyBegin, privateKeyEnd) {
+	if armored := strings.TrimSpace(this.PrivateKey); !strings.HasPrefix(armored, privateKeyBegin) || !strings.HasSuffix(armored, privateKeyEnd) {
 		errs = append(errs, errPrivateKeyFn("must be an armored PGP private key block"))
 	}
 

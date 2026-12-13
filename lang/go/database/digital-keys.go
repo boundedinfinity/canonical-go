@@ -248,7 +248,7 @@ func DeleteSecureShellKeyAlgorithm(ctx context.Context, q Querier, d Dialect, ke
 // PrettyGoodPrivacyKeyPair rows.
 func CreatePrettyGoodPrivacyKeyPairTables(ctx context.Context, q Querier, d Dialect) error {
 	return createEntityTables(ctx, q, d, pgpKeyPairTable, []Column{
-		{Name: "algorithm", Kind: ReferenceColumn, Target: pgpAlgorithmTable, NotNull: true},
+		{Name: "algorithm_rowid", Kind: ReferenceColumn, Target: pgpAlgorithmTable, NotNull: true},
 		{Name: "public_key", Kind: TextColumn, NotNull: true},
 		{Name: "private_key", Kind: TextColumn, NotNull: true},
 		{Name: "description", Kind: TextColumn},
@@ -263,7 +263,7 @@ func InsertPrettyGoodPrivacyKeyPair(ctx context.Context, q Querier, d Dialect, v
 	}
 
 	return insertColumns(ctx, q, d, pgpKeyPairTable,
-		[]string{"id", "algorithm", "public_key", "private_key", "description"},
+		[]string{"id", "algorithm_rowid", "public_key", "private_key", "description"},
 		[]any{value.Id.String(), reference(pgpAlgorithmTable, value.Algorithm.Id), value.PublicKey, value.PrivateKey, descriptionValue(value.Description)})
 }
 
@@ -274,7 +274,7 @@ func UpdatePrettyGoodPrivacyKeyPair(ctx context.Context, q Querier, d Dialect, v
 	}
 
 	affected, err := updateColumns(ctx, q, d, pgpKeyPairTable, value.Id,
-		[]string{"algorithm", "public_key", "private_key", "description"},
+		[]string{"algorithm_rowid", "public_key", "private_key", "description"},
 		[]any{reference(pgpAlgorithmTable, value.Algorithm.Id), value.PublicKey, value.PrivateKey, descriptionValue(value.Description)})
 
 	if err != nil {
@@ -296,9 +296,9 @@ func UpsertPrettyGoodPrivacyKeyPair(ctx context.Context, q Querier, d Dialect, v
 	}
 
 	return upsertColumns(ctx, q, d, pgpKeyPairTable,
-		[]string{"id", "algorithm", "public_key", "private_key", "description"},
+		[]string{"id", "algorithm_rowid", "public_key", "private_key", "description"},
 		[]any{value.Id.String(), reference(pgpAlgorithmTable, value.Algorithm.Id), value.PublicKey, value.PrivateKey, descriptionValue(value.Description)},
-		[]string{"algorithm", "public_key", "private_key", "description"})
+		[]string{"algorithm_rowid", "public_key", "private_key", "description"})
 }
 
 // PrettyGoodPrivacyKeyPairRow is a key pair as stored, with its algorithm as an
@@ -319,7 +319,7 @@ func GetPrettyGoodPrivacyKeyPair(ctx context.Context, q Querier, d Dialect, key 
 
 	found, err := selectRefColumns(ctx, q, d, pgpKeyPairTable, key,
 		[]string{"public_key", "private_key", "description"},
-		[]RefColumn{{Column: "algorithm", Target: pgpAlgorithmTable}},
+		[]RefColumn{{Column: "algorithm_rowid", Target: pgpAlgorithmTable}},
 		&publicKey, &privateKey, &remarks, &algorithmRaw)
 
 	if err != nil {
@@ -362,7 +362,7 @@ func DeletePrettyGoodPrivacyKeyPair(ctx context.Context, q Querier, d Dialect, k
 // rows.
 func CreateSecureShellKeyPairTables(ctx context.Context, q Querier, d Dialect) error {
 	return createEntityTables(ctx, q, d, sshKeyPairTable, []Column{
-		{Name: "algorithm", Kind: ReferenceColumn, Target: sshAlgorithmTable, NotNull: true},
+		{Name: "algorithm_rowid", Kind: ReferenceColumn, Target: sshAlgorithmTable, NotNull: true},
 		{Name: "public_key", Kind: TextColumn, NotNull: true},
 		{Name: "private_key", Kind: TextColumn, NotNull: true},
 		{Name: "description", Kind: TextColumn},
@@ -377,7 +377,7 @@ func InsertSecureShellKeyPair(ctx context.Context, q Querier, d Dialect, value s
 	}
 
 	return insertColumns(ctx, q, d, sshKeyPairTable,
-		[]string{"id", "algorithm", "public_key", "private_key", "description"},
+		[]string{"id", "algorithm_rowid", "public_key", "private_key", "description"},
 		[]any{value.Id.String(), reference(sshAlgorithmTable, value.Algorithm.Id), value.PublicKey, value.PrivateKey, descriptionValue(value.Description)})
 }
 
@@ -388,7 +388,7 @@ func UpdateSecureShellKeyPair(ctx context.Context, q Querier, d Dialect, value s
 	}
 
 	affected, err := updateColumns(ctx, q, d, sshKeyPairTable, value.Id,
-		[]string{"algorithm", "public_key", "private_key", "description"},
+		[]string{"algorithm_rowid", "public_key", "private_key", "description"},
 		[]any{reference(sshAlgorithmTable, value.Algorithm.Id), value.PublicKey, value.PrivateKey, descriptionValue(value.Description)})
 
 	if err != nil {
@@ -410,9 +410,9 @@ func UpsertSecureShellKeyPair(ctx context.Context, q Querier, d Dialect, value s
 	}
 
 	return upsertColumns(ctx, q, d, sshKeyPairTable,
-		[]string{"id", "algorithm", "public_key", "private_key", "description"},
+		[]string{"id", "algorithm_rowid", "public_key", "private_key", "description"},
 		[]any{value.Id.String(), reference(sshAlgorithmTable, value.Algorithm.Id), value.PublicKey, value.PrivateKey, descriptionValue(value.Description)},
-		[]string{"algorithm", "public_key", "private_key", "description"})
+		[]string{"algorithm_rowid", "public_key", "private_key", "description"})
 }
 
 // SecureShellKeyPairRow is a key pair as stored, with its algorithm as an ID.
@@ -432,7 +432,7 @@ func GetSecureShellKeyPair(ctx context.Context, q Querier, d Dialect, key id.ID)
 
 	found, err := selectRefColumns(ctx, q, d, sshKeyPairTable, key,
 		[]string{"public_key", "private_key", "description"},
-		[]RefColumn{{Column: "algorithm", Target: sshAlgorithmTable}},
+		[]RefColumn{{Column: "algorithm_rowid", Target: sshAlgorithmTable}},
 		&publicKey, &privateKey, &remarks, &algorithmRaw)
 
 	if err != nil {

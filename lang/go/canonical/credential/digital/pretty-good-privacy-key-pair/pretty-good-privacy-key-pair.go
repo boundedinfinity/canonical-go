@@ -76,12 +76,12 @@ func (this PrettyGoodPrivacyKeyPair) Validate() error {
 		errs = append(errs, errAlgorithmFn("%w", err))
 	}
 
-	if !armsAs(this.PublicKey, publicKeyBegin, publicKeyEnd) {
+	if armored := strings.TrimSpace(this.PublicKey); !strings.HasPrefix(armored, publicKeyBegin) || !strings.HasSuffix(armored, publicKeyEnd) {
 		errs = append(errs, errPublicKeyFn("must be an armored PGP public key block"))
 	}
 
 	// The key itself is never repeated in the message.
-	if !armsAs(this.PrivateKey, privateKeyBegin, privateKeyEnd) {
+	if armored := strings.TrimSpace(this.PrivateKey); !strings.HasPrefix(armored, privateKeyBegin) || !strings.HasSuffix(armored, privateKeyEnd) {
 		errs = append(errs, errPrivateKeyFn("must be an armored PGP private key block"))
 	}
 
@@ -137,7 +137,7 @@ func Create(identifier id.ID, algorithm pgpalgorithm.PrettyGoodPrivacyKeyAlgorit
 		Algorithm:   algorithm,
 		PublicKey:   publicKey,
 		PrivateKey:  privateKey,
-		Description: emptyIfBlank(desc),
+		Description: optioner.OfZero(description.Description(strings.TrimSpace(desc))),
 	}
 
 	if err := value.Validate(); err != nil {
@@ -167,17 +167,4 @@ func MustCreate(identifier id.ID, algorithm pgpalgorithm.PrettyGoodPrivacyKeyAlg
 	}
 
 	return value
-}
-
-// emptyIfBlank turns a blank description into an undefined option.
-func emptyIfBlank(desc string) optioner.Option[description.Description] {
-	return optioner.OfZero(description.Description(strings.TrimSpace(desc)))
-}
-
-// armsAs reports whether value is framed by the armor lines. Surrounding
-// whitespace is ignored so a file's trailing newline does not fail the check;
-// the value itself is stored exactly as written.
-func armsAs(value string, begin string, end string) bool {
-	trimmed := strings.TrimSpace(value)
-	return strings.HasPrefix(trimmed, begin) && strings.HasSuffix(trimmed, end)
 }

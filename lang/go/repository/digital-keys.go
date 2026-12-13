@@ -79,7 +79,7 @@ func (this *prettyGoodPrivacyKeyAlgorithmRepository) Delete(ctx context.Context,
 	return err
 }
 
-// Resolve implements the pretty_good_privacy_key_algorithm.Resolver interface.
+// Resolve implements resolve.Resolver for pretty_good_privacy_key_algorithm.
 func (this *prettyGoodPrivacyKeyAlgorithmRepository) Resolve(key id.ID) (pretty_good_privacy_key_algorithm.PrettyGoodPrivacyKeyAlgorithm, error) {
 	return this.Get(context.Background(), key)
 }
@@ -172,7 +172,7 @@ func (this *secureShellKeyAlgorithmRepository) Delete(ctx context.Context, key i
 	return err
 }
 
-// Resolve implements the secure_shell_key_algorithm.Resolver interface.
+// Resolve implements resolve.Resolver for secure_shell_key_algorithm.
 func (this *secureShellKeyAlgorithmRepository) Resolve(key id.ID) (secure_shell_key_algorithm.SecureShellKeyAlgorithm, error) {
 	return this.Get(context.Background(), key)
 }
@@ -299,7 +299,7 @@ func (this *prettyGoodPrivacyKeyPairRepository) Delete(ctx context.Context, key 
 	return err
 }
 
-// Resolve implements the pretty_good_privacy_key_pair.Resolver interface.
+// Resolve implements resolve.Resolver for pretty_good_privacy_key_pair.
 func (this *prettyGoodPrivacyKeyPairRepository) Resolve(key id.ID) (pretty_good_privacy_key_pair.PrettyGoodPrivacyKeyPair, error) {
 	return this.Get(context.Background(), key)
 }
@@ -445,7 +445,7 @@ func (this *secureShellKeyPairRepository) Delete(ctx context.Context, key id.ID)
 	return err
 }
 
-// Resolve implements the secure_shell_key_pair.Resolver interface.
+// Resolve implements resolve.Resolver for secure_shell_key_pair.
 func (this *secureShellKeyPairRepository) Resolve(key id.ID) (secure_shell_key_pair.SecureShellKeyPair, error) {
 	return this.Get(context.Background(), key)
 }
