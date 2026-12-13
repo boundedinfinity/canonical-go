@@ -2,6 +2,8 @@
 
 This file provides guidance to AI coding agents working with code in this repository.
 
+This repository is managed from the Home Repo, `~/Projects/avatar-home`: it holds the shared skills, the coding-standards index and cross-repo planning. Start a session there when work spans repositories.
+
 ## What this is
 
 `github.com/boundedinfinity/canonical-go` is a library of "canonical" domain models for real-world concepts such as people, phone numbers, currency, bookkeeping, vehicles, measurements, and ISO/ANSI specifications. There is no application or main binary.
