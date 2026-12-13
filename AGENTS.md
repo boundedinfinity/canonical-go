@@ -58,3 +58,9 @@ Every spec at `../canonical-entities/docs/<path>/<name>.md` maps to a Go file at
 
 - Methods use `this` as the receiver name. Staticcheck (`staticcheck.conf`) disables ST1003 and ST1006 to allow it.
 - `.editorconfig` sets 4-space indentation and LF line endings. `gofmt` still uses tabs for `.go` files.
+
+## Git
+
+- Commit messages are short and lowercase and list what changed by folder, e.g. `add measurement/angle, measurement/area`.
+- Don't put any LLM or AI information in commit messages: no `Co-Authored-By` trailers, model names, or "generated with" lines.
+- `~/Projects/avatar-home/hooks/commit-msg` enforces both rules. Enable it in this checkout with `git config core.hooksPath ~/Projects/avatar-home/hooks`.
