@@ -48,6 +48,12 @@ Every spec at `../canonical-model/docs/<path>/<name>.md` maps to a Go file at `l
 - **Spec format:** a spec has `## Shape`, `## Identity`, and `## Fields` sections, with one `###` heading per field listing its **Type**, **Required**, **Description**, and **Validation**. `## Validation` holds cross-field rules, and `## Notes` holds references and implementation hints, such as which library to use.
 - **Change order:** specs change in `canonical-model`, and this repo follows by regenerating its language code. Never edit anything in the `canonical-model` repo from here: read it only. Don't add behavior to `lang/go` that the spec doesn't describe. If the spec is ambiguous or out of date, ask.
 
+## Dependencies and versions
+
+- Take `go-commoner` from its published tag. A `replace github.com/boundedinfinity/go-commoner => ../go-commoner` is fine while building against a helper that is not pushed yet, but it never lands: the commit that needs the helper waits until go-commoner has pushed and tagged it, then bumps the `require` and drops the `replace`.
+- **No `replace` directive is committed in this module's `go.mod`.**
+- go-commoner tags every push and bumps its patch level per change, so the version to require is whatever its newest tag is — `go list -m -versions github.com/boundedinfinity/go-commoner` if in doubt.
+
 ## Commands
 
 - `go test ./lang/...`: test all of the new spec-driven code. This should always pass.

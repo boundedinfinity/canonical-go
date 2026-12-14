@@ -3,7 +3,7 @@ module github.com/boundedinfinity/canonical-go
 go 1.27
 
 require (
-	github.com/boundedinfinity/go-commoner v1.0.30
+	github.com/boundedinfinity/go-commoner v1.0.38
 	github.com/go-sql-driver/mysql v1.11.0
 	github.com/jackc/pgx/v5 v5.13.0
 	github.com/stretchr/testify v1.11.1
@@ -37,5 +37,3 @@ require (
 	modernc.org/mathutil v1.7.1 // indirect
 	modernc.org/memory v1.12.1 // indirect
 )
-
-replace github.com/boundedinfinity/go-commoner => ../go-commoner
