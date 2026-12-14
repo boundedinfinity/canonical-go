@@ -12,7 +12,7 @@ import (
 	"encoding/json"
 
 	access_token "github.com/boundedinfinity/canonical-go/lang/go/canonical/credential/digital/access-token"
-	application_programming_interface_key "github.com/boundedinfinity/canonical-go/lang/go/canonical/credential/digital/application-programming-interface-key"
+	application_programming_interface "github.com/boundedinfinity/canonical-go/lang/go/canonical/credential/digital/application-programming-interface"
 	bearer_token "github.com/boundedinfinity/canonical-go/lang/go/canonical/credential/digital/bearer-token"
 	faceprint_credential "github.com/boundedinfinity/canonical-go/lang/go/canonical/credential/digital/faceprint-credential"
 	fingerprint_credential "github.com/boundedinfinity/canonical-go/lang/go/canonical/credential/digital/fingerprint-credential"
@@ -145,7 +145,7 @@ func MustNewAccessToken(value access_token.AccessToken) DigitalCredential {
 
 // ApplicationProgrammingInterfaceKeyVariant is a Digital Credential holding application-programming-interface-key.
 type ApplicationProgrammingInterfaceKeyVariant struct {
-	ApplicationProgrammingInterfaceKey application_programming_interface_key.ApplicationProgrammingInterfaceKey
+	ApplicationProgrammingInterfaceKey application_programming_interface.ApplicationProgrammingInterfaceKey
 }
 
 var _ DigitalCredential = ApplicationProgrammingInterfaceKeyVariant{}
@@ -167,8 +167,8 @@ func (this ApplicationProgrammingInterfaceKeyVariant) Validate() error {
 // MarshalJSON writes the flat wire form for application-programming-interface-key.
 func (this ApplicationProgrammingInterfaceKeyVariant) MarshalJSON() ([]byte, error) {
 	type wire struct {
-		Variant string                                                                   `json:"variant"`
-		Value   application_programming_interface_key.ApplicationProgrammingInterfaceKey `json:"application-programming-interface-key"`
+		Variant string                                                               `json:"variant"`
+		Value   application_programming_interface.ApplicationProgrammingInterfaceKey `json:"application-programming-interface-key"`
 	}
 
 	return json.Marshal(wire{Variant: VariantApplicationProgrammingInterfaceKey, Value: this.ApplicationProgrammingInterfaceKey})
@@ -177,20 +177,20 @@ func (this ApplicationProgrammingInterfaceKeyVariant) MarshalJSON() ([]byte, err
 // ToDto returns the DTO holding the application-programming-interface-key identifier.
 func (this ApplicationProgrammingInterfaceKeyVariant) ToDto() DigitalCredentialDto {
 	return DigitalCredentialDto{
-		Variant:                            VariantApplicationProgrammingInterfaceKey,
-		ApplicationProgrammingInterfaceKey: optioner.Some(this.ApplicationProgrammingInterfaceKey.Id),
+		Variant:                         VariantApplicationProgrammingInterfaceKey,
+		ApplicationProgrammingInterface: optioner.Some(this.ApplicationProgrammingInterfaceKey.Id),
 	}
 }
 
 func (this ApplicationProgrammingInterfaceKeyVariant) digitalCredential() {}
 
 // NewApplicationProgrammingInterfaceKey returns a validated Digital Credential holding the application-programming-interface-key.
-func NewApplicationProgrammingInterfaceKey(value application_programming_interface_key.ApplicationProgrammingInterfaceKey) (DigitalCredential, error) {
+func NewApplicationProgrammingInterfaceKey(value application_programming_interface.ApplicationProgrammingInterfaceKey) (DigitalCredential, error) {
 	return create(ApplicationProgrammingInterfaceKeyVariant{ApplicationProgrammingInterfaceKey: value})
 }
 
 // MustNewApplicationProgrammingInterfaceKey is like NewApplicationProgrammingInterfaceKey but panics on error.
-func MustNewApplicationProgrammingInterfaceKey(value application_programming_interface_key.ApplicationProgrammingInterfaceKey) DigitalCredential {
+func MustNewApplicationProgrammingInterfaceKey(value application_programming_interface.ApplicationProgrammingInterfaceKey) DigitalCredential {
 	result, err := NewApplicationProgrammingInterfaceKey(value)
 
 	if err != nil {

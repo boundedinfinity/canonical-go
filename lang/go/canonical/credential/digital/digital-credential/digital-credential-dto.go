@@ -11,25 +11,48 @@ import (
 	"github.com/boundedinfinity/go-commoner/functional/optioner"
 )
 
+type Kind string
+
+type kinds struct {
+	AccessToken                     Kind
+	ApplicationProgrammingInterface Kind
+	BearerToken                     Kind
+	FaceprintCredential             Kind
+	FingerprintCredential           Kind
+	IdentityProviderCredential      Kind
+	Passkey                         Kind
+	PersonalIdentificationNumber    Kind
+	PrettyGoodPrivacyKeyPair        Kind
+	RefreshToken                    Kind
+	SecureShellKeyPair              Kind
+	UsernamePassword                Kind
+	X509Certificate                 Kind
+}
+
+var Kinds = kinds{
+	AccessToken:                     "canonical.credential.digital.access-token",
+	ApplicationProgrammingInterface: "canonical.credential.digital.application-programming-interface",
+}
+
 // DigitalCredentialDto is the data transfer object for DigitalCredential. It is
 // the wire shape, not the model: the model is a sealed interface whose concrete
 // type is the discriminator, while the DTO carries the discriminator and each
 // variant's reference ID.
 type DigitalCredentialDto struct {
-	Variant                            string                 `json:"variant"`
-	AccessToken                        optioner.Option[id.ID] `json:"access-token,omitzero"`
-	ApplicationProgrammingInterfaceKey optioner.Option[id.ID] `json:"application-programming-interface-key,omitzero"`
-	BearerToken                        optioner.Option[id.ID] `json:"bearer-token,omitzero"`
-	FaceprintCredential                optioner.Option[id.ID] `json:"faceprint-credential,omitzero"`
-	FingerprintCredential              optioner.Option[id.ID] `json:"fingerprint-credential,omitzero"`
-	IdentityProviderCredential         optioner.Option[id.ID] `json:"identity-provider-credential,omitzero"`
-	Passkey                            optioner.Option[id.ID] `json:"passkey,omitzero"`
-	PersonalIdentificationNumber       optioner.Option[id.ID] `json:"personal-identification-number,omitzero"`
-	PrettyGoodPrivacyKeyPair           optioner.Option[id.ID] `json:"pretty-good-privacy-key-pair,omitzero"`
-	RefreshToken                       optioner.Option[id.ID] `json:"refresh-token,omitzero"`
-	SecureShellKeyPair                 optioner.Option[id.ID] `json:"secure-shell-key-pair,omitzero"`
-	UsernamePassword                   optioner.Option[id.ID] `json:"username-password,omitzero"`
-	X509Certificate                    optioner.Option[id.ID] `json:"x509-certificate,omitzero"`
+	Variant                         string                 `json:"variant"`
+	AccessToken                     optioner.Option[id.ID] `json:"access-token,omitzero"`
+	ApplicationProgrammingInterface optioner.Option[id.ID] `json:"application-programming-interface-key,omitzero"`
+	BearerToken                     optioner.Option[id.ID] `json:"bearer-token,omitzero"`
+	FaceprintCredential             optioner.Option[id.ID] `json:"faceprint-credential,omitzero"`
+	FingerprintCredential           optioner.Option[id.ID] `json:"fingerprint-credential,omitzero"`
+	IdentityProviderCredential      optioner.Option[id.ID] `json:"identity-provider-credential,omitzero"`
+	Passkey                         optioner.Option[id.ID] `json:"passkey,omitzero"`
+	PersonalIdentificationNumber    optioner.Option[id.ID] `json:"personal-identification-number,omitzero"`
+	PrettyGoodPrivacyKeyPair        optioner.Option[id.ID] `json:"pretty-good-privacy-key-pair,omitzero"`
+	RefreshToken                    optioner.Option[id.ID] `json:"refresh-token,omitzero"`
+	SecureShellKeyPair              optioner.Option[id.ID] `json:"secure-shell-key-pair,omitzero"`
+	UsernamePassword                optioner.Option[id.ID] `json:"username-password,omitzero"`
+	X509Certificate                 optioner.Option[id.ID] `json:"x509-certificate,omitzero"`
 }
 
 // Validate applies the DigitalCredential rules to the wire shape: Variant names a
@@ -55,15 +78,15 @@ func (this DigitalCredentialDto) Validate() error {
 		errs = append(errs, errVariantFn("variant %q does not select access-token, which is present", this.Variant))
 	}
 
-	if this.ApplicationProgrammingInterfaceKey.Defined() {
+	if this.ApplicationProgrammingInterface.Defined() {
 		present++
 
-		if err := this.ApplicationProgrammingInterfaceKey.Get().Validate(); err != nil {
+		if err := this.ApplicationProgrammingInterface.Get().Validate(); err != nil {
 			errs = append(errs, errVariantFn("application-programming-interface-key: %w", err))
 		}
 	}
 
-	if this.ApplicationProgrammingInterfaceKey.Defined() && this.Variant != VariantApplicationProgrammingInterfaceKey {
+	if this.ApplicationProgrammingInterface.Defined() && this.Variant != VariantApplicationProgrammingInterfaceKey {
 		errs = append(errs, errVariantFn("variant %q does not select application-programming-interface-key, which is present", this.Variant))
 	}
 

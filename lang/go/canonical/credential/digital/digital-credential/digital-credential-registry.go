@@ -13,7 +13,7 @@ import (
 	"encoding/json"
 
 	access_token "github.com/boundedinfinity/canonical-go/lang/go/canonical/credential/digital/access-token"
-	application_programming_interface_key "github.com/boundedinfinity/canonical-go/lang/go/canonical/credential/digital/application-programming-interface-key"
+	application_programming_interface "github.com/boundedinfinity/canonical-go/lang/go/canonical/credential/digital/application-programming-interface"
 	bearer_token "github.com/boundedinfinity/canonical-go/lang/go/canonical/credential/digital/bearer-token"
 	faceprint_credential "github.com/boundedinfinity/canonical-go/lang/go/canonical/credential/digital/faceprint-credential"
 	fingerprint_credential "github.com/boundedinfinity/canonical-go/lang/go/canonical/credential/digital/fingerprint-credential"
@@ -83,7 +83,7 @@ var Variants = []Variant{
 	{
 		Name: VariantApplicationProgrammingInterfaceKey,
 		Decode: func(payload json.RawMessage) (DigitalCredential, error) {
-			var value application_programming_interface_key.ApplicationProgrammingInterfaceKey
+			var value application_programming_interface.ApplicationProgrammingInterfaceKey
 
 			if err := json.Unmarshal(payload, &value); err != nil {
 				return nil, errVariantFn("application-programming-interface-key: %w", err)
@@ -92,11 +92,11 @@ var Variants = []Variant{
 			return ApplicationProgrammingInterfaceKeyVariant{ApplicationProgrammingInterfaceKey: value}, nil
 		},
 		Key: func(value DigitalCredentialDto) (id.ID, bool) {
-			if !value.ApplicationProgrammingInterfaceKey.Defined() {
+			if !value.ApplicationProgrammingInterface.Defined() {
 				return id.Zero(), false
 			}
 
-			return value.ApplicationProgrammingInterfaceKey.Get(), true
+			return value.ApplicationProgrammingInterface.Get(), true
 		},
 		Resolve: func(resolvers Resolvers, key id.ID) (DigitalCredential, error) {
 			raw, err := resolvers.resolve(VariantApplicationProgrammingInterfaceKey, key)
@@ -105,7 +105,7 @@ var Variants = []Variant{
 				return nil, errVariantFn("application-programming-interface-key: %w", err)
 			}
 
-			value, ok := raw.(application_programming_interface_key.ApplicationProgrammingInterfaceKey)
+			value, ok := raw.(application_programming_interface.ApplicationProgrammingInterfaceKey)
 
 			if !ok {
 				return nil, errVariantFn("application-programming-interface-key: resolver returned %T", raw)
