@@ -20,8 +20,8 @@ rules.
 
 ## Reading specs
 
-- Links in specs that start with `/docs/` are rooted at the `canonical-entities`
-  repo, e.g. [ID](/docs/id/id.md) is `canonical-entities/docs/id/id.md`. A link
+- Links in specs that start with `/docs/` are rooted at the `canonical-model`
+  repo, e.g. [ID](/docs/id/id.md) is `canonical-model/docs/id/id.md`. A link
   without a leading `/` is relative to the spec's own folder.
 - Ignore anything that is commented out. Comments are notes for future
   specifications.
@@ -61,5 +61,5 @@ DTO.
 
 ## Related notes
 
-- [Natural Key](natural-key.md) covers canonical-entities whose identity is an
+- [Natural Key](natural-key.md) covers canonical-model whose identity is an
   existing unique code instead of a generated [ID](/docs/id/id.md).

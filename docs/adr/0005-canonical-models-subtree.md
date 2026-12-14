@@ -18,7 +18,7 @@ the same level.
 - The module path, every package name, and each package's
   `// Source of truth:` comment stay as they are. Only import paths change.
 - The spec mapping becomes
-  `canonical-entities/docs/<path>/<name>.md` → `lang/go/canonical/<path>/<name>.go`.
+  `canonical-model/docs/<path>/<name>.md` → `lang/go/canonical/<path>/<name>.go`.
   `AGENTS.md` and the global notes name the new paths.
 - Imports between models are rewritten to the new paths, and `database` and
   `repository` import the models from `lang/go/canonical/...`.

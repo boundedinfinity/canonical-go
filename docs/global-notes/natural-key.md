@@ -1,6 +1,6 @@
 # Natural Key
 
-Most [canonical-entities](canonical-entity.md) are identified by a generated
+Most [canonical-model](canonical-entity.md) are identified by a generated
 [ID](/docs/id/id.md). Some concepts are already identified by a well-known,
 unique code, such as the ISO 3166 alpha-2 code of a country (`US`). Generating an
 ID for these would only add a second identifier that has to be kept in sync with
@@ -17,7 +17,7 @@ canonical-primitive other than [ID](/docs/id/id.md), one that has no
 ```
 
 No current spec uses a natural key. Every canonical-entity in
-`canonical-entities` uses [ID](/docs/id/id.md), Country included. These rules
+`canonical-model` uses [ID](/docs/id/id.md), Country included. These rules
 apply when one does.
 
 ## Rules
